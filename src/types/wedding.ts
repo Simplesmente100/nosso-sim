@@ -6,9 +6,25 @@ export interface UserProfile {
   confirmacao_pendente?: boolean;
 }
 
-export type ThemeId = "classico" | "botanico" | "romantico" | "minimalista" | "praia";
+export type ThemeId =
+  | "classico"
+  | "botanico"
+  | "romantico"
+  | "minimalista"
+  | "praia"
+  | "terracota"
+  | "lavanda"
+  | "noturno"
+  | "tropical"
+  | "marsala"
+  | "celeste"
+  | "vintage";
 
-export type FontPairId = "playfair-lato" | "cormorant-montserrat" | "playfair-inter" | "cormorant-inter";
+export type FontPairId =
+  | "playfair-lato"
+  | "cormorant-montserrat"
+  | "playfair-inter"
+  | "cormorant-inter";
 
 export interface WeddingColors {
   primaria: string;
@@ -20,6 +36,40 @@ export interface WeddingFonts {
   par: FontPairId;
   titulo: string;
   corpo: string;
+}
+
+export interface WeddingVideo {
+  id: string;
+  titulo: string;
+  url: string;
+  descricao: string;
+}
+
+export type BuiltInPageKey =
+  | "inicio"
+  | "historia"
+  | "evento"
+  | "padrinhos"
+  | "fotos"
+  | "presentes"
+  | "confirmar"
+  | "recados";
+
+export interface PageNavConfig {
+  key: BuiltInPageKey;
+  label: string;
+  visivel: boolean;
+  ordem: number;
+}
+
+export type RsvpCustomFieldType = "texto" | "selecao" | "sim_nao";
+
+export interface RsvpCustomField {
+  id: string;
+  label: string;
+  tipo: RsvpCustomFieldType;
+  obrigatorio: boolean;
+  opcoes?: string[];
 }
 
 export interface Wedding {
@@ -38,6 +88,16 @@ export interface Wedding {
   nome_recebedor_pix: string;
   cidade_pix: string;
   capa_url: string;
+  capa_tipo: "foto" | "video";
+  capa_video_url: string;
+  slideshow_ativo: boolean;
+  musica_url: string;
+  musica_titulo: string;
+  videos: WeddingVideo[];
+  paginas_config: PageNavConfig[];
+  protegido_senha: boolean;
+  rsvp_fechado: boolean;
+  rsvp_campos_personalizados: RsvpCustomField[];
   mensagem_boas_vindas: string;
   historia_titulo: string;
   historia_texto: string;
@@ -48,7 +108,36 @@ export interface Wedding {
   criado_em: string;
 }
 
-export type EventType = "cerimonia" | "festa";
+export interface PublicWeddingSummary {
+  id: string;
+  slug: string;
+  nome_1: string;
+  nome_2: string;
+  data: string;
+  tema: ThemeId;
+  cores: WeddingColors;
+  capa_url: string;
+  protegido_senha: boolean;
+}
+
+export interface WeddingAccessStatus {
+  existe: boolean;
+  protegido_senha: boolean;
+  nome_1?: string;
+  nome_2?: string;
+  tema?: ThemeId;
+  cores?: WeddingColors;
+}
+
+export type EventType =
+  | "cerimonia"
+  | "festa"
+  | "cha_panela"
+  | "cha_bar"
+  | "cha_lingerie"
+  | "despedida"
+  | "jantar"
+  | "outro";
 
 export interface WeddingEvent {
   id: string;
@@ -73,6 +162,64 @@ export interface Photo {
   ordem: number;
 }
 
+export type PadrinhoRole = "padrinho" | "madrinha" | "daminha" | "pajem" | "homenagem";
+export type PadrinhoSide = "noiva" | "noivo" | "ambos";
+
+export interface Padrinho {
+  id: string;
+  casamento_id: string;
+  nome: string;
+  papel: PadrinhoRole;
+  lado: PadrinhoSide;
+  foto_url: string;
+  mensagem: string;
+  ordem: number;
+}
+
+export interface ExtraPage {
+  id: string;
+  casamento_id: string;
+  slug: string;
+  titulo: string;
+  conteudo: string;
+  imagem_url: string;
+  visivel: boolean;
+  ordem: number;
+}
+
+export type GuestStatus = "pendente" | "confirmado" | "recusado";
+
+export interface Guest {
+  id: string;
+  casamento_id: string;
+  nome: string;
+  familia_grupo: string;
+  telefone: string;
+  email: string;
+  max_pessoas: number;
+  codigo: string;
+  status: GuestStatus;
+  confirmacao_id?: string | null;
+  criado_em: string;
+}
+
+export interface GuestLookupMatch {
+  id: string;
+  nome: string;
+  familia_grupo: string;
+  max_pessoas: number;
+  status: GuestStatus;
+}
+
+export interface ExternalStore {
+  id: string;
+  casamento_id: string;
+  nome_loja: string;
+  url: string;
+  descricao: string;
+  ordem: number;
+}
+
 export type MessageStatus = "pendente" | "aprovado" | "oculto";
 
 export interface GuestMessage {
@@ -94,6 +241,8 @@ export interface RsvpResponse {
   criancas: number;
   contato: string;
   observacoes: string;
+  convidado_id?: string | null;
+  respostas_extras: Record<string, string>;
   criado_em: string;
 }
 
@@ -115,12 +264,25 @@ export type ContributionStatus = "informado" | "confirmado";
 export interface GiftContribution {
   id: string;
   casamento_id: string;
-  presente_id: string;
+  presente_id: string | null;
   nome_presente: string;
   nome_convidado: string;
   valor: number;
   cotas: number;
   mensagem: string;
+  contato_convidado: string;
+  agradecido_em?: string | null;
   status: ContributionStatus;
   criado_em: string;
+}
+
+export interface UnlockedWeddingBundle {
+  casamento: Wedding;
+  eventos: WeddingEvent[];
+  fotos: Photo[];
+  presentes: GiftItem[];
+  recados: GuestMessage[];
+  padrinhos: Padrinho[];
+  paginas_extras: ExtraPage[];
+  lojas_externas: ExternalStore[];
 }

@@ -1,16 +1,26 @@
 import type {
   ContributionStatus,
+  ExternalStore,
+  ExtraPage,
   GiftContribution,
   GiftItem,
+  Guest,
+  GuestLookupMatch,
   GuestMessage,
+  GuestStatus,
   MessageStatus,
+  Padrinho,
   Photo,
+  PublicWeddingSummary,
   RsvpResponse,
   ThemeId,
+  UnlockedWeddingBundle,
   UserProfile,
   Wedding,
+  WeddingAccessStatus,
   WeddingEvent
 } from "../types/wedding";
+import type { ParsedGuestRow } from "../utils/guestCsv";
 
 export interface CreateWeddingInput {
   nome_1: string;
@@ -31,6 +41,8 @@ export interface SubmitRsvpInput {
   criancas: number;
   contato: string;
   observacoes: string;
+  convidado_id?: string | null;
+  respostas_extras?: Record<string, string>;
 }
 
 export interface SubmitMessageInput {
@@ -40,12 +52,17 @@ export interface SubmitMessageInput {
 
 export interface SubmitContributionInput {
   casamento_id: string;
-  presente_id: string;
+  presente_id: string | null;
   nome_presente: string;
   nome_convidado: string;
   valor: number;
   cotas: number;
   mensagem: string;
+  contato_convidado?: string;
+}
+
+export interface ManualContributionInput extends SubmitContributionInput {
+  status: ContributionStatus;
 }
 
 export interface DataService {
@@ -55,9 +72,13 @@ export interface DataService {
   signIn(email: string, password: string): Promise<UserProfile>;
   signOut(): Promise<void>;
 
-  // Weddings
+  // Weddings & Password Gate
   listPublishedWeddings(): Promise<Wedding[]>;
+  searchPublishedWeddings(query?: string): Promise<PublicWeddingSummary[]>;
   getWeddingBySlug(slug: string): Promise<Wedding | null>;
+  getWeddingAccessStatus(slug: string): Promise<WeddingAccessStatus>;
+  unlockWedding(slug: string, password: string): Promise<UnlockedWeddingBundle | null>;
+  setWeddingPassword(weddingId: string, password: string | null): Promise<boolean>;
   getMyWeddings(userId: string): Promise<Wedding[]>;
   isSlugAvailable(slug: string, excludeWeddingId?: string): Promise<boolean>;
   createWedding(userId: string, input: CreateWeddingInput): Promise<Wedding>;
@@ -65,32 +86,55 @@ export interface DataService {
 
   // Events
   getEvents(weddingId: string): Promise<WeddingEvent[]>;
-  saveEvent(event: Omit<WeddingEvent, "id"> & { id?: string }): Promise<WeddingEvent>;
+  saveEvent(weddingId: string, event: Omit<WeddingEvent, "id" | "casamento_id"> & { id?: string }): Promise<WeddingEvent>;
   deleteEvent(eventId: string): Promise<void>;
 
   // Photos
   getPhotos(weddingId: string): Promise<Photo[]>;
-  addPhoto(weddingId: string, input: { url: string; legenda: string }): Promise<Photo>;
+  addPhoto(weddingId: string, photo: { url: string; legenda: string }): Promise<Photo>;
   deletePhoto(photoId: string): Promise<void>;
+
+  // Padrinhos & Homenagens
+  getPadrinhos(weddingId: string): Promise<Padrinho[]>;
+  savePadrinho(weddingId: string, item: Omit<Padrinho, "id" | "casamento_id"> & { id?: string }): Promise<Padrinho>;
+  deletePadrinho(id: string): Promise<void>;
+
+  // Extra custom pages
+  getExtraPages(weddingId: string, onlyVisible?: boolean): Promise<ExtraPage[]>;
+  saveExtraPage(weddingId: string, page: Omit<ExtraPage, "id" | "casamento_id"> & { id?: string }): Promise<ExtraPage>;
+  deleteExtraPage(id: string): Promise<void>;
 
   // Messages
   getApprovedMessages(weddingId: string): Promise<GuestMessage[]>;
   getAllMessages(weddingId: string): Promise<GuestMessage[]>;
-  submitMessage(weddingId: string, input: SubmitMessageInput): Promise<GuestMessage>;
+  submitMessage(weddingId: string, input: SubmitMessageInput, sitePassword?: string): Promise<GuestMessage>;
   moderateMessage(messageId: string, status: MessageStatus, resposta?: string): Promise<GuestMessage>;
   deleteMessage(messageId: string): Promise<void>;
 
-  // RSVP
-  submitRsvp(weddingId: string, input: SubmitRsvpInput): Promise<RsvpResponse>;
+  // Guest list & RSVP
+  getGuests(weddingId: string): Promise<Guest[]>;
+  saveGuest(
+    weddingId: string,
+    guest: Omit<Guest, "id" | "casamento_id" | "criado_em" | "status"> & { id?: string; status?: GuestStatus }
+  ): Promise<Guest>;
+  importGuests(weddingId: string, rows: ParsedGuestRow[]): Promise<Guest[]>;
+  deleteGuest(id: string): Promise<void>;
+  lookupGuestForRsvp(weddingId: string, query: string, sitePassword?: string): Promise<GuestLookupMatch[]>;
   getRsvps(weddingId: string): Promise<RsvpResponse[]>;
+  submitRsvp(weddingId: string, input: SubmitRsvpInput, sitePassword?: string): Promise<RsvpResponse>;
   deleteRsvp(rsvpId: string): Promise<void>;
 
-  // Gifts & Contributions
+  // Gifts, Contributions & External Stores
   getGifts(weddingId: string): Promise<GiftItem[]>;
-  saveGift(gift: Omit<GiftItem, "id" | "cotas_vendidas" | "ordem"> & { id?: string; cotas_vendidas?: number; ordem?: number }): Promise<GiftItem>;
-  addPresetGifts(weddingId: string, presetKey: string): Promise<GiftItem[]>;
+  saveGift(weddingId: string, gift: Omit<GiftItem, "id" | "casamento_id"> & { id?: string }): Promise<GiftItem>;
   deleteGift(giftId: string): Promise<void>;
-  submitContribution(input: SubmitContributionInput): Promise<GiftContribution>;
+  addPresetGifts(weddingId: string, presetKey: string): Promise<GiftItem[]>;
   getContributions(weddingId: string): Promise<GiftContribution[]>;
+  submitContribution(input: SubmitContributionInput, sitePassword?: string): Promise<GiftContribution>;
+  addManualContribution(input: ManualContributionInput): Promise<GiftContribution>;
   updateContributionStatus(contributionId: string, status: ContributionStatus): Promise<GiftContribution>;
+  markContributionThanked(contributionId: string, thanked: boolean): Promise<GiftContribution>;
+  getExternalStores(weddingId: string): Promise<ExternalStore[]>;
+  saveExternalStore(weddingId: string, store: Omit<ExternalStore, "id" | "casamento_id"> & { id?: string }): Promise<ExternalStore>;
+  deleteExternalStore(id: string): Promise<void>;
 }

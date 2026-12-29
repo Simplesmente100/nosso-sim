@@ -1,14 +1,19 @@
 import { getThemePreset } from "../data/themes";
 import type {
+  ExternalStore,
+  ExtraPage,
   GiftContribution,
   GiftItem,
+  Guest,
   GuestMessage,
+  Padrinho,
   Photo,
   RsvpResponse,
   UserProfile,
   Wedding,
   WeddingEvent
 } from "../types/wedding";
+import { DEFAULT_PAGES_CONFIG } from "../utils/pagesConfig";
 
 export const DEMO_USER_ID = "demo-user-ana-bruno";
 export const DEMO_USER_EMAIL = "casal@nossossim.demo";
@@ -20,8 +25,13 @@ export interface LocalStoreState {
   users: Array<UserProfile & { password: string }>;
   sessionUserId: string | null;
   weddings: Wedding[];
+  weddingPasswords: Record<string, string>;
   events: WeddingEvent[];
   photos: Photo[];
+  padrinhos: Padrinho[];
+  extraPages: ExtraPage[];
+  guests: Guest[];
+  externalStores: ExternalStore[];
   messages: GuestMessage[];
   rsvps: RsvpResponse[];
   gifts: GiftItem[];
@@ -47,30 +57,52 @@ export function createInitialDemoState(): LocalStoreState {
     nome_recebedor_pix: "Ana Clara e Bruno",
     cidade_pix: "Fortaleza",
     capa_url: "https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1600&q=80",
+    capa_tipo: "foto",
+    capa_video_url: "",
+    slideshow_ativo: false,
+    musica_url: "",
+    musica_titulo: "",
+    videos: [
+      {
+        id: "demo-video-1",
+        titulo: "Nosso Pré-Wedding ao Pôr do Sol",
+        url: "https://www.youtube.com/watch?v=jfKfPfyJRdk",
+        descricao: "Um pedacinho do ensaio que fizemos para celebrar a contagem regressiva."
+      }
+    ],
+    paginas_config: DEFAULT_PAGES_CONFIG.map((p) => ({ ...p })),
+    protegido_senha: false,
+    rsvp_fechado: false,
+    rsvp_campos_personalizados: [
+      {
+        id: "restricao_alimentar",
+        label: "Possui alguma restrição alimentar?",
+        tipo: "texto",
+        obrigatorio: false
+      },
+      {
+        id: "transporte",
+        label: "Vai utilizar o transfer saindo do hotel?",
+        tipo: "sim_nao",
+        obrigatorio: false
+      }
+    ],
     mensagem_boas_vindas:
       "Estamos contando os dias para celebrar o nosso amor ao lado das pessoas que mais amamos. Aqui você encontra todos os detalhes do nosso grande dia!",
     historia_titulo: "De um café despretensioso ao nosso para sempre",
     historia_texto: [
       "Nos conhecemos em uma tarde chuvosa de sábado, em uma livraria no centro da cidade. O que começou como uma conversa sobre o mesmo livro virou horas de risadas em um café na esquina.",
       "",
-      "Cinco anos, muitas viagens, dois cafés da manhã queimados e um pedido inesquecível ao pôr do sol depois, chegou a hora de dizer o nosso sim diante da família e dos amigos que fizeram parte de cada capítulo dessa história."
+      "Cinco anos, muitas viagens, dois cafés da manhã queimados e um pedido inesquecível ao pôr do sol depois, chegou a hora de reunir nossa família e nossos amigos para celebrar o nosso sim!"
     ].join("\n"),
-    dress_code_titulo: "Esporte Fino / Passeio Completo",
+    dress_code_titulo: "Passeio Completo / Esporte Fino",
     dress_code_texto:
-      "A cerimônia será ao ar livre no fim da tarde. Sugerimos tecidos leves, tons suaves e sapatos confortáveis para aproveitar a grama e a pista de dança até o final da festa. Pedimos apenas que reservem o branco e o off-white para a noiva.",
-    dicas_texto: [
-      "• Chegue com 20 minutos de antecedência para curtir a recepção musical.",
-      "• Haverá estacionamento com manobrista gratuito no local.",
-      "• Se for brindar conosco, prefira táxi ou aplicativo de transporte.",
-      "• A temperatura costuma cair levemente à noite — uma echarpe leve pode ser bem-vinda."
-    ].join("\n"),
-    hospedagem_texto: [
-      "Para convidados de fora da cidade, sugerimos opções a 10 minutos da cerimônia:",
-      "• Hotel Brisa do Atlântico — Av. Beira Mar, 1450 (use o cupom ANAEBRUNO para 10% off).",
-      "• Pousada Jardim das Palmeiras — Rua das Flores, 280.",
-      "• Flat Sol Nascente — ideal para famílias e grupos."
-    ].join("\n"),
-    criado_em: "2026-12-01T12:00:00.000Z"
+      "A cerimônia será ao ar livre no fim da tarde. Sugerimos tons claros ou neutros, tecidos leves e sapatos confortáveis para o gramado.",
+    dicas_texto:
+      "Chegue com 20 minutos de antecedência para aproveitar o welcome drink. Haverá estacionamento com manobrista gratuito no local.",
+    hospedagem_texto:
+      "Reservamos tarifa especial no Hotel Praia Bela (a 10 minutos do espaço). Basta informar o código ANAEBRUNO na reserva.",
+    criado_em: new Date().toISOString()
   };
 
   const events: WeddingEvent[] = [
@@ -78,15 +110,15 @@ export function createInitialDemoState(): LocalStoreState {
       id: "demo-evt-cerimonia",
       casamento_id: DEMO_WEDDING_ID,
       tipo: "cerimonia",
-      nome: "Cerimônia Religiosa",
+      nome: "Cerimônia ao Pôr do Sol",
       data: "2027-06-19",
       hora: "16:30",
-      local: "Capela Jardim das Acácias",
+      local: "Capela Jardim das Palmeiras",
       endereco: "Av. Beira Mar, 2400 — Meireles, Fortaleza - CE",
-      mapa_url: "https://www.google.com/maps/search/?api=1&query=Avenida+Beira+Mar+2400+Fortaleza+CE",
-      lat: -3.7269,
-      lng: -38.4945,
-      dress_code: "Esporte Fino"
+      mapa_url: "https://www.google.com/maps/search/?api=1&query=Av.+Beira+Mar+2400+Fortaleza+CE",
+      lat: -3.7267,
+      lng: -38.4936,
+      dress_code: "Passeio Completo"
     },
     {
       id: "demo-evt-festa",
@@ -96,11 +128,23 @@ export function createInitialDemoState(): LocalStoreState {
       data: "2027-06-19",
       hora: "18:30",
       local: "Espaço Villa do Sol",
-      endereco: "Rua Vicente Leite, 880 — Aldeota, Fortaleza - CE",
-      mapa_url: "https://www.google.com/maps/search/?api=1&query=Rua+Vicente+Leite+880+Fortaleza+CE",
-      lat: -3.7358,
-      lng: -38.4998,
-      dress_code: "Esporte Fino / Confortável para dançar"
+      endereco: "Rua das Dunas, 850 — Praia do Futuro, Fortaleza - CE",
+      mapa_url: "https://www.google.com/maps/search/?api=1&query=Praia+do+Futuro+Fortaleza+CE",
+      lat: -3.739,
+      lng: -38.454,
+      dress_code: "Passeio Completo"
+    },
+    {
+      id: "demo-evt-cha",
+      casamento_id: DEMO_WEDDING_ID,
+      tipo: "cha_bar",
+      nome: "Chá Bar dos Noivos",
+      data: "2027-05-15",
+      hora: "17:00",
+      local: "Terraço do Botânico",
+      endereco: "Rua Silva Jatahy, 420 — Meireles, Fortaleza - CE",
+      mapa_url: "https://www.google.com/maps/search/?api=1&query=Meireles+Fortaleza+CE",
+      dress_code: "Casual leve"
     }
   ];
 
@@ -108,44 +152,143 @@ export function createInitialDemoState(): LocalStoreState {
     {
       id: "demo-photo-1",
       casamento_id: DEMO_WEDDING_ID,
-      url: "https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1000&q=80",
+      url: "https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1200&q=80",
       legenda: "Ensaio pré-wedding ao entardecer",
       ordem: 1
     },
     {
       id: "demo-photo-2",
       casamento_id: DEMO_WEDDING_ID,
-      url: "https://images.unsplash.com/photo-1522673607200-164d1b6ce486?auto=format&fit=crop&w=1000&q=80",
-      legenda: "O pedido que mudou nossas vidas",
+      url: "https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=1200&q=80",
+      legenda: "O pedido que mudou tudo",
       ordem: 2
     },
     {
       id: "demo-photo-3",
       casamento_id: DEMO_WEDDING_ID,
-      url: "https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=1000&q=80",
-      legenda: "Brindando o amor com vista para o mar",
+      url: "https://images.unsplash.com/photo-1522673607200-164d1b6ce486?auto=format&fit=crop&w=1200&q=80",
+      legenda: "Nosso passeio favorito",
       ordem: 3
     },
     {
       id: "demo-photo-4",
       casamento_id: DEMO_WEDDING_ID,
-      url: "https://images.unsplash.com/photo-1529634806980-85c3dd6d34ac?auto=format&fit=crop&w=1000&q=80",
-      legenda: "Nossa viagem favorita juntos",
+      url: "https://images.unsplash.com/photo-1529634806980-85c3dd6d34ac?auto=format&fit=crop&w=1200&q=80",
+      legenda: "Brindando aos próximos capítulos",
       ordem: 4
+    }
+  ];
+
+  const padrinhos: Padrinho[] = [
+    {
+      id: "demo-pad-1",
+      casamento_id: DEMO_WEDDING_ID,
+      nome: "Mariana & Lucas",
+      papel: "madrinha",
+      lado: "noiva",
+      foto_url: "https://images.unsplash.com/photo-1529636798458-92182e662485?auto=format&fit=crop&w=600&q=80",
+      mensagem: "Amizade de infância que acompanhou cada capítulo da nossa história.",
+      ordem: 1
     },
     {
-      id: "demo-photo-5",
+      id: "demo-pad-2",
       casamento_id: DEMO_WEDDING_ID,
-      url: "https://images.unsplash.com/photo-1465495976277-4387d4b0b4c6?auto=format&fit=crop&w=1000&q=80",
-      legenda: "Contando os dias para o grande sim",
-      ordem: 5
+      nome: "Rafael & Camila",
+      papel: "padrinho",
+      lado: "noivo",
+      foto_url: "https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?auto=format&fit=crop&w=600&q=80",
+      mensagem: "Parceiros de todas as horas e testemunhas do nosso amor.",
+      ordem: 2
     },
     {
-      id: "demo-photo-6",
+      id: "demo-pad-3",
       casamento_id: DEMO_WEDDING_ID,
-      url: "https://images.unsplash.com/photo-1520854221256-17451cc331bf?auto=format&fit=crop&w=1000&q=80",
-      legenda: "Detalhes pensados com muito carinho",
-      ordem: 6
+      nome: "Dona Helena & Seu Carlos",
+      papel: "homenagem",
+      lado: "ambos",
+      foto_url: "",
+      mensagem: "Nossos maiores exemplos de carinho, parceria e família.",
+      ordem: 3
+    }
+  ];
+
+  const extraPages: ExtraPage[] = [
+    {
+      id: "demo-page-1",
+      casamento_id: DEMO_WEDDING_ID,
+      slug: "dicas-de-fortaleza",
+      titulo: "Dicas de Fortaleza",
+      conteudo: [
+        "Para quem vem de fora aproveitar o fim de semana do casamento, separamos nossos lugares favoritos na cidade:",
+        "",
+        "• Passeio no fim de tarde pela Beira-Mar e Mercado dos Peixes.",
+        "• Café da manhã especial no Dragão do Mar.",
+        "• Praias tranquilas em Cumbuco e Praia do Futuro."
+      ].join("\n"),
+      imagem_url: "",
+      visivel: true,
+      ordem: 1
+    }
+  ];
+
+  const guests: Guest[] = [
+    {
+      id: "demo-guest-1",
+      casamento_id: DEMO_WEDDING_ID,
+      nome: "Mariana e Lucas",
+      familia_grupo: "Padrinhos",
+      telefone: "(85) 99999-1111",
+      email: "mariana@exemplo.com",
+      max_pessoas: 2,
+      codigo: "MARIANA",
+      status: "confirmado",
+      confirmacao_id: "demo-rsvp-1",
+      criado_em: new Date(Date.now() - 86400000 * 6).toISOString()
+    },
+    {
+      id: "demo-guest-2",
+      casamento_id: DEMO_WEDDING_ID,
+      nome: "Família Oliveira",
+      familia_grupo: "Família da Noiva",
+      telefone: "(85) 99999-2222",
+      email: "oliveira@exemplo.com",
+      max_pessoas: 4,
+      codigo: "OLIVEIRA",
+      status: "confirmado",
+      confirmacao_id: "demo-rsvp-2",
+      criado_em: new Date(Date.now() - 86400000 * 5).toISOString()
+    },
+    {
+      id: "demo-guest-3",
+      casamento_id: DEMO_WEDDING_ID,
+      nome: "Carlos Eduardo & Sofia",
+      familia_grupo: "Amigos da Faculdade",
+      telefone: "(85) 99999-3333",
+      email: "carlos@exemplo.com",
+      max_pessoas: 2,
+      codigo: "CARLOS",
+      status: "pendente",
+      confirmacao_id: null,
+      criado_em: new Date(Date.now() - 86400000 * 2).toISOString()
+    }
+  ];
+
+  const externalStores: ExternalStore[] = [
+    {
+      id: "demo-store-1",
+      casamento_id: DEMO_WEDDING_ID,
+      nome_loja: "Amazon Brasil",
+      url: "https://www.amazon.com.br/wedding",
+      descricao: "Lista com itens de cozinha e eletroportáteis.",
+      ordem: 1
+    },
+    {
+      id: "demo-store-2",
+      casamento_id: DEMO_WEDDING_ID,
+      nome_loja: "Camicado",
+      url: "https://www.camicado.com.br/lista-de-casamento",
+      descricao: "Aparelho de jantar, taças e decoração para a casa nova.",
+      ordem: 2
     }
   ];
 
@@ -153,30 +296,27 @@ export function createInitialDemoState(): LocalStoreState {
     {
       id: "demo-msg-1",
       casamento_id: DEMO_WEDDING_ID,
-      nome: "Tia Márcia & Tio Carlos",
-      mensagem:
-        "Que alegria imensa ver vocês realizando esse sonho! Desejamos uma vida repleta de cumplicidade, saúde e muitas risadas. Estaremos lá na primeira fila!",
+      nome: "Tia Helena",
+      mensagem: "Que Deus abençoe infinitamente a união de vocês! Mal posso esperar para abraçar os dois no altar.",
       status: "aprovado",
-      resposta: "Muito obrigado pelo carinho de sempre! Não vemos a hora de abraçar vocês.",
-      criado_em: "2026-12-15T14:20:00.000Z"
+      resposta: "Obrigado pelo carinho, tia! Vai ser lindo ter você lá.",
+      criado_em: new Date(Date.now() - 86400000 * 5).toISOString()
     },
     {
       id: "demo-msg-2",
       casamento_id: DEMO_WEDDING_ID,
-      nome: "Mariana Souza (Madrinha)",
-      mensagem:
-        "Acompanhei essa história desde o primeiro café e sempre soube que daria casamento! Já estou preparando o lencinho e o sapato confortável pra pista!",
+      nome: "Rafael & Camila",
+      mensagem: "Casal mais querido! Já estamos com o traje separado e prontos para a pista de dança.",
       status: "aprovado",
-      criado_em: "2026-12-18T19:05:00.000Z"
+      criado_em: new Date(Date.now() - 86400000 * 2).toISOString()
     },
     {
       id: "demo-msg-3",
       casamento_id: DEMO_WEDDING_ID,
-      nome: "Rafael & Camila",
-      mensagem:
-        "Que o dia 19 de junho seja mágico! Parabéns pelo site lindo, já confirmamos nossa presença.",
+      nome: "Pedro Henrique",
+      mensagem: "Parabéns, amigos! Desejo uma vida inteira de cumplicidade e boas viagens.",
       status: "pendente",
-      criado_em: "2026-12-27T10:30:00.000Z"
+      criado_em: new Date(Date.now() - 3600000 * 4).toISOString()
     }
   ];
 
@@ -184,46 +324,41 @@ export function createInitialDemoState(): LocalStoreState {
     {
       id: "demo-rsvp-1",
       casamento_id: DEMO_WEDDING_ID,
-      nome: "Márcia e Carlos Mendes",
+      nome: "Mariana e Lucas",
       vai_comparecer: true,
       adultos: 2,
       criancas: 0,
-      contato: "(85) 99911-2233",
+      contato: "(85) 99999-1111",
       observacoes: "Sem restrições alimentares.",
-      criado_em: "2026-12-15T14:15:00.000Z"
+      convidado_id: "demo-guest-1",
+      respostas_extras: { restricao_alimentar: "Nenhuma", transporte: "Sim" },
+      criado_em: new Date(Date.now() - 86400000 * 3).toISOString()
     },
     {
       id: "demo-rsvp-2",
       casamento_id: DEMO_WEDDING_ID,
-      nome: "Mariana Souza e Família",
+      nome: "Família Oliveira",
       vai_comparecer: true,
-      adultos: 2,
+      adultos: 3,
       criancas: 1,
-      contato: "(85) 98844-5566",
-      observacoes: "Cadeirinha para bebê se possível.",
-      criado_em: "2026-12-18T19:00:00.000Z"
+      contato: "(85) 99999-2222",
+      observacoes: "Uma opção vegetariana, por favor.",
+      convidado_id: "demo-guest-2",
+      respostas_extras: { restricao_alimentar: "1 vegetariano", transporte: "Não" },
+      criado_em: new Date(Date.now() - 86400000).toISOString()
     },
     {
       id: "demo-rsvp-3",
       casamento_id: DEMO_WEDDING_ID,
-      nome: "Felipe Almeida",
-      vai_comparecer: true,
-      adultos: 1,
-      criancas: 0,
-      contato: "felipe@exemplo.com",
-      observacoes: "Opção vegetariana.",
-      criado_em: "2026-12-22T11:45:00.000Z"
-    },
-    {
-      id: "demo-rsvp-4",
-      casamento_id: DEMO_WEDDING_ID,
-      nome: "Juliana Costa",
+      nome: "Pedro Henrique",
       vai_comparecer: false,
       adultos: 0,
       criancas: 0,
-      contato: "(11) 97700-1122",
-      observacoes: "Estarei viajando a trabalho, mas envio todo meu carinho!",
-      criado_em: "2026-12-24T16:10:00.000Z"
+      contato: "(85) 99999-5555",
+      observacoes: "Estarei em viagem a trabalho, mas torcendo muito por vocês!",
+      convidado_id: null,
+      respostas_extras: {},
+      criado_em: new Date(Date.now() - 3600000 * 12).toISOString()
     }
   ];
 
@@ -232,73 +367,61 @@ export function createInitialDemoState(): LocalStoreState {
       id: "demo-gift-1",
       casamento_id: DEMO_WEDDING_ID,
       lista: "Lua de Mel",
-      nome: "Cota de passagens aéreas",
-      descricao: "Ajude os noivos a decolarem para a lua de mel dos sonhos.",
-      imagem: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=800&q=80",
-      valor: 250,
-      cotas_total: 8,
-      cotas_vendidas: 2,
+      nome: "Jantar romântico na lua de mel",
+      descricao: "Um jantar especial à luz de velas para brindar a nova fase.",
+      imagem: "https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&fit=crop&w=800&q=80",
+      valor: 350,
+      cotas_total: 1,
+      cotas_vendidas: 0,
       ordem: 1
     },
     {
       id: "demo-gift-2",
       casamento_id: DEMO_WEDDING_ID,
       lista: "Lua de Mel",
-      nome: "Jantar romântico à luz de velas",
-      descricao: "Uma noite inesquecível com menu degustação na viagem.",
-      imagem: "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=800&q=80",
-      valor: 380,
-      cotas_total: 1,
-      cotas_vendidas: 0,
+      nome: "Cota das passagens aéreas",
+      descricao: "Ajude o casal a decolar rumo à viagem dos sonhos!",
+      imagem: "https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=800&q=80",
+      valor: 250,
+      cotas_total: 10,
+      cotas_vendidas: 2,
       ordem: 2
     },
     {
       id: "demo-gift-3",
       casamento_id: DEMO_WEDDING_ID,
       lista: "Casa Nova",
-      nome: "Cafeteira expresso",
-      descricao: "Para começar todas as manhãs juntos com café fresquinho.",
+      nome: "Cafeteira espresso dos sonhos",
+      descricao: "Para começar todas as manhãs da casa nova com café fresquinho.",
       imagem: "https://images.unsplash.com/photo-1517668808822-9ebb02f2a0e6?auto=format&fit=crop&w=800&q=80",
-      valor: 450,
+      valor: 650,
       cotas_total: 1,
-      cotas_vendidas: 1,
+      cotas_vendidas: 0,
       ordem: 3
     },
     {
       id: "demo-gift-4",
       casamento_id: DEMO_WEDDING_ID,
-      lista: "Casa Nova",
-      nome: "Robô aspirador (cotas)",
-      descricao: "Para manter o lar sempre limpo com praticidade.",
-      imagem: "https://images.unsplash.com/photo-1556911220-bff31c812dba?auto=format&fit=crop&w=800&q=80",
-      valor: 200,
-      cotas_total: 6,
+      lista: "Cotas Divertidas",
+      nome: "Primeira compra de supermercado",
+      descricao: "Para não faltar nada na geladeira quando voltarmos da viagem.",
+      imagem: "https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=800&q=80",
+      valor: 150,
+      cotas_total: 4,
       cotas_vendidas: 1,
       ordem: 4
     },
     {
       id: "demo-gift-5",
       casamento_id: DEMO_WEDDING_ID,
-      lista: "Cotas Divertidas",
-      nome: "Primeira compra do supermercado",
-      descricao: "Garante a despensa cheia na volta da lua de mel.",
-      imagem: "https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=800&q=80",
-      valor: 150,
-      cotas_total: 4,
-      cotas_vendidas: 0,
-      ordem: 5
-    },
-    {
-      id: "demo-gift-6",
-      casamento_id: DEMO_WEDDING_ID,
       lista: "Lua de Mel",
-      nome: "Café da manhã na cama",
-      descricao: "Mimo especial para começar o dia sem pressa.",
-      imagem: "https://images.unsplash.com/photo-1504754524776-8f4f37790ca0?auto=format&fit=crop&w=800&q=80",
-      valor: 120,
+      nome: "Passeio de barco ao pôr do sol",
+      descricao: "Um passeio inesquecível pelo litoral na nossa lua de mel.",
+      imagem: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=800&q=80",
+      valor: 420,
       cotas_total: 2,
       cotas_vendidas: 0,
-      ordem: 6
+      ordem: 5
     }
   ];
 
@@ -306,38 +429,30 @@ export function createInitialDemoState(): LocalStoreState {
     {
       id: "demo-contrib-1",
       casamento_id: DEMO_WEDDING_ID,
-      presente_id: "demo-gift-3",
-      nome_presente: "Cafeteira expresso",
-      nome_convidado: "Tia Márcia & Tio Carlos",
-      valor: 450,
-      cotas: 1,
-      mensagem: "Para muitos cafés da manhã felizes na casa nova!",
+      presente_id: "demo-gift-2",
+      nome_presente: "Cota das passagens aéreas",
+      nome_convidado: "Tia Helena",
+      valor: 500,
+      cotas: 2,
+      mensagem: "Boa viagem, queridos! Aproveitem cada segundo.",
+      contato_convidado: "(85) 99999-4444",
+      agradecido_em: null,
       status: "confirmado",
-      criado_em: "2026-12-16T10:00:00.000Z"
+      criado_em: new Date(Date.now() - 86400000 * 4).toISOString()
     },
     {
       id: "demo-contrib-2",
       casamento_id: DEMO_WEDDING_ID,
-      presente_id: "demo-gift-1",
-      nome_presente: "Cota de passagens aéreas",
-      nome_convidado: "Mariana Souza",
-      valor: 500,
-      cotas: 2,
-      mensagem: "Boa viagem, meus afilhados queridos!",
-      status: "confirmado",
-      criado_em: "2026-12-19T15:30:00.000Z"
-    },
-    {
-      id: "demo-contrib-3",
-      casamento_id: DEMO_WEDDING_ID,
       presente_id: "demo-gift-4",
-      nome_presente: "Robô aspirador (cotas)",
-      nome_convidado: "Felipe Almeida",
-      valor: 200,
+      nome_presente: "Primeira compra de supermercado",
+      nome_convidado: "Rafael & Camila",
+      valor: 150,
       cotas: 1,
-      mensagem: "Acabei de fazer o PIX! Felicidades ao casal!",
+      mensagem: "Comprem bastante chocolate!",
+      contato_convidado: "rafael@exemplo.com",
+      agradecido_em: null,
       status: "informado",
-      criado_em: "2026-12-26T20:15:00.000Z"
+      criado_em: new Date(Date.now() - 3600000 * 6).toISOString()
     }
   ];
 
@@ -348,13 +463,18 @@ export function createInitialDemoState(): LocalStoreState {
         email: DEMO_USER_EMAIL,
         nome: "Ana Clara & Bruno",
         password: DEMO_USER_PASSWORD,
-        criado_em: "2026-12-01T12:00:00.000Z"
+        criado_em: new Date().toISOString()
       }
     ],
     sessionUserId: null,
     weddings: [wedding],
+    weddingPasswords: {},
     events,
     photos,
+    padrinhos,
+    extraPages,
+    guests,
+    externalStores,
     messages,
     rsvps,
     gifts,
