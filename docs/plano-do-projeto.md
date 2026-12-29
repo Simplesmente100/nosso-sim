@@ -192,7 +192,7 @@ O MVP entrega um site de casamento funcional de ponta a ponta:
 - Itens da seção 8.
 - **Marco:** um casal consegue criar o site, publicar, receber confirmações, recados e presentes por PIX.
 
-### Fase 2: Site do casal completo
+### Fase 2: Site do casal completo ✅ (Concluída)
 - Mais temas, capa com foto ou vídeo, slideshow, vídeos e música de fundo.
 - Páginas de padrinhos, homenagens, eventos pré-casamento e páginas extras.
 - Ordenar, renomear e ocultar páginas.

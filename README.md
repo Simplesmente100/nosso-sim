@@ -52,3 +52,13 @@ O deploy no Netlify é feito manualmente; envios para o GitHub não publicam aut
 - [Como configurar o Supabase](docs/configurar-supabase.md)
 - [Levantamento de recursos do iCasei e do Casar.com](docs/levantamento-de-recursos.md)
 - [Plano do projeto e roadmap](docs/plano-do-projeto.md)
+
+## Recursos da Fase 2 (entregues)
+
+- **12 temas personalizáveis**, capa com foto ou vídeo, slideshow automático, galeria de vídeos (YouTube, Vimeo, MP4) e player flutuante de música de fundo (Spotify, YouTube ou MP3).
+- **Padrinhos & Homenagens**, **eventos pré-casamento** (chá de panela, chá bar, chá de lingerie, despedida, jantar) e **páginas extras personalizadas**.
+- **Ordenar, renomear e ocultar páginas** do menu do site do casal.
+- **Proteção por senha aplicada no banco (Supabase RLS + pgcrypto + RPCs)** sem vazar conteúdo para leituras anônimas.
+- **Lista de convidados** com grupos/famílias, **importação e exportação CSV**, **RSVP fechado** por lista com limite por convite e **campos personalizados**.
+- **Presentes**: listas em **lojas externas**, registro manual e confirmação de contribuições, e **agradecimento por WhatsApp ou e-mail** com controle de quem já foi agradecido.
+- **Save the Date e Convite Digital** (geração de PNG em alta resolução para Feed e Stories com QR Code), **QR Code do site** para download, **busca de casais aprimorada** e **Central de Ajuda** (`/ajuda`).
