@@ -11,8 +11,16 @@ import type {
   RsvpResponse,
   UserProfile,
   Wedding,
-  WeddingEvent
+  BudgetItem,
+  ChecklistTask,
+  MemberInvite,
+  Poll,
+  PollVote,
+  SiteVisit,
+  WeddingEvent,
+  WeddingMember
 } from "../types/wedding";
+import { buildDefaultChecklistTasks } from "../utils/planning";
 import { DEFAULT_PAGES_CONFIG } from "../utils/pagesConfig";
 
 export const DEMO_USER_ID = "demo-user-ana-bruno";
@@ -36,6 +44,13 @@ export interface LocalStoreState {
   rsvps: RsvpResponse[];
   gifts: GiftItem[];
   contributions: GiftContribution[];
+  checklist: ChecklistTask[];
+  budgetItems: BudgetItem[];
+  polls: Poll[];
+  pollVotes: PollVote[];
+  visits: SiteVisit[];
+  members: WeddingMember[];
+  memberInvites: MemberInvite[];
 }
 
 export function createInitialDemoState(): LocalStoreState {
@@ -100,6 +115,15 @@ export function createInitialDemoState(): LocalStoreState {
       "A cerimônia será ao ar livre no fim da tarde. Sugerimos tons claros ou neutros, tecidos leves e sapatos confortáveis para o gramado.",
     dicas_texto:
       "Chegue com 20 minutos de antecedência para aproveitar o welcome drink. Haverá estacionamento com manobrista gratuito no local.",
+    transmissao_url: "",
+    transmissao_titulo: "Transmissão ao vivo da nossa cerimônia",
+    transmissao_ativa: false,
+    clima_cidade: "São Paulo",
+    clima_ativo: true,
+    notificacoes_email: "",
+    notificacoes_lidas_em: null,
+    orcamento_meta: 65000,
+    orcamento_reserva_pct: 10,
     hospedagem_texto:
       "Reservamos tarifa especial no Hotel Praia Bela (a 10 minutos do espaço). Basta informar o código ANAEBRUNO na reserva.",
     criado_em: new Date().toISOString()
@@ -478,6 +502,108 @@ export function createInitialDemoState(): LocalStoreState {
     messages,
     rsvps,
     gifts,
-    contributions
+    contributions,
+    checklist: buildDefaultChecklistTasks(wedding.data).slice(0, 8).map((t, i) => ({
+      ...t,
+      id: `demo-task-${i + 1}`,
+      casamento_id: DEMO_WEDDING_ID,
+      status: i < 2 ? "concluida" : i === 2 ? "em_andamento" : "pendente",
+      criado_em: new Date().toISOString()
+    })),
+    budgetItems: [
+      {
+        id: "demo-budget-1",
+        casamento_id: DEMO_WEDDING_ID,
+        categoria: "Espaço & Cerimônia",
+        descricao: "Locação da Fazenda Boa Vista",
+        fornecedor: "Fazenda Boa Vista Eventos",
+        valor_previsto: 15000,
+        valor_contratado: 14500,
+        valor_pago: 7250,
+        vencimento: "2027-03-15",
+        status: "parcial",
+        notas: "50% na assinatura e 50% 60 dias antes.",
+        criado_em: new Date().toISOString()
+      },
+      {
+        id: "demo-budget-2",
+        casamento_id: DEMO_WEDDING_ID,
+        categoria: "Buffet & Bebidas",
+        descricao: "Jantar completo + ilha gastronômica (120 convidados)",
+        fornecedor: "Buffet Sabor & Arte",
+        valor_previsto: 24000,
+        valor_contratado: 23200,
+        valor_pago: 5000,
+        vencimento: "2027-05-01",
+        status: "parcial",
+        notas: "Degustação final agendada.",
+        criado_em: new Date().toISOString()
+      },
+      {
+        id: "demo-budget-3",
+        casamento_id: DEMO_WEDDING_ID,
+        categoria: "Fotografia & Vídeo",
+        descricao: "Cobertura completa + ensaio pré-wedding",
+        fornecedor: "Studio Luz Natural",
+        valor_previsto: 7500,
+        valor_contratado: 7500,
+        valor_pago: 7500,
+        vencimento: "2026-12-10",
+        status: "pago",
+        notas: "Quitado à vista com desconto.",
+        criado_em: new Date().toISOString()
+      }
+    ],
+    polls: [
+      {
+        id: "demo-poll-1",
+        casamento_id: DEMO_WEDDING_ID,
+        pergunta: "Qual música não pode faltar na pista de dança?",
+        opcoes: [
+          { id: "opt-1", texto: "Clássicos dos anos 90/2000" },
+          { id: "opt-2", texto: "Sertanejo e pagode animado" },
+          { id: "opt-3", texto: "Pop internacional e eletrônico" }
+        ],
+        ativa: true,
+        ordem: 1,
+        criado_em: new Date(Date.now() - 86400000 * 3).toISOString()
+      },
+      {
+        id: "demo-poll-2",
+        casamento_id: DEMO_WEDDING_ID,
+        pergunta: "Qual destino vocês acham que combina mais com nossa Lua de Mel?",
+        opcoes: [
+          { id: "opt-a", texto: "Fernando de Noronha" },
+          { id: "opt-b", texto: "Costa Amalfitana (Itália)" },
+          { id: "opt-c", texto: "Gramado & Serra Gaúcha" }
+        ],
+        ativa: true,
+        ordem: 2,
+        criado_em: new Date(Date.now() - 86400000 * 2).toISOString()
+      }
+    ],
+    pollVotes: [
+      { id: "demo-vote-1", enquete_id: "demo-poll-1", casamento_id: DEMO_WEDDING_ID, opcao_id: "opt-1", nome_convidado: "Mariana", criado_em: new Date(Date.now() - 86400000).toISOString() },
+      { id: "demo-vote-2", enquete_id: "demo-poll-1", casamento_id: DEMO_WEDDING_ID, opcao_id: "opt-2", nome_convidado: "Rafael", criado_em: new Date(Date.now() - 3600000 * 12).toISOString() },
+      { id: "demo-vote-3", enquete_id: "demo-poll-1", casamento_id: DEMO_WEDDING_ID, opcao_id: "opt-1", nome_convidado: "Juliana", criado_em: new Date(Date.now() - 3600000 * 5).toISOString() },
+      { id: "demo-vote-4", enquete_id: "demo-poll-2", casamento_id: DEMO_WEDDING_ID, opcao_id: "opt-b", nome_convidado: "Lucas", criado_em: new Date(Date.now() - 3600000 * 8).toISOString() }
+    ],
+    visits: [
+      { id: "demo-vis-1", casamento_id: DEMO_WEDDING_ID, pagina: "inicio", data: new Date(Date.now() - 86400000 * 3).toISOString().slice(0, 10), visitas: 24 },
+      { id: "demo-vis-2", casamento_id: DEMO_WEDDING_ID, pagina: "presentes", data: new Date(Date.now() - 86400000 * 2).toISOString().slice(0, 10), visitas: 16 },
+      { id: "demo-vis-3", casamento_id: DEMO_WEDDING_ID, pagina: "confirmar", data: new Date(Date.now() - 86400000).toISOString().slice(0, 10), visitas: 19 },
+      { id: "demo-vis-4", casamento_id: DEMO_WEDDING_ID, pagina: "inicio", data: new Date().toISOString().slice(0, 10), visitas: 12 }
+    ],
+    members: [
+      {
+        casamento_id: DEMO_WEDDING_ID,
+        perfil_id: DEMO_USER_ID,
+        papel: "casal",
+        email: DEMO_USER_EMAIL,
+        nome: "Ana Clara & Bruno",
+        criado_em: new Date().toISOString()
+      }
+    ],
+    memberInvites: []
   };
 }

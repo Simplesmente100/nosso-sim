@@ -18,7 +18,15 @@ import type {
   UserProfile,
   Wedding,
   WeddingAccessStatus,
-  WeddingEvent
+  BudgetItem,
+  ChecklistTask,
+  MemberInvite,
+  MemberRole,
+  Poll,
+  PollVote,
+  SiteVisit,
+  WeddingEvent,
+  WeddingMember
 } from "../types/wedding";
 import type { ParsedGuestRow } from "../utils/guestCsv";
 
@@ -56,6 +64,7 @@ export interface SubmitContributionInput {
   nome_presente: string;
   nome_convidado: string;
   valor: number;
+  valor_extra?: number;
   cotas: number;
   mensagem: string;
   contato_convidado?: string;
@@ -137,4 +146,58 @@ export interface DataService {
   getExternalStores(weddingId: string): Promise<ExternalStore[]>;
   saveExternalStore(weddingId: string, store: Omit<ExternalStore, "id" | "casamento_id"> & { id?: string }): Promise<ExternalStore>;
   deleteExternalStore(id: string): Promise<void>;
+
+  // Fase 3: Checklist
+  getChecklist(weddingId: string): Promise<ChecklistTask[]>;
+  saveChecklistTask(
+    weddingId: string,
+    task: Omit<ChecklistTask, "id" | "casamento_id" | "criado_em"> & { id?: string }
+  ): Promise<ChecklistTask>;
+  seedDefaultChecklist(weddingId: string, weddingDate: string): Promise<ChecklistTask[]>;
+  deleteChecklistTask(id: string): Promise<void>;
+
+  // Fase 3: Orçamento
+  getBudgetItems(weddingId: string): Promise<BudgetItem[]>;
+  saveBudgetItem(
+    weddingId: string,
+    item: Omit<BudgetItem, "id" | "casamento_id" | "criado_em"> & { id?: string }
+  ): Promise<BudgetItem>;
+  addBudgetItemsBatch(
+    weddingId: string,
+    items: Array<Omit<BudgetItem, "id" | "casamento_id" | "criado_em">>
+  ): Promise<BudgetItem[]>;
+  deleteBudgetItem(id: string): Promise<void>;
+
+  // Fase 3: Enquetes
+  getPolls(weddingId: string): Promise<Poll[]>;
+  getPollVotes(weddingId: string): Promise<PollVote[]>;
+  savePoll(
+    weddingId: string,
+    poll: Omit<Poll, "id" | "casamento_id" | "criado_em"> & { id?: string }
+  ): Promise<Poll>;
+  deletePoll(id: string): Promise<void>;
+  votePoll(
+    weddingId: string,
+    pollId: string,
+    optionId: string,
+    guestName: string,
+    sitePassword?: string
+  ): Promise<PollVote>;
+
+  // Fase 3: Visitas & Estatísticas
+  recordVisit(weddingId: string, page?: string): Promise<number>;
+  getVisits(weddingId: string): Promise<SiteVisit[]>;
+
+  // Fase 3: Múltiplos administradores / equipe
+  getMembers(weddingId: string): Promise<WeddingMember[]>;
+  getMemberInvites(weddingId: string): Promise<MemberInvite[]>;
+  getMyPendingInvites(): Promise<MemberInvite[]>;
+  inviteMember(
+    weddingId: string,
+    input: { email: string; nome: string; papel: Exclude<MemberRole, "casal"> }
+  ): Promise<MemberInvite>;
+  revokeMemberInvite(inviteId: string): Promise<void>;
+  acceptMemberInvite(inviteId: string): Promise<string>;
+  updateMemberRole(weddingId: string, userId: string, papel: MemberRole): Promise<void>;
+  removeMember(weddingId: string, userId: string): Promise<void>;
 }

@@ -105,6 +105,15 @@ export interface Wedding {
   dress_code_texto: string;
   dicas_texto: string;
   hospedagem_texto: string;
+  transmissao_url: string;
+  transmissao_titulo: string;
+  transmissao_ativa: boolean;
+  clima_cidade: string;
+  clima_ativo: boolean;
+  notificacoes_email: string;
+  notificacoes_lidas_em?: string | null;
+  orcamento_meta: number;
+  orcamento_reserva_pct: number;
   criado_em: string;
 }
 
@@ -246,6 +255,8 @@ export interface RsvpResponse {
   criado_em: string;
 }
 
+export type GiftType = "padrao" | "livre" | "doacao";
+
 export interface GiftItem {
   id: string;
   casamento_id: string;
@@ -257,6 +268,8 @@ export interface GiftItem {
   cotas_total: number;
   cotas_vendidas: number;
   ordem: number;
+  tipo_presente?: GiftType;
+  permite_valor_extra?: boolean;
 }
 
 export type ContributionStatus = "informado" | "confirmado";
@@ -268,6 +281,7 @@ export interface GiftContribution {
   nome_presente: string;
   nome_convidado: string;
   valor: number;
+  valor_extra?: number;
   cotas: number;
   mensagem: string;
   contato_convidado: string;
@@ -285,4 +299,105 @@ export interface UnlockedWeddingBundle {
   padrinhos: Padrinho[];
   paginas_extras: ExtraPage[];
   lojas_externas: ExternalStore[];
+  enquetes: Poll[];
+  enquete_votos: PollVote[];
+}
+
+export type ChecklistStatus = "pendente" | "em_andamento" | "concluida";
+
+export interface ChecklistTask {
+  id: string;
+  casamento_id: string;
+  titulo: string;
+  categoria: string;
+  meses_antes: number;
+  prazo: string | null;
+  responsavel: string;
+  status: ChecklistStatus;
+  notas: string;
+  ordem: number;
+  criado_em: string;
+}
+
+export type BudgetStatus = "orcando" | "contratado" | "parcial" | "pago";
+
+export interface BudgetItem {
+  id: string;
+  casamento_id: string;
+  categoria: string;
+  descricao: string;
+  fornecedor: string;
+  valor_previsto: number;
+  valor_contratado: number;
+  valor_pago: number;
+  vencimento: string | null;
+  status: BudgetStatus;
+  notas: string;
+  criado_em: string;
+}
+
+export interface PollOption {
+  id: string;
+  texto: string;
+}
+
+export interface Poll {
+  id: string;
+  casamento_id: string;
+  pergunta: string;
+  opcoes: PollOption[];
+  ativa: boolean;
+  ordem: number;
+  criado_em: string;
+}
+
+export interface PollVote {
+  id: string;
+  enquete_id: string;
+  casamento_id: string;
+  opcao_id: string;
+  nome_convidado: string;
+  criado_em: string;
+}
+
+export interface SiteVisit {
+  id: string;
+  casamento_id: string;
+  pagina: string;
+  data: string;
+  visitas: number;
+}
+
+export type MemberRole = "casal" | "parceiro" | "assessoria" | "editor";
+
+export interface WeddingMember {
+  casamento_id: string;
+  perfil_id: string;
+  papel: MemberRole;
+  email: string;
+  nome: string;
+  criado_em: string;
+}
+
+export type MemberInviteStatus = "pendente" | "aceito" | "revogado";
+
+export interface MemberInvite {
+  id: string;
+  casamento_id: string;
+  email: string;
+  nome: string;
+  papel: Exclude<MemberRole, "casal">;
+  convidado_por: string;
+  status: MemberInviteStatus;
+  criado_em: string;
+}
+
+export interface DashboardNotification {
+  id: string;
+  tipo: "rsvp" | "recado" | "presente" | "enquete";
+  titulo: string;
+  descricao: string;
+  criado_em: string;
+  lida: boolean;
+  link: string;
 }

@@ -20,8 +20,17 @@ import type {
   UserProfile,
   Wedding,
   WeddingAccessStatus,
-  WeddingEvent
+  BudgetItem,
+  ChecklistTask,
+  MemberInvite,
+  MemberRole,
+  Poll,
+  PollVote,
+  SiteVisit,
+  WeddingEvent,
+  WeddingMember
 } from "../types/wedding";
+import { buildDefaultChecklistTasks } from "../utils/planning";
 import { slugify } from "../utils/format";
 import type { ParsedGuestRow } from "../utils/guestCsv";
 import { DEFAULT_PAGES_CONFIG } from "../utils/pagesConfig";
@@ -48,7 +57,16 @@ function normalizeWedding(w: Wedding): Wedding {
       : DEFAULT_PAGES_CONFIG.map((p) => ({ ...p })),
     protegido_senha: Boolean(w.protegido_senha),
     rsvp_fechado: Boolean(w.rsvp_fechado),
-    rsvp_campos_personalizados: Array.isArray(w.rsvp_campos_personalizados) ? w.rsvp_campos_personalizados : []
+    rsvp_campos_personalizados: Array.isArray(w.rsvp_campos_personalizados) ? w.rsvp_campos_personalizados : [],
+    transmissao_url: w.transmissao_url ?? "",
+    transmissao_titulo: w.transmissao_titulo ?? "",
+    transmissao_ativa: Boolean(w.transmissao_ativa),
+    clima_cidade: w.clima_cidade ?? "",
+    clima_ativo: w.clima_ativo ?? true,
+    notificacoes_email: w.notificacoes_email ?? "",
+    notificacoes_lidas_em: w.notificacoes_lidas_em ?? null,
+    orcamento_meta: Number(w.orcamento_meta) || 0,
+    orcamento_reserva_pct: typeof w.orcamento_reserva_pct === "number" ? w.orcamento_reserva_pct : 10
   };
 }
 
@@ -211,7 +229,9 @@ export class SupabaseDataService implements DataService {
     const bundle = data as UnlockedWeddingBundle;
     return {
       ...bundle,
-      casamento: normalizeWedding(bundle.casamento)
+      casamento: normalizeWedding(bundle.casamento),
+      enquetes: Array.isArray(bundle.enquetes) ? bundle.enquetes : [],
+      enquete_votos: Array.isArray(bundle.enquete_votos) ? bundle.enquete_votos : []
     };
   }
 
@@ -225,13 +245,28 @@ export class SupabaseDataService implements DataService {
   }
 
   async getMyWeddings(userId: string): Promise<Wedding[]> {
-    const { data, error } = await this.client
+    const [ownedRes, memberRes] = await Promise.all([
+      this.client
+        .from("casamentos")
+        .select("*")
+        .eq("owner_id", userId)
+        .order("criado_em", { ascending: false }),
+      this.client.from("membros").select("casamento_id").eq("perfil_id", userId)
+    ]);
+    if (ownedRes.error) throw new Error(ownedRes.error.message);
+    const owned = ((ownedRes.data ?? []) as Wedding[]).map(normalizeWedding);
+    const ownedIds = new Set(owned.map((w) => w.id));
+    const extraIds = (memberRes.data ?? [])
+      .map((m) => (m as { casamento_id: string }).casamento_id)
+      .filter((id) => !ownedIds.has(id));
+    if (extraIds.length === 0) return owned;
+    const { data: sharedData, error: sharedError } = await this.client
       .from("casamentos")
       .select("*")
-      .eq("owner_id", userId)
+      .in("id", extraIds)
       .order("criado_em", { ascending: false });
-    if (error) throw new Error(error.message);
-    return ((data ?? []) as Wedding[]).map(normalizeWedding);
+    if (sharedError) throw new Error(sharedError.message);
+    return [...owned, ...((sharedData ?? []) as Wedding[]).map(normalizeWedding)];
   }
 
   async isSlugAvailable(slug: string, excludeWeddingId?: string): Promise<boolean> {
@@ -688,14 +723,16 @@ export class SupabaseDataService implements DataService {
       .filter((item) => !existing.some((g) => g.nome.toLowerCase() === item.nome.toLowerCase()))
       .map((item) => ({
         casamento_id: weddingId,
-        lista: preset.titulo,
+        lista: item.lista || preset.titulo,
         nome: item.nome,
         descricao: item.descricao,
         imagem: item.imagem,
         valor: item.valor,
         cotas_total: item.cotas_total,
         cotas_vendidas: 0,
-        ordem: order++
+        ordem: order++,
+        tipo_presente: item.tipo_presente ?? "padrao",
+        permite_valor_extra: true
       }));
     if (toInsert.length === 0) return [];
     const { data, error } = await this.client.from("presentes").insert(toInsert).select();
@@ -726,7 +763,8 @@ export class SupabaseDataService implements DataService {
       p_cotas: input.cotas,
       p_mensagem: input.mensagem.trim(),
       p_contato_convidado: (input.contato_convidado ?? "").trim(),
-      p_senha: sitePassword ?? null
+      p_senha: sitePassword ?? null,
+      p_valor_extra: Math.max(0, Number(input.valor_extra) || 0)
     });
     if (error) throw new Error(error.message);
     return data as GiftContribution;
@@ -806,6 +844,371 @@ export class SupabaseDataService implements DataService {
 
   async deleteExternalStore(id: string): Promise<void> {
     const { error } = await this.client.from("lojas_externas").delete().eq("id", id);
+    if (error) throw new Error(error.message);
+  }
+
+  // ============================================================================
+  // Fase 3: Checklist, Orçamento, Enquetes, Visitas e Equipe (Supabase)
+  // ============================================================================
+
+  async getChecklist(weddingId: string): Promise<ChecklistTask[]> {
+    const { data, error } = await this.client
+      .from("tarefas_checklist")
+      .select("*")
+      .eq("casamento_id", weddingId)
+      .order("meses_antes", { ascending: false })
+      .order("ordem", { ascending: true });
+    if (error) throw new Error(error.message);
+    return (data ?? []) as ChecklistTask[];
+  }
+
+  async saveChecklistTask(
+    weddingId: string,
+    task: Omit<ChecklistTask, "id" | "casamento_id" | "criado_em"> & { id?: string }
+  ): Promise<ChecklistTask> {
+    const payload = {
+      casamento_id: weddingId,
+      titulo: task.titulo.trim(),
+      categoria: task.categoria || "Geral",
+      meses_antes: task.meses_antes,
+      prazo: task.prazo || null,
+      responsavel: task.responsavel.trim() || "Casal",
+      status: task.status,
+      notas: task.notas.trim(),
+      ordem: task.ordem
+    };
+    if (task.id) {
+      const { data, error } = await this.client
+        .from("tarefas_checklist")
+        .update(payload)
+        .eq("id", task.id)
+        .select()
+        .single();
+      if (error) throw new Error(error.message);
+      return data as ChecklistTask;
+    }
+    const { data, error } = await this.client
+      .from("tarefas_checklist")
+      .insert(payload)
+      .select()
+      .single();
+    if (error) throw new Error(error.message);
+    return data as ChecklistTask;
+  }
+
+  async seedDefaultChecklist(weddingId: string, weddingDate: string): Promise<ChecklistTask[]> {
+    const existing = await this.getChecklist(weddingId);
+    const templates = buildDefaultChecklistTasks(weddingDate);
+    const toInsert = templates
+      .filter((tpl) => !existing.some((e) => e.titulo.toLowerCase() === tpl.titulo.toLowerCase()))
+      .map((tpl) => ({
+        casamento_id: weddingId,
+        ...tpl
+      }));
+    if (toInsert.length === 0) return [];
+    const { data, error } = await this.client
+      .from("tarefas_checklist")
+      .insert(toInsert)
+      .select();
+    if (error) throw new Error(error.message);
+    return (data ?? []) as ChecklistTask[];
+  }
+
+  async deleteChecklistTask(id: string): Promise<void> {
+    const { error } = await this.client.from("tarefas_checklist").delete().eq("id", id);
+    if (error) throw new Error(error.message);
+  }
+
+  async getBudgetItems(weddingId: string): Promise<BudgetItem[]> {
+    const { data, error } = await this.client
+      .from("itens_orcamento")
+      .select("*")
+      .eq("casamento_id", weddingId)
+      .order("categoria", { ascending: true })
+      .order("criado_em", { ascending: false });
+    if (error) throw new Error(error.message);
+    return ((data ?? []) as BudgetItem[]).map((i) => ({
+      ...i,
+      valor_previsto: Number(i.valor_previsto) || 0,
+      valor_contratado: Number(i.valor_contratado) || 0,
+      valor_pago: Number(i.valor_pago) || 0
+    }));
+  }
+
+  async saveBudgetItem(
+    weddingId: string,
+    item: Omit<BudgetItem, "id" | "casamento_id" | "criado_em"> & { id?: string }
+  ): Promise<BudgetItem> {
+    const payload = {
+      casamento_id: weddingId,
+      categoria: item.categoria || "Outros",
+      descricao: item.descricao.trim(),
+      fornecedor: item.fornecedor.trim(),
+      valor_previsto: Math.max(0, Number(item.valor_previsto) || 0),
+      valor_contratado: Math.max(0, Number(item.valor_contratado) || 0),
+      valor_pago: Math.max(0, Number(item.valor_pago) || 0),
+      vencimento: item.vencimento || null,
+      status: item.status,
+      notas: item.notas.trim()
+    };
+    if (item.id) {
+      const { data, error } = await this.client
+        .from("itens_orcamento")
+        .update(payload)
+        .eq("id", item.id)
+        .select()
+        .single();
+      if (error) throw new Error(error.message);
+      const row = data as BudgetItem;
+      return {
+        ...row,
+        valor_previsto: Number(row.valor_previsto) || 0,
+        valor_contratado: Number(row.valor_contratado) || 0,
+        valor_pago: Number(row.valor_pago) || 0
+      };
+    }
+    const { data, error } = await this.client
+      .from("itens_orcamento")
+      .insert(payload)
+      .select()
+      .single();
+    if (error) throw new Error(error.message);
+    const row = data as BudgetItem;
+    return {
+      ...row,
+      valor_previsto: Number(row.valor_previsto) || 0,
+      valor_contratado: Number(row.valor_contratado) || 0,
+      valor_pago: Number(row.valor_pago) || 0
+    };
+  }
+
+  async addBudgetItemsBatch(
+    weddingId: string,
+    items: Array<Omit<BudgetItem, "id" | "casamento_id" | "criado_em">>
+  ): Promise<BudgetItem[]> {
+    if (items.length === 0) return [];
+    const payload = items.map((item) => ({
+      casamento_id: weddingId,
+      categoria: item.categoria || "Outros",
+      descricao: item.descricao.trim(),
+      fornecedor: item.fornecedor.trim(),
+      valor_previsto: Math.max(0, Number(item.valor_previsto) || 0),
+      valor_contratado: Math.max(0, Number(item.valor_contratado) || 0),
+      valor_pago: Math.max(0, Number(item.valor_pago) || 0),
+      vencimento: item.vencimento || null,
+      status: item.status,
+      notas: item.notas.trim()
+    }));
+    const { data, error } = await this.client.from("itens_orcamento").insert(payload).select();
+    if (error) throw new Error(error.message);
+    return ((data ?? []) as BudgetItem[]).map((i) => ({
+      ...i,
+      valor_previsto: Number(i.valor_previsto) || 0,
+      valor_contratado: Number(i.valor_contratado) || 0,
+      valor_pago: Number(i.valor_pago) || 0
+    }));
+  }
+
+  async deleteBudgetItem(id: string): Promise<void> {
+    const { error } = await this.client.from("itens_orcamento").delete().eq("id", id);
+    if (error) throw new Error(error.message);
+  }
+
+  async getPolls(weddingId: string): Promise<Poll[]> {
+    const { data, error } = await this.client
+      .from("enquetes")
+      .select("*")
+      .eq("casamento_id", weddingId)
+      .order("ordem", { ascending: true })
+      .order("criado_em", { ascending: false });
+    if (error) throw new Error(error.message);
+    return (data ?? []) as Poll[];
+  }
+
+  async getPollVotes(weddingId: string): Promise<PollVote[]> {
+    const { data, error } = await this.client
+      .from("enquete_votos")
+      .select("*")
+      .eq("casamento_id", weddingId)
+      .order("criado_em", { ascending: false });
+    if (error) throw new Error(error.message);
+    return (data ?? []) as PollVote[];
+  }
+
+  async savePoll(
+    weddingId: string,
+    poll: Omit<Poll, "id" | "casamento_id" | "criado_em"> & { id?: string }
+  ): Promise<Poll> {
+    const payload = {
+      casamento_id: weddingId,
+      pergunta: poll.pergunta.trim(),
+      opcoes: poll.opcoes,
+      ativa: poll.ativa,
+      ordem: poll.ordem
+    };
+    if (poll.id) {
+      const { data, error } = await this.client
+        .from("enquetes")
+        .update(payload)
+        .eq("id", poll.id)
+        .select()
+        .single();
+      if (error) throw new Error(error.message);
+      return data as Poll;
+    }
+    const { data, error } = await this.client
+      .from("enquetes")
+      .insert(payload)
+      .select()
+      .single();
+    if (error) throw new Error(error.message);
+    return data as Poll;
+  }
+
+  async deletePoll(id: string): Promise<void> {
+    const { error } = await this.client.from("enquetes").delete().eq("id", id);
+    if (error) throw new Error(error.message);
+  }
+
+  async votePoll(
+    weddingId: string,
+    pollId: string,
+    optionId: string,
+    guestName: string,
+    sitePassword?: string
+  ): Promise<PollVote> {
+    const { data, error } = await this.client.rpc("votar_enquete_publica", {
+      p_casamento_id: weddingId,
+      p_enquete_id: pollId,
+      p_opcao_id: optionId,
+      p_nome_convidado: guestName.trim(),
+      p_senha: sitePassword ?? null
+    });
+    if (error) throw new Error(error.message);
+    return data as PollVote;
+  }
+
+  async recordVisit(weddingId: string, page = "inicio"): Promise<number> {
+    const { data, error } = await this.client.rpc("registrar_visita_casamento", {
+      p_casamento_id: weddingId,
+      p_pagina: page
+    });
+    if (error) return 0;
+    return Number(data) || 0;
+  }
+
+  async getVisits(weddingId: string): Promise<SiteVisit[]> {
+    const { data, error } = await this.client
+      .from("visitas_site")
+      .select("*")
+      .eq("casamento_id", weddingId)
+      .order("data", { ascending: false });
+    if (error) throw new Error(error.message);
+    return (data ?? []) as SiteVisit[];
+  }
+
+  async getMembers(weddingId: string): Promise<WeddingMember[]> {
+    const { data, error } = await this.client
+      .from("membros")
+      .select("*")
+      .eq("casamento_id", weddingId)
+      .order("criado_em", { ascending: true });
+    if (error) throw new Error(error.message);
+    return (data ?? []) as WeddingMember[];
+  }
+
+  async getMemberInvites(weddingId: string): Promise<MemberInvite[]> {
+    const { data, error } = await this.client
+      .from("convites_membros")
+      .select("*")
+      .eq("casamento_id", weddingId)
+      .order("criado_em", { ascending: false });
+    if (error) throw new Error(error.message);
+    return (data ?? []) as MemberInvite[];
+  }
+
+  async getMyPendingInvites(): Promise<MemberInvite[]> {
+    const { data: userData } = await this.client.auth.getUser();
+    const email = userData.user?.email?.trim().toLowerCase();
+    if (!email) return [];
+    const { data, error } = await this.client
+      .from("convites_membros")
+      .select("*")
+      .eq("status", "pendente")
+      .ilike("email", email)
+      .order("criado_em", { ascending: false });
+    if (error) return [];
+    return (data ?? []) as MemberInvite[];
+  }
+
+  async inviteMember(
+    weddingId: string,
+    input: { email: string; nome: string; papel: Exclude<MemberRole, "casal"> }
+  ): Promise<MemberInvite> {
+    const { data: userData } = await this.client.auth.getUser();
+    if (!userData.user) throw new Error("Sessão expirada. Entre novamente.");
+    const email = input.email.trim().toLowerCase();
+    if (!email || !email.includes("@")) throw new Error("Informe um e-mail válido.");
+    const { data: existing } = await this.client
+      .from("convites_membros")
+      .select("id")
+      .eq("casamento_id", weddingId)
+      .ilike("email", email)
+      .maybeSingle();
+
+    const payload = {
+      casamento_id: weddingId,
+      email,
+      nome: input.nome.trim(),
+      papel: input.papel,
+      convidado_por: userData.user.id,
+      status: "pendente"
+    };
+
+    const { data, error } = existing?.id
+      ? await this.client
+          .from("convites_membros")
+          .update(payload)
+          .eq("id", existing.id)
+          .select()
+          .single()
+      : await this.client
+          .from("convites_membros")
+          .insert(payload)
+          .select()
+          .single();
+    if (error) throw new Error(error.message);
+    return data as MemberInvite;
+  }
+
+  async revokeMemberInvite(inviteId: string): Promise<void> {
+    const { error } = await this.client.from("convites_membros").delete().eq("id", inviteId);
+    if (error) throw new Error(error.message);
+  }
+
+  async acceptMemberInvite(inviteId: string): Promise<string> {
+    const { data, error } = await this.client.rpc("aceitar_convite_membro", {
+      p_convite_id: inviteId
+    });
+    if (error) throw new Error(error.message);
+    return String(data);
+  }
+
+  async updateMemberRole(weddingId: string, userId: string, papel: MemberRole): Promise<void> {
+    const { error } = await this.client
+      .from("membros")
+      .update({ papel })
+      .eq("casamento_id", weddingId)
+      .eq("perfil_id", userId);
+    if (error) throw new Error(error.message);
+  }
+
+  async removeMember(weddingId: string, userId: string): Promise<void> {
+    const { error } = await this.client
+      .from("membros")
+      .delete()
+      .eq("casamento_id", weddingId)
+      .eq("perfil_id", userId);
     if (error) throw new Error(error.message);
   }
 }

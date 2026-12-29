@@ -19,8 +19,17 @@ import type {
   UserProfile,
   Wedding,
   WeddingAccessStatus,
-  WeddingEvent
+  BudgetItem,
+  ChecklistTask,
+  MemberInvite,
+  MemberRole,
+  Poll,
+  PollVote,
+  SiteVisit,
+  WeddingEvent,
+  WeddingMember
 } from "../types/wedding";
+import { buildDefaultChecklistTasks } from "../utils/planning";
 import { slugify } from "../utils/format";
 import { matchGuestQuery, type ParsedGuestRow } from "../utils/guestCsv";
 import { DEFAULT_PAGES_CONFIG } from "../utils/pagesConfig";
@@ -59,7 +68,16 @@ function hydrateState(parsed: Partial<LocalStoreState>): LocalStoreState {
       paginas_config: w.paginas_config?.length ? w.paginas_config : DEFAULT_PAGES_CONFIG.map((p) => ({ ...p })),
       protegido_senha: w.protegido_senha ?? false,
       rsvp_fechado: w.rsvp_fechado ?? false,
-      rsvp_campos_personalizados: w.rsvp_campos_personalizados ?? []
+      rsvp_campos_personalizados: w.rsvp_campos_personalizados ?? [],
+      transmissao_url: w.transmissao_url ?? "",
+      transmissao_titulo: w.transmissao_titulo ?? "",
+      transmissao_ativa: Boolean(w.transmissao_ativa),
+      clima_cidade: w.clima_cidade ?? "",
+      clima_ativo: w.clima_ativo ?? true,
+      notificacoes_email: w.notificacoes_email ?? "",
+      notificacoes_lidas_em: w.notificacoes_lidas_em ?? null,
+      orcamento_meta: Number(w.orcamento_meta) || 0,
+      orcamento_reserva_pct: typeof w.orcamento_reserva_pct === "number" ? w.orcamento_reserva_pct : 10
     })),
     weddingPasswords: parsed.weddingPasswords ?? {},
     events: parsed.events ?? fallback.events,
@@ -76,8 +94,16 @@ function hydrateState(parsed: Partial<LocalStoreState>): LocalStoreState {
     gifts: parsed.gifts ?? fallback.gifts,
     contributions: (parsed.contributions ?? fallback.contributions).map((c) => ({
       ...c,
-      contato_convidado: c.contato_convidado ?? ""
-    }))
+      contato_convidado: c.contato_convidado ?? "",
+      valor_extra: Number(c.valor_extra) || 0
+    })),
+    checklist: parsed.checklist ?? fallback.checklist,
+    budgetItems: parsed.budgetItems ?? fallback.budgetItems,
+    polls: parsed.polls ?? fallback.polls,
+    pollVotes: parsed.pollVotes ?? fallback.pollVotes,
+    visits: parsed.visits ?? fallback.visits,
+    members: parsed.members ?? fallback.members,
+    memberInvites: parsed.memberInvites ?? fallback.memberInvites
   };
 }
 
@@ -251,7 +277,13 @@ export class LocalDataService implements DataService {
         .sort((a, b) => a.ordem - b.ordem),
       lojas_externas: state.externalStores
         .filter((s) => s.casamento_id === found.id)
-        .sort((a, b) => a.ordem - b.ordem)
+        .sort((a, b) => a.ordem - b.ordem),
+      enquetes: state.polls
+        .filter((p) => p.casamento_id === found.id)
+        .sort((a, b) => a.ordem - b.ordem),
+      enquete_votos: state.pollVotes
+        .filter((v) => v.casamento_id === found.id)
+        .sort((a, b) => b.criado_em.localeCompare(a.criado_em))
     };
   }
 
@@ -277,7 +309,10 @@ export class LocalDataService implements DataService {
 
   async getMyWeddings(userId: string): Promise<Wedding[]> {
     const state = loadState();
-    return state.weddings.filter((w) => w.owner_id === userId);
+    const memberIds = new Set(
+      state.members.filter((m) => m.perfil_id === userId).map((m) => m.casamento_id)
+    );
+    return state.weddings.filter((w) => w.owner_id === userId || memberIds.has(w.id));
   }
 
   async isSlugAvailable(slug: string, excludeWeddingId?: string): Promise<boolean> {
@@ -331,6 +366,15 @@ export class LocalDataService implements DataService {
       dress_code_texto: "Escolha um traje confortável e elegante para celebrar conosco.",
       dicas_texto: "",
       hospedagem_texto: "",
+      transmissao_url: "",
+      transmissao_titulo: "",
+      transmissao_ativa: false,
+      clima_cidade: "",
+      clima_ativo: true,
+      notificacoes_email: "",
+      notificacoes_lidas_em: null,
+      orcamento_meta: 0,
+      orcamento_reserva_pct: 10,
       criado_em: new Date().toISOString()
     };
 
@@ -753,14 +797,16 @@ export class LocalDataService implements DataService {
       const created: GiftItem = {
         id: uid("gift"),
         casamento_id: weddingId,
-        lista: preset.titulo,
+        lista: item.lista || preset.titulo,
         nome: item.nome,
         descricao: item.descricao,
         imagem: item.imagem,
         valor: item.valor,
         cotas_total: item.cotas_total,
         cotas_vendidas: 0,
-        ordem: order++
+        ordem: order++,
+        tipo_presente: item.tipo_presente ?? "padrao",
+        permite_valor_extra: true
       };
       state.gifts.push(created);
       added.push(created);
@@ -794,6 +840,7 @@ export class LocalDataService implements DataService {
       nome_presente: input.nome_presente,
       nome_convidado: input.nome_convidado.trim(),
       valor: input.valor,
+      valor_extra: Math.max(0, Number(input.valor_extra) || 0),
       cotas: input.cotas,
       mensagem: input.mensagem.trim(),
       contato_convidado: (input.contato_convidado ?? "").trim(),
@@ -902,6 +949,352 @@ export class LocalDataService implements DataService {
   async deleteExternalStore(id: string): Promise<void> {
     const state = loadState();
     state.externalStores = state.externalStores.filter((s) => s.id !== id);
+    saveState(state);
+  }
+
+  // ============================================================================
+  // Fase 3: Checklist, Orçamento, Enquetes, Visitas e Equipe (localStorage)
+  // ============================================================================
+
+  async getChecklist(weddingId: string): Promise<ChecklistTask[]> {
+    const state = loadState();
+    return state.checklist
+      .filter((t) => t.casamento_id === weddingId)
+      .sort((a, b) => b.meses_antes - a.meses_antes || a.ordem - b.ordem);
+  }
+
+  async saveChecklistTask(
+    weddingId: string,
+    task: Omit<ChecklistTask, "id" | "casamento_id" | "criado_em"> & { id?: string }
+  ): Promise<ChecklistTask> {
+    const state = loadState();
+    if (task.id) {
+      const idx = state.checklist.findIndex((t) => t.id === task.id && t.casamento_id === weddingId);
+      if (idx !== -1) {
+        const updated: ChecklistTask = { ...state.checklist[idx], ...task, id: task.id, casamento_id: weddingId };
+        state.checklist[idx] = updated;
+        saveState(state);
+        return updated;
+      }
+    }
+    const created: ChecklistTask = {
+      ...task,
+      id: uid("task"),
+      casamento_id: weddingId,
+      criado_em: new Date().toISOString()
+    };
+    state.checklist.push(created);
+    saveState(state);
+    return created;
+  }
+
+  async seedDefaultChecklist(weddingId: string, weddingDate: string): Promise<ChecklistTask[]> {
+    const state = loadState();
+    const existing = state.checklist.filter((t) => t.casamento_id === weddingId);
+    const templates = buildDefaultChecklistTasks(weddingDate);
+    const added: ChecklistTask[] = [];
+    for (const tpl of templates) {
+      if (existing.some((e) => e.titulo.toLowerCase() === tpl.titulo.toLowerCase())) continue;
+      const created: ChecklistTask = {
+        ...tpl,
+        id: uid("task"),
+        casamento_id: weddingId,
+        criado_em: new Date().toISOString()
+      };
+      state.checklist.push(created);
+      added.push(created);
+    }
+    saveState(state);
+    return added;
+  }
+
+  async deleteChecklistTask(id: string): Promise<void> {
+    const state = loadState();
+    state.checklist = state.checklist.filter((t) => t.id !== id);
+    saveState(state);
+  }
+
+  async getBudgetItems(weddingId: string): Promise<BudgetItem[]> {
+    const state = loadState();
+    return state.budgetItems
+      .filter((i) => i.casamento_id === weddingId)
+      .sort((a, b) => a.categoria.localeCompare(b.categoria) || b.criado_em.localeCompare(a.criado_em));
+  }
+
+  async saveBudgetItem(
+    weddingId: string,
+    item: Omit<BudgetItem, "id" | "casamento_id" | "criado_em"> & { id?: string }
+  ): Promise<BudgetItem> {
+    const state = loadState();
+    if (item.id) {
+      const idx = state.budgetItems.findIndex((i) => i.id === item.id && i.casamento_id === weddingId);
+      if (idx !== -1) {
+        const updated: BudgetItem = { ...state.budgetItems[idx], ...item, id: item.id, casamento_id: weddingId };
+        state.budgetItems[idx] = updated;
+        saveState(state);
+        return updated;
+      }
+    }
+    const created: BudgetItem = {
+      ...item,
+      id: uid("budget"),
+      casamento_id: weddingId,
+      criado_em: new Date().toISOString()
+    };
+    state.budgetItems.push(created);
+    saveState(state);
+    return created;
+  }
+
+  async addBudgetItemsBatch(
+    weddingId: string,
+    items: Array<Omit<BudgetItem, "id" | "casamento_id" | "criado_em">>
+  ): Promise<BudgetItem[]> {
+    const state = loadState();
+    const added: BudgetItem[] = items.map((item) => ({
+      ...item,
+      id: uid("budget"),
+      casamento_id: weddingId,
+      criado_em: new Date().toISOString()
+    }));
+    state.budgetItems.push(...added);
+    saveState(state);
+    return added;
+  }
+
+  async deleteBudgetItem(id: string): Promise<void> {
+    const state = loadState();
+    state.budgetItems = state.budgetItems.filter((i) => i.id !== id);
+    saveState(state);
+  }
+
+  async getPolls(weddingId: string): Promise<Poll[]> {
+    const state = loadState();
+    return state.polls
+      .filter((p) => p.casamento_id === weddingId)
+      .sort((a, b) => a.ordem - b.ordem || b.criado_em.localeCompare(a.criado_em));
+  }
+
+  async getPollVotes(weddingId: string): Promise<PollVote[]> {
+    const state = loadState();
+    return state.pollVotes
+      .filter((v) => v.casamento_id === weddingId)
+      .sort((a, b) => b.criado_em.localeCompare(a.criado_em));
+  }
+
+  async savePoll(
+    weddingId: string,
+    poll: Omit<Poll, "id" | "casamento_id" | "criado_em"> & { id?: string }
+  ): Promise<Poll> {
+    const state = loadState();
+    if (poll.id) {
+      const idx = state.polls.findIndex((p) => p.id === poll.id && p.casamento_id === weddingId);
+      if (idx !== -1) {
+        const updated: Poll = { ...state.polls[idx], ...poll, id: poll.id, casamento_id: weddingId };
+        state.polls[idx] = updated;
+        saveState(state);
+        return updated;
+      }
+    }
+    const created: Poll = {
+      ...poll,
+      id: uid("poll"),
+      casamento_id: weddingId,
+      criado_em: new Date().toISOString()
+    };
+    state.polls.push(created);
+    saveState(state);
+    return created;
+  }
+
+  async deletePoll(id: string): Promise<void> {
+    const state = loadState();
+    state.polls = state.polls.filter((p) => p.id !== id);
+    state.pollVotes = state.pollVotes.filter((v) => v.enquete_id !== id);
+    saveState(state);
+  }
+
+  async votePoll(
+    weddingId: string,
+    pollId: string,
+    optionId: string,
+    guestName: string,
+    sitePassword?: string
+  ): Promise<PollVote> {
+    const state = loadState();
+    const wedding = state.weddings.find((w) => w.id === weddingId);
+    if (!wedding) throw new Error("Casamento não encontrado.");
+    if (!verifySitePassword(state, wedding, sitePassword)) {
+      throw new Error("Senha do site inválida.");
+    }
+    const poll = state.polls.find((p) => p.id === pollId && p.casamento_id === weddingId);
+    if (!poll) throw new Error("Enquete não encontrada.");
+    if (!poll.ativa) throw new Error("Esta enquete já foi encerrada.");
+    if (!poll.opcoes.some((o) => o.id === optionId)) {
+      throw new Error("Opção inválida para esta enquete.");
+    }
+    const vote: PollVote = {
+      id: uid("vote"),
+      enquete_id: pollId,
+      casamento_id: weddingId,
+      opcao_id: optionId,
+      nome_convidado: guestName.trim().slice(0, 120),
+      criado_em: new Date().toISOString()
+    };
+    state.pollVotes.unshift(vote);
+    saveState(state);
+    return vote;
+  }
+
+  async recordVisit(weddingId: string, page = "inicio"): Promise<number> {
+    const state = loadState();
+    const wedding = state.weddings.find((w) => w.id === weddingId);
+    if (!wedding || !wedding.publicado) return 0;
+    const today = new Date().toISOString().slice(0, 10);
+    const cleanPage = page.toLowerCase().replace(/[^a-z0-9_-]/g, "").slice(0, 40) || "inicio";
+    const found = state.visits.find(
+      (v) => v.casamento_id === weddingId && v.pagina === cleanPage && v.data === today
+    );
+    if (found) {
+      found.visitas += 1;
+    } else {
+      state.visits.push({
+        id: uid("vis"),
+        casamento_id: weddingId,
+        pagina: cleanPage,
+        data: today,
+        visitas: 1
+      });
+    }
+    saveState(state);
+    return state.visits
+      .filter((v) => v.casamento_id === weddingId)
+      .reduce((acc, v) => acc + v.visitas, 0);
+  }
+
+  async getVisits(weddingId: string): Promise<SiteVisit[]> {
+    const state = loadState();
+    return state.visits
+      .filter((v) => v.casamento_id === weddingId)
+      .sort((a, b) => b.data.localeCompare(a.data));
+  }
+
+  async getMembers(weddingId: string): Promise<WeddingMember[]> {
+    const state = loadState();
+    const members = state.members.filter((m) => m.casamento_id === weddingId);
+    const wedding = state.weddings.find((w) => w.id === weddingId);
+    if (wedding && !members.some((m) => m.perfil_id === wedding.owner_id)) {
+      const owner = state.users.find((u) => u.id === wedding.owner_id);
+      members.unshift({
+        casamento_id: weddingId,
+        perfil_id: wedding.owner_id,
+        papel: "casal",
+        email: owner?.email ?? "",
+        nome: owner?.nome ?? `${wedding.nome_1} & ${wedding.nome_2}`,
+        criado_em: wedding.criado_em
+      });
+    }
+    return members;
+  }
+
+  async getMemberInvites(weddingId: string): Promise<MemberInvite[]> {
+    const state = loadState();
+    return state.memberInvites
+      .filter((i) => i.casamento_id === weddingId)
+      .sort((a, b) => b.criado_em.localeCompare(a.criado_em));
+  }
+
+  async getMyPendingInvites(): Promise<MemberInvite[]> {
+    const state = loadState();
+    const me = state.users.find((u) => u.id === state.sessionUserId);
+    if (!me) return [];
+    const email = me.email.trim().toLowerCase();
+    return state.memberInvites.filter(
+      (i) => i.status === "pendente" && i.email.trim().toLowerCase() === email
+    );
+  }
+
+  async inviteMember(
+    weddingId: string,
+    input: { email: string; nome: string; papel: Exclude<MemberRole, "casal"> }
+  ): Promise<MemberInvite> {
+    const state = loadState();
+    const email = input.email.trim().toLowerCase();
+    if (!email || !email.includes("@")) throw new Error("Informe um e-mail válido.");
+    const existingIdx = state.memberInvites.findIndex(
+      (i) => i.casamento_id === weddingId && i.email.toLowerCase() === email
+    );
+    const invite: MemberInvite = {
+      id: existingIdx !== -1 ? state.memberInvites[existingIdx].id : uid("inv"),
+      casamento_id: weddingId,
+      email,
+      nome: input.nome.trim(),
+      papel: input.papel,
+      convidado_por: state.sessionUserId ?? "demo-user",
+      status: "pendente",
+      criado_em: new Date().toISOString()
+    };
+    if (existingIdx !== -1) {
+      state.memberInvites[existingIdx] = invite;
+    } else {
+      state.memberInvites.unshift(invite);
+    }
+    saveState(state);
+    return invite;
+  }
+
+  async revokeMemberInvite(inviteId: string): Promise<void> {
+    const state = loadState();
+    state.memberInvites = state.memberInvites.filter((i) => i.id !== inviteId);
+    saveState(state);
+  }
+
+  async acceptMemberInvite(inviteId: string): Promise<string> {
+    const state = loadState();
+    const me = state.users.find((u) => u.id === state.sessionUserId);
+    if (!me) throw new Error("Faça login para aceitar o convite.");
+    const invite = state.memberInvites.find(
+      (i) =>
+        i.id === inviteId &&
+        i.status === "pendente" &&
+        i.email.toLowerCase() === me.email.toLowerCase()
+    );
+    if (!invite) throw new Error("Convite não encontrado ou não pertence ao seu e-mail.");
+    invite.status = "aceito";
+    const existingIdx = state.members.findIndex(
+      (m) => m.casamento_id === invite.casamento_id && m.perfil_id === me.id
+    );
+    const member: WeddingMember = {
+      casamento_id: invite.casamento_id,
+      perfil_id: me.id,
+      papel: invite.papel,
+      email: me.email,
+      nome: me.nome || invite.nome,
+      criado_em: new Date().toISOString()
+    };
+    if (existingIdx !== -1) {
+      state.members[existingIdx] = member;
+    } else {
+      state.members.push(member);
+    }
+    saveState(state);
+    return invite.casamento_id;
+  }
+
+  async updateMemberRole(weddingId: string, userId: string, papel: MemberRole): Promise<void> {
+    const state = loadState();
+    const found = state.members.find((m) => m.casamento_id === weddingId && m.perfil_id === userId);
+    if (found) {
+      found.papel = papel;
+      saveState(state);
+    }
+  }
+
+  async removeMember(weddingId: string, userId: string): Promise<void> {
+    const state = loadState();
+    state.members = state.members.filter(
+      (m) => !(m.casamento_id === weddingId && m.perfil_id === userId)
+    );
     saveState(state);
   }
 }
