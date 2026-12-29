@@ -203,7 +203,7 @@ O MVP entrega um site de casamento funcional de ponta a ponta:
 - Busca de casais, QR Code do site, página de ajuda.
 - **Marco:** paridade com o site do casal do Casar.com.
 
-### Fase 3: Planejamento
+### Fase 3: Planejamento ✅ (Concluída — exceto disparo SMTP automático por RSVP, adiado por exigir provedor de e-mail externo; coberto por notificações no painel + resumo por e-mail em 1 clique)
 - Checklist interativo com prazos e responsáveis.
 - Orçamento: previsto, contratado e pago, por categoria.
 - Calculadora de custos e calculadora de comidas, bebidas e doces.

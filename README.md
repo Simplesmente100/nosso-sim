@@ -62,3 +62,17 @@ O deploy no Netlify é feito manualmente; envios para o GitHub não publicam aut
 - **Lista de convidados** com grupos/famílias, **importação e exportação CSV**, **RSVP fechado** por lista com limite por convite e **campos personalizados**.
 - **Presentes**: listas em **lojas externas**, registro manual e confirmação de contribuições, e **agradecimento por WhatsApp ou e-mail** com controle de quem já foi agradecido.
 - **Save the Date e Convite Digital** (geração de PNG em alta resolução para Feed e Stories com QR Code), **QR Code do site** para download, **busca de casais aprimorada** e **Central de Ajuda** (`/ajuda`).
+
+## Recursos da Fase 3 (entregues)
+
+- **Checklist interativo de tarefas** com cronograma pronto de 24 etapas (12 meses antes até a reta final), prazos calculados automaticamente a partir da data do casamento, responsáveis, categorias, filtros e barra de progresso.
+- **Planejador de orçamento interativo** com meta geral, previsto, contratado, pago, saldo a pagar, reserva de emergência configurável, cálculo de **quanto guardar por mês**, distribuição por categoria e **exportação CSV**.
+- **Calculadora de custos do casamento** (por número de convidados, região e estilo da festa, com importação em 1 clique para o orçamento) e **Calculadora de comidas, bebidas e doces** (por convidados, duração, serviço e perfil de bebidas, com cópia rápida).
+- **Listas extras & presentes flexíveis**: modelos prontos de **Chá de Panela**, **Chá Bar**, **Doações solidárias** e **Contribuição livre** (valor escolhido pelo convidado), múltiplas listas agrupadas em link único e **valor extra opcional** no checkout PIX.
+- **Enquetes para convidados** com votação no site do casal (respeitando proteção por senha) e resultados em tempo real no painel e no site.
+- **Previsão do tempo gratuita (Open-Meteo, sem chave de API)** exibida na página inicial e nos eventos do casal (previsão real até 15 dias antes; referência climática histórica para datas mais distantes).
+- **Transmissão ao vivo (YouTube / Vimeo)** incorporada na página inicial do casal.
+- **Estatísticas, contador de visitas por página/dia e Central de Notificações** no painel (RSVPs, recados, presentes e enquetes, com marcar tudo como lido e envio de resumo por e-mail via `mailto:` para o casal ou assessoria).
+- **Múltiplos administradores / assessoria** com convites por e-mail, papéis (`casal`, `parceiro`, `assessoria`, `editor`), aceite pelo painel e **controle de acesso aplicado via RLS** no Supabase.
+- **Editor de convites expandido** com 6 modelos visuais, 4 tipos de arte (**Save the Date**, **Convite Oficial**, **Evento Pré-Casamento** e **Comunicado de Adiamento** com nova data) e **biblioteca de textos e frases prontas**.
+- *Deliberadamente adiado*: disparo automático de e-mail transacional a cada RSVP (#61) — exige provedor SMTP/API externo pago ou com credencial própria; coberto no plano gratuito pela Central de Notificações no painel + resumo por e-mail em 1 clique (`mailto:`).
