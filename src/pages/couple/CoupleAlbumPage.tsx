@@ -126,10 +126,10 @@ export function CoupleAlbumPage() {
         </h2>
 
         <div>
-          <label className="block text-xs font-medium text-stone-600 mb-1">
+          <label htmlFor="CoupleAlbumPage-1" className="block text-xs font-medium text-stone-600 mb-1">
             {tCouple(lang, "album_guest_name")} *
           </label>
-          <input
+          <input id="CoupleAlbumPage-1"
             type="text"
             value={guestName}
             onChange={(e) => setGuestName(e.target.value)}
@@ -141,10 +141,10 @@ export function CoupleAlbumPage() {
         </div>
 
         <div>
-          <label className="block text-xs font-medium text-stone-600 mb-1">
+          <label htmlFor="CoupleAlbumPage-2" className="block text-xs font-medium text-stone-600 mb-1">
             {tCouple(lang, "album_caption")}
           </label>
-          <input
+          <input id="CoupleAlbumPage-2"
             type="text"
             value={caption}
             onChange={(e) => setCaption(e.target.value)}
@@ -155,10 +155,10 @@ export function CoupleAlbumPage() {
         </div>
 
         <div>
-          <label className="block text-xs font-medium text-stone-600 mb-1">
+          <label htmlFor="CoupleAlbumPage-3" className="block text-xs font-medium text-stone-600 mb-1">
             {tCouple(lang, "album_choose_file")} *
           </label>
-          <input
+          <input id="CoupleAlbumPage-3"
             type="file"
             accept="image/jpeg,image/png,image/webp"
             onChange={handleFileChange}
@@ -172,7 +172,7 @@ export function CoupleAlbumPage() {
           )}
           {previewInfo && (
             <div className="mt-3 flex items-center gap-3 p-2.5 rounded-xl bg-stone-50 border border-stone-200">
-              <img
+              <img loading="lazy" decoding="async"
                 src={previewInfo.dataUrl}
                 alt="Prévia"
                 className="w-16 h-16 rounded-lg object-cover shrink-0"
@@ -247,7 +247,7 @@ export function CoupleAlbumPage() {
         >
           <div className="max-w-3xl w-full bg-stone-900 rounded-2xl overflow-hidden" onClick={(e) => e.stopPropagation()}>
             <div className="relative">
-              <img src={lightbox.url} alt={lightbox.legenda} className="w-full max-h-[75vh] object-contain bg-black" />
+              <img loading="lazy" decoding="async" src={lightbox.url} alt={lightbox.legenda} className="w-full max-h-[75vh] object-contain bg-black" />
               <button
                 type="button"
                 onClick={() => setLightbox(null)}

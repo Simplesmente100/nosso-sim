@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { dataService, isDemoMode } from "../services";
-import { DEMO_USER_EMAIL, DEMO_USER_PASSWORD } from "../services/demoSeed";
+import { DEMO_USER_EMAIL, DEMO_USER_PASSWORD } from "../services/demoConstants";
 import type { UserProfile } from "../types/wedding";
 import type { CreateWeddingInput, SignUpOptions } from "../services/dataService";
 import { AUTH_CALLBACK_FLAG, RECOVERY_FLAG, clearFlag, readFlag } from "../utils/authRedirect";

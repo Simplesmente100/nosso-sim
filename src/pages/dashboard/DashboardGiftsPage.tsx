@@ -1,3 +1,4 @@
+import { EmptyState } from "../../components/EmptyState";
 import type { GiftType } from "../../types/wedding";
 import { CheckCircle2, ExternalLink, Mail, MessageCircle, Plus, QrCode, ShoppingBag, Sparkles, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -259,8 +260,8 @@ export function DashboardGiftsPage() {
                 <input type="number" min={1} value={gCotas} onChange={(e) => setGCotas(e.target.value)} placeholder="Cotas" className="rounded-xl border border-stone-300 px-3 py-2 text-sm" />
               </div>
             <div>
-              <label className="block text-xs font-medium text-stone-600 mb-1">Tipo de presente</label>
-              <select
+              <label htmlFor="DashboardGiftsPage-b1" className="block text-xs font-medium text-stone-600 mb-1">Tipo de presente</label>
+              <select id="DashboardGiftsPage-b1"
                 value={gTipo}
                 onChange={(e) => setGTipo(e.target.value as GiftType)}
                 className="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm bg-white"
@@ -280,6 +281,14 @@ export function DashboardGiftsPage() {
             </button>
           </form>
 
+          {gifts.length === 0 && (
+            <EmptyState
+              title="Sua lista de presentes está vazia"
+              description="Comece com uma lista pronta (Lua de Mel, Casa Nova...) logo acima ou cadastre um presente no formulário."
+              actionLabel="Cadastrar um presente"
+              onAction={() => document.querySelector<HTMLInputElement>('form input')?.focus()}
+            />
+          )}
           <div className="grid sm:grid-cols-2 gap-3">
             {gifts.map((g) => (
               <div key={g.id} className="rounded-2xl bg-white border border-stone-200 p-4 flex items-center justify-between gap-3">
@@ -290,7 +299,7 @@ export function DashboardGiftsPage() {
                     {formatCurrency(g.valor)} • {g.cotas_vendidas}/{g.cotas_total} cota(s)
                   </p>
                 </div>
-                <button type="button" onClick={() => handleDeleteGift(g.id)} className="text-red-600 p-1">
+                <button aria-label="Excluir" type="button" onClick={() => handleDeleteGift(g.id)} className="text-red-600 p-1">
                   <Trash2 className="w-4 h-4" />
                 </button>
               </div>
@@ -410,7 +419,7 @@ export function DashboardGiftsPage() {
                   </a>
                   {s.descricao && <p className="text-xs text-stone-500">{s.descricao}</p>}
                 </div>
-                <button type="button" onClick={() => handleDeleteStore(s.id)} className="text-red-600 p-1">
+                <button aria-label="Excluir" type="button" onClick={() => handleDeleteStore(s.id)} className="text-red-600 p-1">
                   <Trash2 className="w-4 h-4" />
                 </button>
               </div>

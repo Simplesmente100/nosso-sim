@@ -15,7 +15,7 @@ import {
 import { Link } from "react-router-dom";
 import { PlatformHeader } from "../../components/PlatformHeader";
 import { THEME_PRESETS } from "../../data/themes";
-import { DEMO_WEDDING_SLUG } from "../../services/demoSeed";
+import { DEMO_WEDDING_SLUG } from "../../services/demoConstants";
 
 const FEATURES = [
   {
@@ -106,7 +106,7 @@ export function LandingPage() {
             <div className="lg:col-span-5">
               <div className="rounded-3xl overflow-hidden bg-white border border-stone-200/90 shadow-xl">
                 <div className="relative h-56 sm:h-64">
-                  <img
+                  <img fetchPriority="high" decoding="async"
                     src="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1000&q=80"
                     alt="Casal celebrando o casamento"
                     className="w-full h-full object-cover"

@@ -398,7 +398,7 @@ export function DashboardPartyPage() {
               {guestPhotos.map((photo) => (
                 <div key={photo.id} className="bg-white rounded-2xl border border-stone-200 overflow-hidden flex flex-col">
                   <div className="aspect-[4/3] bg-stone-100 relative">
-                    <img src={photo.url} alt={photo.legenda} className="w-full h-full object-cover" />
+                    <img loading="lazy" decoding="async" src={photo.url} alt={photo.legenda} className="w-full h-full object-cover" />
                     <span
                       className={`absolute top-2 left-2 text-[11px] font-semibold px-2.5 py-0.5 rounded-full ${
                         photo.status === "aprovado"
@@ -467,8 +467,8 @@ export function DashboardPartyPage() {
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-medium text-stone-600 mb-1">Título da Gravata</label>
-                <input
+                <label htmlFor="DashboardPartyPage-b1" className="block text-xs font-medium text-stone-600 mb-1">Título da Gravata</label>
+                <input id="DashboardPartyPage-b1"
                   type="text"
                   value={gravataTitulo}
                   onChange={(e) => setGravataTitulo(e.target.value)}
@@ -476,8 +476,8 @@ export function DashboardPartyPage() {
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-stone-600 mb-1">Meta (R$, opcional — 0 para ocultar)</label>
-                <input
+                <label htmlFor="DashboardPartyPage-b2" className="block text-xs font-medium text-stone-600 mb-1">Meta (R$, opcional — 0 para ocultar)</label>
+                <input id="DashboardPartyPage-b2"
                   type="number"
                   min={0}
                   value={gravataMeta}
@@ -487,8 +487,8 @@ export function DashboardPartyPage() {
               </div>
             </div>
             <div>
-              <label className="block text-xs font-medium text-stone-600 mb-1">Descrição</label>
-              <textarea
+              <label htmlFor="DashboardPartyPage-b3" className="block text-xs font-medium text-stone-600 mb-1">Descrição</label>
+              <textarea id="DashboardPartyPage-b3"
                 rows={2}
                 value={gravataDesc}
                 onChange={(e) => setGravataDesc(e.target.value)}
@@ -496,8 +496,8 @@ export function DashboardPartyPage() {
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-stone-600 mb-1">Valores sugeridos (separados por vírgula)</label>
-              <input
+              <label htmlFor="DashboardPartyPage-b4" className="block text-xs font-medium text-stone-600 mb-1">Valores sugeridos (separados por vírgula)</label>
+              <input id="DashboardPartyPage-b4"
                 type="text"
                 value={gravataValores}
                 onChange={(e) => setGravataValores(e.target.value)}
@@ -609,8 +609,8 @@ export function DashboardPartyPage() {
                   Exibir monograma no site do casal
                 </label>
                 <div>
-                  <label className="block text-xs font-medium text-stone-600 mb-1">Iniciais personalizadas (opcional)</label>
-                  <input
+                  <label htmlFor="DashboardPartyPage-b5" className="block text-xs font-medium text-stone-600 mb-1">Iniciais personalizadas (opcional)</label>
+                  <input id="DashboardPartyPage-b5"
                     type="text"
                     maxLength={9}
                     value={monoIniciais}
@@ -679,8 +679,8 @@ export function DashboardPartyPage() {
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-medium text-stone-600 mb-1">Idioma padrão</label>
-                <select
+                <label htmlFor="DashboardPartyPage-b6" className="block text-xs font-medium text-stone-600 mb-1">Idioma padrão</label>
+                <select id="DashboardPartyPage-b6"
                   value={idiomaPadrao}
                   onChange={(e) => setIdiomaPadrao(e.target.value as SiteLanguage)}
                   className="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm bg-white"

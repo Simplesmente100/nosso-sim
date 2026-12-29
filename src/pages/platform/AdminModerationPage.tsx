@@ -2,6 +2,7 @@ import { Database, Eye, EyeOff, ShieldAlert } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { PlatformHeader } from "../../components/PlatformHeader";
+import { AdminErrorsPanel, AdminFeedbackPanel } from "../../components/AdminFase6Panels";
 import { useAuth } from "../../contexts/AuthContext";
 import { dataService } from "../../services";
 import type { ModerationContentType, ModerationPanelData, PlatformUsage, ReportType } from "../../types/wedding";
@@ -44,7 +45,7 @@ export function AdminModerationPage() {
   const [usage, setUsage] = useState<PlatformUsage | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState<string | null>(null);
-  const [tab, setTab] = useState<"denuncias" | "conteudo" | "uso" | "log">("denuncias");
+  const [tab, setTab] = useState<"denuncias" | "conteudo" | "uso" | "log" | "erros" | "feedback">("denuncias");
 
   const load = useCallback(async () => {
     setError("");
@@ -135,7 +136,9 @@ export function AdminModerationPage() {
                 ["denuncias", `Denúncias (${data.denuncias.filter((d) => d.status === "pendente").length} pendentes)`],
                 ["conteudo", "Conteúdo"],
                 ["uso", "Uso do plano gratuito"],
-                ["log", "Registro de ações"]
+                ["log", "Registro de ações"],
+                ["erros", "Erros do site"],
+                ["feedback", "Feedback do beta"]
               ] as const).map(([id, label]) => (
                 <button
                   key={id}
@@ -261,6 +264,9 @@ export function AdminModerationPage() {
                 ))}
               </div>
             )}
+
+            {tab === "erros" && <AdminErrorsPanel />}
+            {tab === "feedback" && <AdminFeedbackPanel />}
           </>
         )}
       </main>
@@ -294,7 +300,7 @@ function ContentList({
       {rows.length === 0 && <p className="text-xs text-stone-500">Nada para revisar.</p>}
       {rows.map((r) => (
         <div key={r.id} className="flex items-start gap-3 border-t border-stone-100 pt-2">
-          {r.url && <img src={r.url} alt="" className="w-12 h-12 rounded-lg object-cover" />}
+          {r.url && <img loading="lazy" decoding="async" src={r.url} alt="" className="w-12 h-12 rounded-lg object-cover" />}
           <p className="flex-1 text-xs text-stone-700 break-words">
             {r.text} {r.hidden && <span className="ml-1 px-1.5 py-0.5 rounded bg-stone-800 text-white">oculto</span>}
           </p>

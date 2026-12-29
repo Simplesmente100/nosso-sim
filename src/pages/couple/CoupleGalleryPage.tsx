@@ -67,7 +67,7 @@ export function CoupleGalleryPage() {
               className="group text-left rounded-3xl overflow-hidden bg-white text-stone-900 border border-stone-200/80 shadow-xs hover:shadow-md transition"
             >
               <div className="aspect-[4/3] overflow-hidden bg-stone-100">
-                <img
+                <img loading="lazy" decoding="async"
                   src={photo.url}
                   alt={photo.legenda || "Foto do casal"}
                   className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
@@ -181,7 +181,7 @@ export function CoupleGalleryPage() {
                   <ChevronLeft className="w-5 h-5" />
                 </button>
               )}
-              <img
+              <img loading="lazy" decoding="async"
                 src={selected.url}
                 alt={selected.legenda || "Foto ampliada"}
                 className="max-h-[76vh] mx-auto rounded-2xl object-contain"

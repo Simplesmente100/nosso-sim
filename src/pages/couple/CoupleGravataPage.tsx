@@ -188,10 +188,10 @@ export function CoupleGravataPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-stone-600 mb-1">
+                <label htmlFor="CoupleGravataPage-1" className="block text-xs font-medium text-stone-600 mb-1">
                   {tCouple(lang, "gravata_custom_value")}
                 </label>
-                <input
+                <input id="CoupleGravataPage-1"
                   type="number"
                   min={1}
                   max={50000}
@@ -204,10 +204,10 @@ export function CoupleGravataPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-stone-600 mb-1">
+                <label htmlFor="CoupleGravataPage-2" className="block text-xs font-medium text-stone-600 mb-1">
                   {tCouple(lang, "gravata_your_name")} *
                 </label>
-                <input
+                <input id="CoupleGravataPage-2"
                   type="text"
                   required
                   value={guestName}
@@ -219,10 +219,10 @@ export function CoupleGravataPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-stone-600 mb-1">
+                <label htmlFor="CoupleGravataPage-3" className="block text-xs font-medium text-stone-600 mb-1">
                   {tCouple(lang, "gravata_message")}
                 </label>
-                <textarea
+                <textarea id="CoupleGravataPage-3"
                   rows={2}
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
@@ -233,8 +233,8 @@ export function CoupleGravataPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-stone-600 mb-1">WhatsApp / E-mail (opcional)</label>
-                <input
+                <label htmlFor="CoupleGravataPage-b1" className="block text-xs font-medium text-stone-600 mb-1">WhatsApp / E-mail (opcional)</label>
+                <input id="CoupleGravataPage-b1"
                   type="text"
                   value={contact}
                   onChange={(e) => setContact(e.target.value)}
@@ -266,7 +266,7 @@ export function CoupleGravataPage() {
               <p className="text-2xl font-bold" style={{ color: primary }}>
                 {formatCurrency(savedAmount ?? activeAmount)}
               </p>
-              <img src={qrDataUrl} alt="QR Code PIX Gravata" className="w-56 h-56 mx-auto rounded-xl border border-stone-200 p-2 bg-white" />
+              <img loading="lazy" decoding="async" src={qrDataUrl} alt="QR Code PIX Gravata" className="w-56 h-56 mx-auto rounded-xl border border-stone-200 p-2 bg-white" />
               <div className="text-left">
                 <p className="text-[11px] text-stone-500 mb-1">PIX Copia e Cola:</p>
                 <textarea
@@ -277,7 +277,7 @@ export function CoupleGravataPage() {
                 />
               </div>
               <div className="flex gap-2">
-                <button
+                  <button
                   type="button"
                   onClick={handleCopy}
                   className="flex-1 py-2.5 px-4 rounded-full text-white text-sm font-medium flex items-center justify-center gap-1.5 cursor-pointer"

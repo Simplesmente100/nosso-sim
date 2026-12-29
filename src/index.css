@@ -1,3 +1,4 @@
+@import "./fonts.css";
 @import "tailwindcss";
 
 @layer base {
@@ -29,4 +30,122 @@
 .wedding-surface h3,
 .wedding-surface .wedding-heading {
   font-family: var(--wedding-font-heading, "Playfair Display", Georgia, serif);
+}
+
+/* ===== Fase 6.5 — Acessibilidade ===== */
+
+/* Link para pular direto ao conteúdo (visível ao receber foco pelo teclado). */
+.skip-link {
+  position: absolute;
+  left: 0.75rem;
+  top: -3rem;
+  z-index: 100;
+  padding: 0.5rem 1rem;
+  border-radius: 9999px;
+  background: #2c2621;
+  color: #fff;
+  font-size: 0.875rem;
+  transition: top 0.15s ease;
+}
+.skip-link:focus,
+.skip-link:focus-visible {
+  top: 0.75rem;
+}
+
+/* Foco visível para navegação por teclado. */
+:focus-visible {
+  outline: 3px solid #1d4ed8;
+  outline-offset: 2px;
+}
+
+/* Contraste: dourado da marca (#B08D57) com texto branco dá 3,1:1.
+   Botões e links com fundo dourado passam a usar um tom mais escuro (>= 5,7:1). */
+.bg-\[\#B08D57\].text-white,
+.text-white.bg-\[\#B08D57\] {
+  background-color: #7d6136;
+}
+.hover\:bg-\[\#997845\]:hover {
+  background-color: #6f5429;
+}
+
+/* Textos dourados claros sobre fundos claros. */
+.text-\[\#B08D57\],
+.text-\[\#9A7843\],
+.text-\[\#8A6A3B\],
+.text-\[\#8a6a3b\] {
+  color: #75592f;
+}
+.text-\[\#8A6C3D\] {
+  color: #6f5429;
+}
+
+/* Textos cinza-claros (stone-400 ~2,6:1) usados como informação. */
+.text-stone-400 {
+  color: #6b6560;
+}
+/* Em fundos escuros o cinza claro original já tem bom contraste. */
+.bg-stone-950 .text-stone-400,
+.bg-stone-900 .text-stone-400,
+.bg-black .text-stone-400 {
+  color: #a8a29e;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Cores primárias claras dos temas aplicadas via estilo inline (React serializa como rgb). */
+[style*="background-color: rgb(176, 141, 87)"],
+[style*="background-color: rgb(184, 107, 119)"],
+[style*="background-color: rgb(181, 93, 60)"] {
+  background-color: #7d6136 !important;
+}
+[style*="background-color: rgb(184, 107, 119)"] {
+  background-color: #9a4f5b !important;
+}
+[style*="background-color: rgb(181, 93, 60)"] {
+  background-color: #9a4c2f !important;
+}
+/* Texto na cor primária clara: escurece, exceto quando está sobre um fundo escuro ou sobre a própria cor primária. */
+.wedding-surface :is([style^="color: rgb(176, 141, 87)"], [style*="; color: rgb(176, 141, 87)"]):not(.bg-stone-950 *, .bg-stone-900 *, .bg-black *, [style*="background-color: rgb(176, 141, 87)"] *) {
+  color: #75592f !important;
+}
+[style*="background-color: rgb(176, 141, 87)"],
+[style*="background-color: rgb(176, 141, 87)"] *,
+[style*="background-color: rgb(184, 107, 119)"],
+[style*="background-color: rgb(184, 107, 119)"],
+[style*="background-color: rgb(181, 93, 60)"] {
+  color: #ffffff !important;
+}
+
+/* Verde esmeralda com texto branco (3,65:1) -> tom mais escuro. */
+.bg-emerald-600.text-white {
+  background-color: #047857;
+}
+.hover\:bg-emerald-700:hover {
+  background-color: #065f46;
+}
+
+/* Botão do WhatsApp: verde oficial #25D366 com branco dá 1,98:1. */
+.bg-\[\#25D366\].text-white {
+  background-color: #0f7a3d;
+}
+.hover\:bg-\[\#1FB858\]:hover {
+  background-color: #0b6332;
+}
+.wedding-surface .opacity-60 {
+  opacity: 0.85;
+}
+.wedding-surface .text-stone-500 {
+  color: #6b6560;
 }

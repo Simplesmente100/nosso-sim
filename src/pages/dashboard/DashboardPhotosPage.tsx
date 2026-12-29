@@ -1,3 +1,4 @@
+import { EmptyState } from "../../components/EmptyState";
 import { Camera, Plus, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { dataService } from "../../services";
@@ -75,10 +76,10 @@ export function DashboardPhotosPage() {
         <form onSubmit={handleAddByUrl} className="space-y-3">
           <div className="grid sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-medium text-stone-600 mb-1">
+              <label htmlFor="DashboardPhotosPage-1" className="block text-xs font-medium text-stone-600 mb-1">
                 Legenda (opcional)
               </label>
-              <input
+              <input id="DashboardPhotosPage-1"
                 type="text"
                 value={legenda}
                 onChange={(e) => setLegenda(e.target.value)}
@@ -87,10 +88,10 @@ export function DashboardPhotosPage() {
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-stone-600 mb-1">
+              <label htmlFor="DashboardPhotosPage-2" className="block text-xs font-medium text-stone-600 mb-1">
                 Enviar foto do dispositivo
               </label>
-              <input
+              <input id="DashboardPhotosPage-2"
                 type="file"
                 accept="image/*"
                 disabled={loading}
@@ -121,10 +122,13 @@ export function DashboardPhotosPage() {
       </div>
 
       {photos.length === 0 ? (
-        <div className="rounded-3xl bg-white border border-stone-200 p-10 text-center space-y-2">
-          <Camera className="w-8 h-8 mx-auto text-stone-400" />
-          <p className="text-sm text-stone-500">Nenhuma foto adicionada ainda.</p>
-        </div>
+        <EmptyState
+          icon={Camera}
+          title="Nenhuma foto adicionada ainda"
+          description="Envie fotos do casal para montar a galeria do site. A primeira impressão dos convidados começa por elas."
+          actionLabel="Adicionar fotos"
+          onAction={() => document.querySelector<HTMLInputElement>('input[type="file"]')?.click()}
+        />
       ) : (
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {photos.map((photo) => (
@@ -133,7 +137,7 @@ export function DashboardPhotosPage() {
               className="rounded-2xl bg-white border border-stone-200 overflow-hidden shadow-xs flex flex-col"
             >
               <div className="aspect-[4/3] bg-stone-100">
-                <img
+                <img loading="lazy" decoding="async"
                   src={photo.url}
                   alt={photo.legenda || "Foto"}
                   className="w-full h-full object-cover"

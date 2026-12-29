@@ -30,6 +30,7 @@ import type {
 import { buildWhatsAppShareUrl, formatCurrency, formatWeddingDate, getPublicCoupleUrl } from "../../utils/format";
 import { buildDashboardNotifications, calculateBudgetSummary } from "../../utils/planning";
 import { useDashboard } from "./DashboardLayout";
+import { OnboardingCard } from "../../components/OnboardingCard";
 
 export function DashboardOverviewPage() {
   const { wedding, updateWeddingState } = useDashboard();
@@ -219,6 +220,8 @@ export function DashboardOverviewPage() {
           </a>
         </div>
       </div>
+
+      <OnboardingCard wedding={wedding} />
 
       {/* KPIs principais */}
       <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">

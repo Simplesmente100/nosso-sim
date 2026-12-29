@@ -45,7 +45,7 @@ export function SiteQrCodeCard({ slug, coupleNames }: SiteQrCodeCardProps) {
     <div className="rounded-3xl bg-white border border-stone-200 p-6 flex flex-col sm:flex-row items-center gap-6">
       <div className="w-36 h-36 rounded-2xl bg-stone-50 border border-stone-200 flex items-center justify-center p-2 shrink-0">
         {dataUrl ? (
-          <img
+          <img loading="lazy" decoding="async"
             src={dataUrl}
             alt={`QR Code do site de ${coupleNames}`}
             className="w-full h-full object-contain rounded-lg"
@@ -74,7 +74,7 @@ export function SiteQrCodeCard({ slug, coupleNames }: SiteQrCodeCardProps) {
             <Download className="w-3.5 h-3.5" />
             Baixar PNG
           </button>
-          <button
+            <button
             type="button"
             onClick={handleCopy}
             className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-stone-300 text-stone-700 text-xs font-medium hover:bg-stone-50 transition"

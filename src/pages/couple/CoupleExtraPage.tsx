@@ -31,7 +31,7 @@ export function CoupleExtraPage() {
 
       {page.imagem_url && (
         <div className="rounded-3xl overflow-hidden border border-stone-200 shadow-xs">
-          <img src={page.imagem_url} alt={page.titulo} className="w-full max-h-[420px] object-cover" />
+          <img loading="lazy" decoding="async" src={page.imagem_url} alt={page.titulo} className="w-full max-h-[420px] object-cover" />
         </div>
       )}
 

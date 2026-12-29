@@ -129,6 +129,8 @@ export interface Wedding {
   album_colaborativo_ativo?: boolean;
   telao_ativo?: boolean;
   criado_em: string;
+  /** Progresso do assistente de primeiros passos (Fase 6). */
+  onboarding?: OnboardingState;
 }
 
 export interface PublicWeddingSummary {
@@ -585,4 +587,59 @@ export interface PlatformUsage {
   denuncias_pendentes: number;
   fotos_convidados: number;
   medido_em: string;
+}
+
+// ---------------------------------------------------------------------------
+// Fase 6 — onboarding, registro de erros e feedback do beta
+// ---------------------------------------------------------------------------
+export type OnboardingStatus = "pendente" | "em_andamento" | "pulado" | "concluido";
+
+export interface OnboardingState {
+  status: OnboardingStatus;
+  passo: number;
+  pulados: string[];
+}
+
+export type ClientErrorType = "erro" | "promise" | "react" | "manual";
+
+export interface ClientErrorInput {
+  tipo: ClientErrorType;
+  mensagem: string;
+  pilha?: string;
+  rota?: string;
+  origem?: string;
+  versao?: string;
+}
+
+export interface ClientErrorLog {
+  id: string;
+  tipo: ClientErrorType;
+  mensagem: string;
+  pilha: string;
+  rota: string;
+  origem: string;
+  versao: string;
+  navegador: string;
+  ocorrencias: number;
+  resolvido: boolean;
+  criado_em: string;
+  ultima_em: string;
+}
+
+export type BetaFeedbackTipo = "problema" | "sugestao" | "elogio" | "outro";
+export type BetaFeedbackStatus = "novo" | "em_analise" | "resolvido" | "descartado";
+
+export interface BetaFeedbackInput {
+  tipo: BetaFeedbackTipo;
+  nota?: number | null;
+  mensagem: string;
+  pagina?: string;
+  contato?: string;
+}
+
+export interface BetaFeedback extends Required<Omit<BetaFeedbackInput, "nota">> {
+  id: string;
+  nota: number | null;
+  status: BetaFeedbackStatus;
+  criado_em: string;
 }

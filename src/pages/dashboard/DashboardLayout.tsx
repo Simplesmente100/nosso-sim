@@ -22,11 +22,14 @@ import {
   X
 } from "lucide-react";
 import { createContext, useContext, useEffect, useState } from "react";
-import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
+import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
+import { normalizeOnboarding, shouldAutoOpenOnboarding } from "../../utils/onboarding";
+import { Sparkles } from "lucide-react";
 import { useAuth } from "../../contexts/AuthContext";
 import { dataService } from "../../services";
 import type { MemberInvite, Wedding } from "../../types/wedding";
 import { ROLE_LABELS } from "../../utils/planning";
+import { BetaBadge } from "../../components/BetaBadge";
 
 interface DashboardContextValue {
   wedding: Wedding;
@@ -43,28 +46,85 @@ export function useDashboard() {
   return ctx;
 }
 
-const NAV_LINKS = [
-  { to: "/painel", label: "Visão Geral & Estatísticas", icon: LayoutDashboard, end: true },
-  { to: "/painel/checklist", label: "Checklist de Tarefas", icon: ListChecks },
-  { to: "/painel/orcamento", label: "Orçamento", icon: Wallet },
-  { to: "/painel/calculadoras", label: "Calculadoras", icon: Calculator },
-  { to: "/painel/site", label: "Site, Temas, Live & Clima", icon: Palette },
-  { to: "/painel/enquetes", label: "Enquetes", icon: BarChart3 },
-  { to: "/painel/padrinhos", label: "Padrinhos & Homenagens", icon: Users },
-  { to: "/painel/fotos", label: "Galeria de Fotos", icon: Camera },
-  { to: "/painel/confirmacoes", label: "Convidados & RSVP", icon: CalendarCheck2 },
-  { to: "/painel/presentes", label: "Presentes, Chás & PIX", icon: Gift },
-  { to: "/painel/recados", label: "Moderação de Recados", icon: MessageSquareHeart },
-  { to: "/painel/convites", label: "Editor de Convites", icon: QrCode },
-  { to: "/painel/festa", label: "Festa, Telão & Monograma", icon: PartyPopper },
-  { to: "/painel/equipe", label: "Equipe & Assessoria", icon: ShieldCheck },
-  { to: "/painel/exportar", label: "Exportar & Recordação", icon: Download },
-  { to: "/painel/conta", label: "Conta & Privacidade", icon: ShieldCheck }
+const NAV_GROUPS: { titulo: string; links: { to: string; label: string; icon: typeof Heart; end?: boolean }[] }[] = [
+  {
+    titulo: "Comece aqui",
+    links: [
+      { to: "/painel", label: "Visão Geral & Estatísticas", icon: LayoutDashboard, end: true },
+      { to: "/painel/primeiros-passos", label: "Primeiros Passos", icon: Sparkles }
+    ]
+  },
+  {
+    titulo: "Site do casal",
+    links: [
+      { to: "/painel/site", label: "Site, Temas, Live & Clima", icon: Palette },
+      { to: "/painel/fotos", label: "Galeria de Fotos", icon: Camera },
+      { to: "/painel/padrinhos", label: "Padrinhos & Homenagens", icon: Users },
+      { to: "/painel/convites", label: "Editor de Convites", icon: QrCode },
+      { to: "/painel/festa", label: "Festa, Telão & Monograma", icon: PartyPopper }
+    ]
+  },
+  {
+    titulo: "Convidados",
+    links: [
+      { to: "/painel/confirmacoes", label: "Convidados & RSVP", icon: CalendarCheck2 },
+      { to: "/painel/presentes", label: "Presentes, Chás & PIX", icon: Gift },
+      { to: "/painel/recados", label: "Moderação de Recados", icon: MessageSquareHeart },
+      { to: "/painel/enquetes", label: "Enquetes", icon: BarChart3 }
+    ]
+  },
+  {
+    titulo: "Planejamento",
+    links: [
+      { to: "/painel/checklist", label: "Checklist de Tarefas", icon: ListChecks },
+      { to: "/painel/orcamento", label: "Orçamento", icon: Wallet },
+      { to: "/painel/calculadoras", label: "Calculadoras", icon: Calculator }
+    ]
+  },
+  {
+    titulo: "Conta",
+    links: [
+      { to: "/painel/equipe", label: "Equipe & Assessoria", icon: ShieldCheck },
+      { to: "/painel/exportar", label: "Exportar & Recordação", icon: Download },
+      { to: "/painel/conta", label: "Conta & Privacidade", icon: ShieldCheck }
+    ]
+  }
 ];
+
+function NavGroups({ onNavigate }: { onNavigate?: () => void }) {
+  return (
+    <>
+      {NAV_GROUPS.map((group) => (
+        <div key={group.titulo} className="pb-2" role="group" aria-label={group.titulo}>
+          <p className="px-3 pt-2 pb-1 text-[10px] uppercase tracking-[0.18em] font-semibold text-stone-500">{group.titulo}</p>
+          <div className="space-y-1">
+            {group.links.map((item) => (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                end={item.end}
+                onClick={onNavigate}
+                className={({ isActive }) =>
+                  `flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm transition ${
+                    isActive ? "bg-[#B08D57]/15 text-[#6F5429] font-semibold" : "text-stone-700 hover:bg-stone-100"
+                  }`
+                }
+              >
+                <item.icon className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <span className="truncate">{item.label}</span>
+              </NavLink>
+            ))}
+          </div>
+        </div>
+      ))}
+    </>
+  );
+}
 
 export function DashboardLayout() {
   const { user, loading: authLoading, signOut } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const [weddings, setWeddings] = useState<Wedding[]>([]);
   const [selectedWeddingId, setSelectedWeddingId] = useState<string | null>(null);
   const [pendingInvites, setPendingInvites] = useState<MemberInvite[]>([]);
@@ -110,6 +170,15 @@ export function DashboardLayout() {
     await signOut();
     navigate("/");
   }
+
+  // Fase 6.1: no primeiro acesso, leva o casal ao assistente de primeiros passos.
+  useEffect(() => {
+    if (!wedding) return;
+    if (location.pathname !== "/painel" && location.pathname !== "/painel/") return;
+    if (shouldAutoOpenOnboarding(wedding.onboarding ? normalizeOnboarding(wedding.onboarding) : null)) {
+      navigate("/painel/primeiros-passos", { replace: true });
+    }
+  }, [wedding, location.pathname, navigate]);
 
   if (authLoading || loading) {
     return (
@@ -178,9 +247,11 @@ export function DashboardLayout() {
                 <Heart className="w-4 h-4 fill-current" />
               </span>
               <span className="font-serif-display text-lg font-semibold">Nosso Sim</span>
+              <BetaBadge />
             </Link>
             {weddings.length > 1 ? (
               <select
+                aria-label="Escolher casamento"
                 value={wedding.id}
                 onChange={(e) => setSelectedWeddingId(e.target.value)}
                 className="mt-3 w-full rounded-xl border border-stone-200 bg-stone-50 px-2.5 py-1.5 text-xs font-medium text-stone-800"
@@ -198,24 +269,8 @@ export function DashboardLayout() {
             )}
           </div>
 
-          <nav className="flex-1 p-3 space-y-1 overflow-y-auto">
-            {NAV_LINKS.map((item) => (
-              <NavLink
-                key={item.to}
-                to={item.to}
-                end={item.end}
-                className={({ isActive }) =>
-                  `flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm transition ${
-                    isActive
-                      ? "bg-[#B08D57]/15 text-[#8A6C3D] font-semibold"
-                      : "text-stone-700 hover:bg-stone-100"
-                  }`
-                }
-              >
-                <item.icon className="w-4 h-4 shrink-0" />
-                <span className="truncate">{item.label}</span>
-              </NavLink>
-            ))}
+          <nav className="flex-1 p-3 overflow-y-auto" aria-label="Menu do painel">
+            <NavGroups />
           </nav>
 
           <div className="p-4 border-t border-stone-100 space-y-2">
@@ -262,22 +317,7 @@ export function DashboardLayout() {
 
           {mobileMenu && (
             <nav className="lg:hidden bg-white border-b border-stone-200 p-3 space-y-1 text-sm max-h-[75vh] overflow-y-auto">
-              {NAV_LINKS.map((item) => (
-                <NavLink
-                  key={item.to}
-                  to={item.to}
-                  end={item.end}
-                  onClick={() => setMobileMenu(false)}
-                  className={({ isActive }) =>
-                    `flex items-center gap-2.5 px-3 py-2 rounded-xl ${
-                      isActive ? "bg-[#B08D57]/15 text-[#8A6C3D] font-semibold" : "text-stone-700"
-                    }`
-                  }
-                >
-                  <item.icon className="w-4 h-4" />
-                  {item.label}
-                </NavLink>
-              ))}
+              <NavGroups onNavigate={() => setMobileMenu(false)} />
               <button
                 type="button"
                 onClick={handleLogout}

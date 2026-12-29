@@ -1,3 +1,4 @@
+import { EmptyState } from "../../components/EmptyState";
 import { Check, Download, Lock, Plus, Trash2, Upload, Users } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { dataService } from "../../services";
@@ -279,8 +280,8 @@ export function DashboardRsvpPage() {
 
             <div className="grid sm:grid-cols-2 gap-3 items-start">
               <div>
-                <label className="block text-xs text-stone-600 mb-1">Enviar arquivo .csv</label>
-                <input
+                <label htmlFor="DashboardRsvpPage-b1" className="block text-xs text-stone-600 mb-1">Enviar arquivo .csv</label>
+                <input id="DashboardRsvpPage-b1"
                   type="file"
                   accept=".csv,text/csv"
                   onChange={handleImportCsvFile}
@@ -327,10 +328,13 @@ export function DashboardRsvpPage() {
           )}
 
           {visibleGuests.length === 0 ? (
-            <div className="rounded-3xl bg-white border border-stone-200 p-10 text-center space-y-2">
-              <Users className="w-8 h-8 text-stone-300 mx-auto" />
-              <p className="text-sm text-stone-500">Nenhum convidado cadastrado ainda.</p>
-            </div>
+            <EmptyState
+              icon={Users}
+              title="Nenhum convidado cadastrado ainda"
+              description="Cadastre os convidados um a um ou importe uma planilha CSV. Com a lista pronta, você pode ativar o RSVP fechado."
+              actionLabel="Adicionar convidado"
+              onAction={() => document.querySelector<HTMLInputElement>('input[placeholder^="Nome / Família"]')?.focus()}
+            />
           ) : (
             <div className="space-y-2">
               {visibleGuests.map((g) => (
@@ -356,7 +360,7 @@ export function DashboardRsvpPage() {
                       {g.telefone ? ` • ${g.telefone}` : ""}
                     </p>
                   </div>
-                  <button type="button" onClick={() => handleDeleteGuest(g.id)} className="text-red-600 p-1">
+                  <button aria-label="Excluir" type="button" onClick={() => handleDeleteGuest(g.id)} className="text-red-600 p-1">
                     <Trash2 className="w-4 h-4" />
                   </button>
                 </div>
@@ -429,7 +433,7 @@ export function DashboardRsvpPage() {
                     </div>
                   )}
                 </div>
-                <button type="button" onClick={() => handleDeleteRsvp(r.id)} className="text-red-600 p-1">
+                <button aria-label="Excluir" type="button" onClick={() => handleDeleteRsvp(r.id)} className="text-red-600 p-1">
                   <Trash2 className="w-4 h-4" />
                 </button>
               </div>
@@ -508,7 +512,7 @@ export function DashboardRsvpPage() {
                       <span className="font-semibold text-stone-900">{f.label}</span>{" "}
                       <span className="text-stone-500">({f.tipo}{f.obrigatorio ? ", obrigatório" : ""})</span>
                     </div>
-                    <button
+                    <button aria-label="Excluir"
                       type="button"
                       onClick={() => setCustomFields((prev) => prev.filter((x) => x.id !== f.id))}
                       className="text-red-600"

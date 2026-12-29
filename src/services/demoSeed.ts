@@ -29,11 +29,12 @@ import type {
 import { buildDefaultChecklistTasks } from "../utils/planning";
 import { DEFAULT_PAGES_CONFIG } from "../utils/pagesConfig";
 
-export const DEMO_USER_ID = "demo-user-ana-bruno";
-export const DEMO_USER_EMAIL = "casal@nossossim.demo";
-export const DEMO_USER_PASSWORD = "demo123";
+import { DEMO_USER_ID as _DUID, DEMO_USER_EMAIL, DEMO_USER_PASSWORD, DEMO_WEDDING_SLUG } from "./demoConstants";
+export const DEMO_USER_ID = _DUID;
+export { DEMO_USER_EMAIL } from "./demoConstants";
+export { DEMO_USER_PASSWORD } from "./demoConstants";
 export const DEMO_WEDDING_ID = "demo-wedding-ana-bruno";
-export const DEMO_WEDDING_SLUG = "ana-e-bruno";
+export { DEMO_WEDDING_SLUG } from "./demoConstants";
 
 export interface LocalStoreState {
   users: Array<UserProfile & { password: string }>;

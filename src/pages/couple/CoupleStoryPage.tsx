@@ -21,7 +21,7 @@ export function CoupleStoryPage() {
 
       {wedding.capa_url && (
         <div className="rounded-3xl overflow-hidden shadow-md border border-stone-200/80 aspect-[16/9]">
-          <img
+          <img loading="lazy" decoding="async"
             src={wedding.capa_url}
             alt={`${wedding.nome_1} e ${wedding.nome_2}`}
             className="w-full h-full object-cover"

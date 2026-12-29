@@ -29,7 +29,7 @@ export function BlogPage() {
         {activeArticle ? (
           <article className="bg-white rounded-3xl border border-stone-200 overflow-hidden shadow-sm">
             <div className="h-64 sm:h-80 overflow-hidden bg-stone-100">
-              <img src={activeArticle.capa} alt={activeArticle.titulo} className="w-full h-full object-cover" />
+              <img loading="lazy" decoding="async" src={activeArticle.capa} alt={activeArticle.titulo} className="w-full h-full object-cover" />
             </div>
             <div className="p-6 sm:p-10">
               <Link to="/blog" className="inline-flex items-center gap-1.5 text-xs font-medium text-[#B08D57] hover:underline mb-4">

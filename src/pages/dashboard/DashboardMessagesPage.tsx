@@ -119,7 +119,7 @@ export function DashboardMessagesPage() {
                   className="w-full rounded-xl border border-stone-300 px-3.5 py-2 text-xs"
                 />
                 <div className="flex flex-wrap items-center gap-2">
-                  <button
+                    <button
                     type="button"
                     onClick={() => handleModerate(msg.id, "aprovado")}
                     className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium cursor-pointer"

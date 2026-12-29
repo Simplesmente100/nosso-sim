@@ -135,10 +135,10 @@ export function DashboardCalculatorsPage() {
         <div className="space-y-6">
           <div className="rounded-3xl bg-white border border-stone-200 p-6 grid sm:grid-cols-3 gap-4">
             <div>
-              <label className="block text-xs font-medium text-stone-600 mb-1">
+              <label htmlFor="DashboardCalculatorsPage-1" className="block text-xs font-medium text-stone-600 mb-1">
                 Número de convidados: <strong>{convidadosCusto}</strong>
               </label>
-              <input
+              <input id="DashboardCalculatorsPage-1"
                 type="range"
                 min={20}
                 max={400}
@@ -157,8 +157,8 @@ export function DashboardCalculatorsPage() {
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-stone-600 mb-1">Região / Cidade</label>
-              <select
+              <label htmlFor="DashboardCalculatorsPage-b1" className="block text-xs font-medium text-stone-600 mb-1">Região / Cidade</label>
+              <select id="DashboardCalculatorsPage-b1"
                 value={regiao}
                 onChange={(e) => setRegiao(e.target.value as WeddingRegion)}
                 className="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm bg-white"
@@ -170,8 +170,8 @@ export function DashboardCalculatorsPage() {
               </select>
             </div>
             <div>
-              <label className="block text-xs font-medium text-stone-600 mb-1">Estilo da festa</label>
-              <select
+              <label htmlFor="DashboardCalculatorsPage-b2" className="block text-xs font-medium text-stone-600 mb-1">Estilo da festa</label>
+              <select id="DashboardCalculatorsPage-b2"
                 value={estiloCusto}
                 onChange={(e) => setEstiloCusto(e.target.value as WeddingStyle)}
                 className="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm bg-white"
@@ -245,8 +245,8 @@ export function DashboardCalculatorsPage() {
         <div className="space-y-6">
           <div className="rounded-3xl bg-white border border-stone-200 p-6 grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <div>
-              <label className="block text-xs font-medium text-stone-600 mb-1">Convidados</label>
-              <input
+              <label htmlFor="DashboardCalculatorsPage-b3" className="block text-xs font-medium text-stone-600 mb-1">Convidados</label>
+              <input id="DashboardCalculatorsPage-b3"
                 type="number"
                 min={10}
                 max={1500}
@@ -256,8 +256,8 @@ export function DashboardCalculatorsPage() {
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-stone-600 mb-1">Duração (horas)</label>
-              <input
+              <label htmlFor="DashboardCalculatorsPage-b4" className="block text-xs font-medium text-stone-600 mb-1">Duração (horas)</label>
+              <input id="DashboardCalculatorsPage-b4"
                 type="number"
                 min={2}
                 max={12}
@@ -267,8 +267,8 @@ export function DashboardCalculatorsPage() {
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-stone-600 mb-1">Tipo de serviço</label>
-              <select
+              <label htmlFor="DashboardCalculatorsPage-b5" className="block text-xs font-medium text-stone-600 mb-1">Tipo de serviço</label>
+              <select id="DashboardCalculatorsPage-b5"
                 value={estiloBuffet}
                 onChange={(e) => setEstiloBuffet(e.target.value as BuffetStyle)}
                 className="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm bg-white"
@@ -280,8 +280,8 @@ export function DashboardCalculatorsPage() {
               </select>
             </div>
             <div>
-              <label className="block text-xs font-medium text-stone-600 mb-1">Perfil de bebidas</label>
-              <select
+              <label htmlFor="DashboardCalculatorsPage-b6" className="block text-xs font-medium text-stone-600 mb-1">Perfil de bebidas</label>
+              <select id="DashboardCalculatorsPage-b6"
                 value={perfilBebida}
                 onChange={(e) => setPerfilBebida(e.target.value as DrinkProfile)}
                 className="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm bg-white"

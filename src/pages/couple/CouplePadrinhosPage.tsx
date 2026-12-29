@@ -25,7 +25,7 @@ export function CouplePadrinhosPage() {
     >
       {item.foto_url ? (
         <div className="h-56 overflow-hidden bg-stone-100">
-          <img src={item.foto_url} alt={item.nome} className="w-full h-full object-cover" />
+          <img loading="lazy" decoding="async" src={item.foto_url} alt={item.nome} className="w-full h-full object-cover" />
         </div>
       ) : (
         <div

@@ -163,10 +163,10 @@ export function PixModal({ wedding, gift, sitePassword, onClose, onSubmitted }: 
 
                 {isFree && (
               <div className="space-y-1">
-                <label className="block text-xs font-medium text-stone-700">
+                <label htmlFor="PixModal-1" className="block text-xs font-medium text-stone-700">
                   Escolha o valor da sua contribuição (R$)
                 </label>
-                <input
+                <input id="PixModal-1"
                   type="number"
                   min={1}
                   step="1"
@@ -179,10 +179,10 @@ export function PixModal({ wedding, gift, sitePassword, onClose, onSubmitted }: 
 
             {allowExtra && (
               <div className="space-y-1">
-                <label className="block text-xs font-medium text-stone-700">
+                <label htmlFor="PixModal-2" className="block text-xs font-medium text-stone-700">
                   Quer acrescentar um valor extra opcional? (R$)
                 </label>
-                <input
+                <input id="PixModal-2"
                   type="number"
                   min={0}
                   step="5"
@@ -229,7 +229,7 @@ export function PixModal({ wedding, gift, sitePassword, onClose, onSubmitted }: 
 
                   {qrDataUrl && (
                     <div className="flex justify-center">
-                      <img
+                      <img loading="lazy" decoding="async"
                         src={qrDataUrl}
                         alt="QR Code PIX"
                         className="w-48 h-48 rounded-xl border border-stone-200"
@@ -242,7 +242,7 @@ export function PixModal({ wedding, gift, sitePassword, onClose, onSubmitted }: 
                       Recebedor: <strong>{wedding.nome_recebedor_pix || `${wedding.nome_1} e ${wedding.nome_2}`}</strong> •
                       Chave: <code className="bg-stone-100 px-1.5 py-0.5 rounded">{wedding.chave_pix}</code>
                     </p>
-                    <button
+                      <button
                       type="button"
                       onClick={handleCopy}
                       className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-stone-300 bg-stone-50 hover:bg-stone-100 text-sm font-medium text-stone-800 transition"

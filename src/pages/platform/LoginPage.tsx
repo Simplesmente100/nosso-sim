@@ -4,7 +4,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { PlatformHeader } from "../../components/PlatformHeader";
 import { useAuth } from "../../contexts/AuthContext";
 import { isDemoMode } from "../../services";
-import { DEMO_USER_EMAIL, DEMO_USER_PASSWORD } from "../../services/demoSeed";
+import { DEMO_USER_EMAIL, DEMO_USER_PASSWORD } from "../../services/demoConstants";
 
 export function LoginPage() {
   const { signIn, signInDemo } = useAuth();
@@ -80,8 +80,8 @@ export function LoginPage() {
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="block text-sm font-medium text-stone-700 mb-1">E-mail</label>
-              <input
+              <label htmlFor="LoginPage-b1" className="block text-sm font-medium text-stone-700 mb-1">E-mail</label>
+              <input id="LoginPage-b1"
                 type="email"
                 required
                 value={email}
@@ -92,8 +92,8 @@ export function LoginPage() {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-stone-700 mb-1">Senha</label>
-              <input
+              <label htmlFor="LoginPage-b2" className="block text-sm font-medium text-stone-700 mb-1">Senha</label>
+              <input id="LoginPage-b2"
                 type="password"
                 required
                 value={password}

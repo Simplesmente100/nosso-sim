@@ -1,14 +1,14 @@
 import { RotateCcw, Sparkles } from "lucide-react";
 import { Link } from "react-router-dom";
 import { isDemoMode } from "../services";
-import { DEMO_WEDDING_SLUG } from "../services/demoSeed";
-import { resetDemoData } from "../services/localDataService";
+import { DEMO_WEDDING_SLUG } from "../services/demoConstants";
 
 export function DemoBanner() {
   if (!isDemoMode) return null;
 
-  function handleReset() {
+  async function handleReset() {
     if (window.confirm("Restaurar todos os dados de demonstração para o estado inicial?")) {
+      const { resetDemoData } = await import("../services/localDataService");
       resetDemoData();
       window.location.reload();
     }

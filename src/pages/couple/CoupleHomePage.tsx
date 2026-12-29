@@ -76,14 +76,14 @@ export function CoupleHomePage() {
           />
         ) : parsedCoverVideo && (parsedCoverVideo.kind === "youtube" || parsedCoverVideo.kind === "vimeo") ? (
           <div className="absolute inset-0 w-full h-full pointer-events-none overflow-hidden">
-            <img
+            <img fetchPriority="high" decoding="async"
               src={wedding.capa_url}
               alt={`${wedding.nome_1} e ${wedding.nome_2}`}
               className="w-full h-full object-cover"
             />
           </div>
         ) : (
-          <img
+          <img fetchPriority="high" decoding="async"
             src={activeCoverImage}
             alt={`${wedding.nome_1} e ${wedding.nome_2}`}
             className="absolute inset-0 w-full h-full object-cover transition-opacity duration-700"

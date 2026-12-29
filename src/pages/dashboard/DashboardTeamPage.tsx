@@ -147,8 +147,8 @@ export function DashboardTeamPage() {
           </div>
           <div className="grid sm:grid-cols-3 gap-4">
             <div>
-              <label className="block text-xs font-medium text-stone-600 mb-1">Nome</label>
-              <input
+              <label htmlFor="DashboardTeamPage-b1" className="block text-xs font-medium text-stone-600 mb-1">Nome</label>
+              <input id="DashboardTeamPage-b1"
                 type="text"
                 value={nome}
                 onChange={(e) => setNome(e.target.value)}
@@ -157,8 +157,8 @@ export function DashboardTeamPage() {
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-stone-600 mb-1">E-mail *</label>
-              <input
+              <label htmlFor="DashboardTeamPage-b2" className="block text-xs font-medium text-stone-600 mb-1">E-mail *</label>
+              <input id="DashboardTeamPage-b2"
                 type="email"
                 required
                 value={email}
@@ -168,8 +168,8 @@ export function DashboardTeamPage() {
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-stone-600 mb-1">Papel</label>
-              <select
+              <label htmlFor="DashboardTeamPage-b3" className="block text-xs font-medium text-stone-600 mb-1">Papel</label>
+              <select id="DashboardTeamPage-b3"
                 value={papel}
                 onChange={(e) => setPapel(e.target.value as Exclude<MemberRole, "casal">)}
                 className="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm bg-white"

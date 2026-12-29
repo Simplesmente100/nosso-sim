@@ -1,3 +1,4 @@
+import { normalizeOnboarding } from "../utils/onboarding";
 import { PRESET_TIMELINE_ITEMS } from "../data/demoVendors";
 import { PRESET_GIFT_LISTS } from "../data/presetGifts";
 import { getThemePreset } from "../data/themes";
@@ -100,6 +101,7 @@ function hydrateState(parsed: Partial<LocalStoreState>): LocalStoreState {
       gravata_valores_sugeridos: w.gravata_valores_sugeridos?.length ? w.gravata_valores_sugeridos : [25, 50, 100, 150, 200],
       album_colaborativo_ativo: w.album_colaborativo_ativo ?? true,
       telao_ativo: w.telao_ativo ?? true,
+      onboarding: w.onboarding ? normalizeOnboarding(w.onboarding) : { status: "concluido", passo: 6, pulados: [] },
     })),
     weddingPasswords: parsed.weddingPasswords ?? {},
     events: parsed.events ?? fallback.events,
@@ -411,7 +413,8 @@ export class LocalDataService implements DataService {
       notificacoes_lidas_em: null,
       orcamento_meta: 0,
       orcamento_reserva_pct: 10,
-      criado_em: new Date().toISOString()
+      criado_em: new Date().toISOString(),
+      onboarding: { status: "pendente", passo: 0, pulados: [] }
     };
 
     state.weddings.push(wedding);
@@ -1591,6 +1594,13 @@ export class LocalDataService implements DataService {
   declare resolveReport: DataService["resolveReport"];
   declare getPlatformUsage: DataService["getPlatformUsage"];
   declare checkBackendHealth: DataService["checkBackendHealth"];
+  // Fase 6 — implementados por installLocalFase6
+  declare logClientError: DataService["logClientError"];
+  declare adminListClientErrors: DataService["adminListClientErrors"];
+  declare adminUpdateClientError: DataService["adminUpdateClientError"];
+  declare submitBetaFeedback: DataService["submitBetaFeedback"];
+  declare adminListBetaFeedback: DataService["adminListBetaFeedback"];
+  declare adminUpdateBetaFeedback: DataService["adminUpdateBetaFeedback"];
 }
 
 // ---------------------------------------------------------------------------
@@ -1837,3 +1847,108 @@ export function installLocalFase5(cls: typeof LocalDataService) {
 }
 
 installLocalFase5(LocalDataService);
+
+// ---------------------------------------------------------------------------
+// Fase 6 (modo demonstração): registro de erros e feedback do beta
+// ---------------------------------------------------------------------------
+import type {
+  BetaFeedback as L6Feedback,
+  BetaFeedbackInput as L6FeedbackInput,
+  BetaFeedbackStatus as L6FeedbackStatus,
+  ClientErrorInput as L6ErrorInput,
+  ClientErrorLog as L6ErrorLog
+} from "../types/wedding";
+
+const F6_ERRORS_KEY = "nosso_sim_demo_erros_v1";
+const F6_FEEDBACK_KEY = "nosso_sim_demo_feedback_v1";
+
+function loadF6<T>(key: string): T[] {
+  try {
+    const raw = window.localStorage.getItem(key);
+    return raw ? (JSON.parse(raw) as T[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveF6<T>(key: string, list: T[]) {
+  try {
+    window.localStorage.setItem(key, JSON.stringify(list));
+  } catch {
+    // ignore
+  }
+}
+
+export function installLocalFase6(cls: typeof LocalDataService) {
+  const proto = cls.prototype as unknown as Record<string, unknown>;
+  const isAdmin = async (self: unknown) => (self as LocalDataService).isPlatformAdmin();
+
+  proto.logClientError = async function (input: L6ErrorInput) {
+    const list = loadF6<L6ErrorLog>(F6_ERRORS_KEY);
+    const now = new Date().toISOString();
+    const existing = list.find((e) => !e.resolvido && e.mensagem === input.mensagem && e.rota === (input.rota ?? ""));
+    if (existing) {
+      existing.ocorrencias += 1;
+      existing.ultima_em = now;
+    } else {
+      list.unshift({
+        id: uid("err"),
+        tipo: input.tipo,
+        mensagem: input.mensagem.slice(0, 300),
+        pilha: (input.pilha ?? "").slice(0, 2000),
+        rota: input.rota ?? "",
+        origem: input.origem ?? "",
+        versao: input.versao ?? "",
+        navegador: typeof navigator !== "undefined" ? navigator.userAgent.slice(0, 160) : "",
+        ocorrencias: 1,
+        resolvido: false,
+        criado_em: now,
+        ultima_em: now
+      });
+    }
+    saveF6(F6_ERRORS_KEY, list.slice(0, 200));
+  };
+
+  proto.adminListClientErrors = async function () {
+    if (!(await isAdmin(this))) throw new Error("Acesso restrito à administração da plataforma.");
+    return loadF6<L6ErrorLog>(F6_ERRORS_KEY);
+  };
+
+  proto.adminUpdateClientError = async function (id: string, resolvido: boolean, excluir = false) {
+    if (!(await isAdmin(this))) throw new Error("Acesso restrito à administração da plataforma.");
+    let list = loadF6<L6ErrorLog>(F6_ERRORS_KEY);
+    list = excluir ? list.filter((e) => e.id !== id) : list.map((e) => (e.id === id ? { ...e, resolvido } : e));
+    saveF6(F6_ERRORS_KEY, list);
+  };
+
+  proto.submitBetaFeedback = async function (input: L6FeedbackInput) {
+    const msg = input.mensagem.trim();
+    if (msg.length < 3) throw new Error("Escreva pelo menos 3 caracteres.");
+    const list = loadF6<L6Feedback>(F6_FEEDBACK_KEY);
+    list.unshift({
+      id: uid("fb"),
+      tipo: input.tipo,
+      nota: input.nota ?? null,
+      mensagem: msg.slice(0, 2000),
+      pagina: input.pagina ?? "",
+      contato: (input.contato ?? "").trim().slice(0, 200),
+      status: "novo",
+      criado_em: new Date().toISOString()
+    });
+    saveF6(F6_FEEDBACK_KEY, list);
+  };
+
+  proto.adminListBetaFeedback = async function () {
+    if (!(await isAdmin(this))) throw new Error("Acesso restrito à administração da plataforma.");
+    return loadF6<L6Feedback>(F6_FEEDBACK_KEY);
+  };
+
+  proto.adminUpdateBetaFeedback = async function (id: string, status: L6FeedbackStatus, excluir = false) {
+    if (!(await isAdmin(this))) throw new Error("Acesso restrito à administração da plataforma.");
+    let list = loadF6<L6Feedback>(F6_FEEDBACK_KEY);
+    list = excluir ? list.filter((f) => f.id !== id) : list.map((f) => (f.id === id ? { ...f, status } : f));
+    saveF6(F6_FEEDBACK_KEY, list);
+  };
+}
+
+installLocalFase6(LocalDataService);

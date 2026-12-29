@@ -186,7 +186,7 @@ export function CoupleLiveWallPage() {
             <p className="text-stone-400 text-center">{tCouple(lang, "telao_waiting")}</p>
           ) : current.kind === "photo" ? (
             <div className="w-full h-full flex flex-col items-center justify-center">
-              <img
+              <img loading="lazy" decoding="async"
                 src={current.url}
                 alt={current.caption || current.author}
                 className="max-h-[60vh] w-auto rounded-2xl object-contain shadow-2xl"
@@ -234,7 +234,7 @@ export function CoupleLiveWallPage() {
                 <Camera className="w-4 h-4" />
                 {tCouple(lang, "telao_scan_album")}
               </p>
-              <img src={albumQr} alt="QR Code Álbum" className="w-36 h-36 mx-auto rounded-xl bg-white p-1.5" />
+              <img loading="lazy" decoding="async" src={albumQr} alt="QR Code Álbum" className="w-36 h-36 mx-auto rounded-xl bg-white p-1.5" />
             </div>
           )}
 
@@ -244,7 +244,7 @@ export function CoupleLiveWallPage() {
                 <Scissors className="w-4 h-4" />
                 {tCouple(lang, "telao_scan_gravata")}
               </p>
-              <img src={gravataQr} alt="QR Code Gravata" className="w-36 h-36 mx-auto rounded-xl bg-white p-1.5" />
+              <img loading="lazy" decoding="async" src={gravataQr} alt="QR Code Gravata" className="w-36 h-36 mx-auto rounded-xl bg-white p-1.5" />
             </div>
           )}
         </div>

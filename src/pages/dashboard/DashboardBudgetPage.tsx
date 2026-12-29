@@ -1,3 +1,5 @@
+import { Link } from "react-router-dom";
+import { EmptyState } from "../../components/EmptyState";
 import { Download, PiggyBank, Plus, Trash2, Wallet } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { dataService } from "../../services";
@@ -181,10 +183,10 @@ export function DashboardBudgetPage() {
       {/* Meta & Reserva */}
       <div className="rounded-3xl bg-white border border-stone-200 p-5 flex flex-wrap items-end gap-4">
         <div className="flex-1 min-w-[180px]">
-          <label className="block text-xs font-medium text-stone-600 mb-1">
+          <label htmlFor="DashboardBudgetPage-1" className="block text-xs font-medium text-stone-600 mb-1">
             Meta de orçamento (R$)
           </label>
-          <input
+          <input id="DashboardBudgetPage-1"
             type="number"
             min={0}
             step="100"
@@ -194,10 +196,10 @@ export function DashboardBudgetPage() {
           />
         </div>
         <div className="w-44">
-          <label className="block text-xs font-medium text-stone-600 mb-1">
+          <label htmlFor="DashboardBudgetPage-2" className="block text-xs font-medium text-stone-600 mb-1">
             Reserva de emergência (%)
           </label>
-          <input
+          <input id="DashboardBudgetPage-2"
             type="number"
             min={0}
             max={50}
@@ -294,8 +296,8 @@ export function DashboardBudgetPage() {
           </h2>
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
             <div>
-              <label className="block text-xs font-medium text-stone-600 mb-1">Categoria</label>
-              <select
+              <label htmlFor="DashboardBudgetPage-b1" className="block text-xs font-medium text-stone-600 mb-1">Categoria</label>
+              <select id="DashboardBudgetPage-b1"
                 value={categoria}
                 onChange={(e) => setCategoria(e.target.value)}
                 className="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm bg-white"
@@ -306,8 +308,8 @@ export function DashboardBudgetPage() {
               </select>
             </div>
             <div className="sm:col-span-2">
-              <label className="block text-xs font-medium text-stone-600 mb-1">Descrição *</label>
-              <input
+              <label htmlFor="DashboardBudgetPage-b2" className="block text-xs font-medium text-stone-600 mb-1">Descrição *</label>
+              <input id="DashboardBudgetPage-b2"
                 type="text"
                 required
                 value={descricao}
@@ -317,8 +319,8 @@ export function DashboardBudgetPage() {
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-stone-600 mb-1">Fornecedor</label>
-              <input
+              <label htmlFor="DashboardBudgetPage-b3" className="block text-xs font-medium text-stone-600 mb-1">Fornecedor</label>
+              <input id="DashboardBudgetPage-b3"
                 type="text"
                 value={fornecedor}
                 onChange={(e) => setFornecedor(e.target.value)}
@@ -326,8 +328,8 @@ export function DashboardBudgetPage() {
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-stone-600 mb-1">Valor previsto (R$)</label>
-              <input
+              <label htmlFor="DashboardBudgetPage-b4" className="block text-xs font-medium text-stone-600 mb-1">Valor previsto (R$)</label>
+              <input id="DashboardBudgetPage-b4"
                 type="number"
                 min={0}
                 step="0.01"
@@ -337,8 +339,8 @@ export function DashboardBudgetPage() {
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-stone-600 mb-1">Valor contratado (R$)</label>
-              <input
+              <label htmlFor="DashboardBudgetPage-b5" className="block text-xs font-medium text-stone-600 mb-1">Valor contratado (R$)</label>
+              <input id="DashboardBudgetPage-b5"
                 type="number"
                 min={0}
                 step="0.01"
@@ -348,8 +350,8 @@ export function DashboardBudgetPage() {
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-stone-600 mb-1">Valor pago (R$)</label>
-              <input
+              <label htmlFor="DashboardBudgetPage-b6" className="block text-xs font-medium text-stone-600 mb-1">Valor pago (R$)</label>
+              <input id="DashboardBudgetPage-b6"
                 type="number"
                 min={0}
                 step="0.01"
@@ -359,8 +361,8 @@ export function DashboardBudgetPage() {
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-stone-600 mb-1">Próximo vencimento</label>
-              <input
+              <label htmlFor="DashboardBudgetPage-b7" className="block text-xs font-medium text-stone-600 mb-1">Próximo vencimento</label>
+              <input id="DashboardBudgetPage-b7"
                 type="date"
                 value={vencimento}
                 onChange={(e) => setVencimento(e.target.value)}
@@ -368,8 +370,8 @@ export function DashboardBudgetPage() {
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-stone-600 mb-1">Status</label>
-              <select
+              <label htmlFor="DashboardBudgetPage-b8" className="block text-xs font-medium text-stone-600 mb-1">Status</label>
+              <select id="DashboardBudgetPage-b8"
                 value={status}
                 onChange={(e) => setStatus(e.target.value as BudgetStatus)}
                 className="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm bg-white"
@@ -381,8 +383,8 @@ export function DashboardBudgetPage() {
               </select>
             </div>
             <div className="sm:col-span-2 lg:col-span-3">
-              <label className="block text-xs font-medium text-stone-600 mb-1">Notas</label>
-              <input
+              <label htmlFor="DashboardBudgetPage-b9" className="block text-xs font-medium text-stone-600 mb-1">Notas</label>
+              <input id="DashboardBudgetPage-b9"
                 type="text"
                 value={notas}
                 onChange={(e) => setNotas(e.target.value)}
@@ -417,9 +419,12 @@ export function DashboardBudgetPage() {
       {loading ? (
         <div className="py-10 text-center text-sm text-stone-500">Carregando orçamento...</div>
       ) : items.length === 0 ? (
-        <div className="rounded-3xl bg-white border border-dashed border-stone-300 p-10 text-center text-sm text-stone-600">
-          Nenhum item cadastrado ainda. Adicione lançamentos ou importe uma estimativa pronta na aba <strong>Calculadoras</strong>.
-        </div>
+        <EmptyState
+          title="Nenhum item de orçamento ainda"
+          description={<>Adicione lançamentos ou comece com uma estimativa pronta nas <Link to="/painel/calculadoras" className="underline font-medium">Calculadoras</Link>.</>}
+          actionLabel="Abrir calculadoras"
+          actionTo="/painel/calculadoras"
+        />
       ) : (
         <div className="rounded-3xl bg-white border border-stone-200 overflow-x-auto">
           <table className="w-full text-sm text-left">

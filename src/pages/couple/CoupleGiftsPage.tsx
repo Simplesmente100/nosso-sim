@@ -118,7 +118,7 @@ export function CoupleGiftsPage() {
               >
                 <div className="h-48 bg-stone-100 overflow-hidden relative">
                   {gift.imagem ? (
-                    <img src={gift.imagem} alt={gift.nome} className="w-full h-full object-cover" />
+                    <img loading="lazy" decoding="async" src={gift.imagem} alt={gift.nome} className="w-full h-full object-cover" />
                   ) : (
                     <div className="w-full h-full flex items-center justify-center text-stone-300">
                       <Gift className="w-10 h-10" />

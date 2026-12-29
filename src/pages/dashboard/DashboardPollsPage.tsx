@@ -1,3 +1,4 @@
+import { EmptyState } from "../../components/EmptyState";
 import { BarChart3, Plus, Power, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { dataService } from "../../services";
@@ -98,8 +99,8 @@ export function DashboardPollsPage() {
         >
           <h2 className="font-semibold text-stone-900">Criar enquete</h2>
           <div>
-            <label className="block text-xs font-medium text-stone-600 mb-1">Pergunta *</label>
-            <input
+            <label htmlFor="DashboardPollsPage-b1" className="block text-xs font-medium text-stone-600 mb-1">Pergunta *</label>
+            <input id="DashboardPollsPage-b1"
               type="text"
               required
               value={pergunta}
@@ -124,7 +125,7 @@ export function DashboardPollsPage() {
                   className="flex-1 rounded-xl border border-stone-300 px-3 py-2 text-sm"
                 />
                 {opcoes.length > 2 && (
-                  <button
+                  <button aria-label="Excluir"
                     type="button"
                     onClick={() => setOpcoes((prev) => prev.filter((_, i) => i !== idx))}
                     className="px-2.5 text-stone-400 hover:text-rose-600"
@@ -166,9 +167,12 @@ export function DashboardPollsPage() {
       {loading ? (
         <div className="py-10 text-center text-sm text-stone-500">Carregando enquetes...</div>
       ) : polls.length === 0 ? (
-        <div className="rounded-3xl bg-white border border-dashed border-stone-300 p-10 text-center text-sm text-stone-600">
-          Nenhuma enquete criada ainda. Crie a primeira para engajar seus convidados!
-        </div>
+        <EmptyState
+          title="Nenhuma enquete criada ainda"
+          description="Crie a primeira enquete para saber, por exemplo, o sabor de bolo preferido ou quem vai ao chá de panela."
+          actionLabel="Criar enquete"
+          onAction={() => document.querySelector<HTMLInputElement>('form input')?.focus()}
+        />
       ) : (
         <div className="grid md:grid-cols-2 gap-4">
           {polls.map((poll) => {
@@ -204,7 +208,7 @@ export function DashboardPollsPage() {
                     >
                       <Power className="w-4 h-4" />
                     </button>
-                    <button
+                    <button aria-label="Excluir"
                       type="button"
                       onClick={() => void handleDelete(poll.id)}
                       title="Excluir enquete"

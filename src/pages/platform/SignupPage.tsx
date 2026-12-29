@@ -19,7 +19,7 @@ export function SignupPage() {
   const [nome2, setNome2] = useState("");
   const [slug, setSlug] = useState("");
   const [slugTouched, setSlugTouched] = useState(false);
-  const [data, setData] = useState("2027-09-18");
+  const [data, setData] = useState("");
   const [tema, setTema] = useState<ThemeId>("classico");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -141,10 +141,10 @@ export function SignupPage() {
           <form onSubmit={handleSubmit} className="space-y-5">
             <div className="grid sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium text-stone-700 mb-1">
+                <label htmlFor="SignupPage-1" className="block text-sm font-medium text-stone-700 mb-1">
                   Nome 1 *
                 </label>
-                <input
+                <input id="SignupPage-1"
                   type="text"
                   required
                   value={nome1}
@@ -154,10 +154,10 @@ export function SignupPage() {
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-stone-700 mb-1">
+                <label htmlFor="SignupPage-2" className="block text-sm font-medium text-stone-700 mb-1">
                   Nome 2 *
                 </label>
-                <input
+                <input id="SignupPage-2"
                   type="text"
                   required
                   value={nome2}
@@ -170,12 +170,12 @@ export function SignupPage() {
 
             <div className="grid sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium text-stone-700 mb-1">
+                <label htmlFor="SignupPage-3" className="block text-sm font-medium text-stone-700 mb-1">
                   Endereço do site (slug) *
                 </label>
                 <div className="flex items-center rounded-xl border border-stone-300 overflow-hidden bg-stone-50">
                   <span className="px-2.5 text-xs text-stone-500 shrink-0">/casal/</span>
-                  <input
+                  <input id="SignupPage-3"
                     type="text"
                     required
                     value={slug}
@@ -190,10 +190,10 @@ export function SignupPage() {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-stone-700 mb-1">
+                <label htmlFor="SignupPage-4" className="block text-sm font-medium text-stone-700 mb-1">
                   Data do casamento *
                 </label>
-                <input
+                <input id="SignupPage-4"
                   type="date"
                   required
                   value={data}
@@ -226,7 +226,7 @@ export function SignupPage() {
                         className="block w-full h-2 rounded-full mb-2"
                         style={{ backgroundColor: t.cores.primaria }}
                       />
-                      <span className="block text-xs font-medium text-stone-800 leading-tight">
+                      <span className="block text-xs font-medium leading-tight" style={{ color: t.cores.texto }}>
                         {t.nome.split(" ")[0]}
                       </span>
                     </button>
@@ -238,10 +238,10 @@ export function SignupPage() {
             {!user && (
               <div className="pt-2 border-t border-stone-200 grid sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium text-stone-700 mb-1">
+                  <label htmlFor="SignupPage-5" className="block text-sm font-medium text-stone-700 mb-1">
                     E-mail do casal *
                   </label>
-                  <input
+                  <input id="SignupPage-5"
                     type="email"
                     required
                     value={email}
@@ -251,10 +251,10 @@ export function SignupPage() {
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-stone-700 mb-1">
+                  <label htmlFor="SignupPage-6" className="block text-sm font-medium text-stone-700 mb-1">
                     Senha (mín. 6 caracteres) *
                   </label>
-                  <input
+                  <input id="SignupPage-6"
                     type="password"
                     required
                     minLength={6}

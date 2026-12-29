@@ -1,5 +1,5 @@
 import { Heart, Lock, Menu, X } from "lucide-react";
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { Link, NavLink, Outlet, useLocation, useParams } from "react-router-dom";
 import { MonogramBadge } from "../../components/MonogramBadge";
 import { MusicPlayer } from "../../components/MusicPlayer";
@@ -56,6 +56,7 @@ export function CoupleLayout() {
   const [passwordError, setPasswordError] = useState("");
   const [unlocking, setUnlocking] = useState(false);
   const [loading, setLoading] = useState(true);
+  const loadedOnce = useRef(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [lang, setLangState] = useState<SiteLanguage>("pt-BR");
   const [introDismissed, setIntroDismissed] = useState(false);
@@ -64,10 +65,11 @@ export function CoupleLayout() {
     if (!slug) {
       setBundle(null);
       setAccessStatus({ existe: false, protegido_senha: false });
+      loadedOnce.current = true;
       setLoading(false);
       return;
     }
-    setLoading(true);
+    if (!loadedOnce.current) setLoading(true);
     setPasswordError("");
     try {
       const status = await dataService.getWeddingAccessStatus(slug);
@@ -96,6 +98,7 @@ export function CoupleLayout() {
         setBundle(null);
       }
     } finally {
+      loadedOnce.current = true;
       setLoading(false);
     }
   }
@@ -171,16 +174,16 @@ export function CoupleLayout() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#FAF8F5] text-stone-500 text-sm">
+      <main className="min-h-screen flex items-center justify-center bg-[#FAF8F5] text-stone-600 text-sm" role="status">
         Carregando site do casal...
-      </div>
+      </main>
     );
   }
 
   if (!accessStatus?.existe) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-[#FAF8F5] px-4 text-center space-y-4">
-        <Heart className="w-10 h-10 text-[#B08D57]" />
+      <main className="min-h-screen flex flex-col items-center justify-center bg-[#FAF8F5] px-4 text-center space-y-4">
+        <Heart className="w-10 h-10 text-[#B08D57]" aria-hidden="true" />
         <h1 className="font-serif-display text-3xl font-semibold text-stone-900">
           Site não encontrado
         </h1>
@@ -202,7 +205,7 @@ export function CoupleLayout() {
             Ir para o início
           </Link>
         </div>
-      </div>
+      </main>
     );
   }
 
@@ -211,7 +214,7 @@ export function CoupleLayout() {
     const bg = accessStatus.cores?.fundo ?? "#FAF7F2";
     const text = accessStatus.cores?.texto ?? "#2C2621";
     return (
-      <div
+      <main
         className="min-h-screen flex flex-col items-center justify-center px-4 py-12"
         style={{ backgroundColor: bg, color: text }}
       >
@@ -266,7 +269,7 @@ export function CoupleLayout() {
             Voltar para a busca de casais
           </Link>
         </div>
-      </div>
+      </main>
     );
   }
 

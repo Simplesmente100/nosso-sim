@@ -45,10 +45,14 @@ import { DEFAULT_PAGES_CONFIG } from "../utils/pagesConfig";
 import { createSupabaseFase5, TERMS_VERSION } from "./supabaseFase5";
 import type { ModerationContentType } from "../types/wedding";
 import type { ReportInput } from "../utils/fase5";
+import { normalizeOnboarding } from "../utils/onboarding";
+import { createSupabaseFase6 } from "./supabaseFase6";
+import type { BetaFeedbackInput, BetaFeedbackStatus, ClientErrorInput } from "../types/wedding";
 import type {
   CreateWeddingInput,
   DataService,
   Fase5Service,
+  Fase6Service,
   SignUpOptions,
   ManualContributionInput,
   SubmitContributionInput,
@@ -71,6 +75,7 @@ function normalizeWedding(w: Wedding): Wedding {
     protegido_senha: Boolean(w.protegido_senha),
     rsvp_fechado: Boolean(w.rsvp_fechado),
     rsvp_campos_personalizados: Array.isArray(w.rsvp_campos_personalizados) ? w.rsvp_campos_personalizados : [],
+    onboarding: normalizeOnboarding(w.onboarding),
     transmissao_url: w.transmissao_url ?? "",
     transmissao_titulo: w.transmissao_titulo ?? "",
     transmissao_ativa: Boolean(w.transmissao_ativa),
@@ -86,10 +91,12 @@ function normalizeWedding(w: Wedding): Wedding {
 export class SupabaseDataService implements DataService {
   private client: SupabaseClient;
   private fase5: Fase5Service;
+  private fase6: Fase6Service;
 
   constructor(url: string, anonKey: string) {
     this.client = createClient(url, anonKey);
     this.fase5 = createSupabaseFase5(this.client, url, anonKey);
+    this.fase6 = createSupabaseFase6(this.client);
   }
 
   // Fase 5 — recuperação de senha, exclusão de conta, denúncias, moderação e uso
@@ -107,6 +114,14 @@ export class SupabaseDataService implements DataService {
   resolveReport(denunciaId: string, status: "resolvida" | "descartada" | "pendente", nota?: string) { return this.fase5.resolveReport(denunciaId, status, nota); }
   getPlatformUsage() { return this.fase5.getPlatformUsage(); }
   checkBackendHealth() { return this.fase5.checkBackendHealth(); }
+
+  // Fase 6 — registro de erros e feedback do beta
+  logClientError(input: ClientErrorInput) { return this.fase6.logClientError(input); }
+  adminListClientErrors() { return this.fase6.adminListClientErrors(); }
+  adminUpdateClientError(id: string, resolvido: boolean, excluir = false) { return this.fase6.adminUpdateClientError(id, resolvido, excluir); }
+  submitBetaFeedback(input: BetaFeedbackInput) { return this.fase6.submitBetaFeedback(input); }
+  adminListBetaFeedback() { return this.fase6.adminListBetaFeedback(); }
+  adminUpdateBetaFeedback(id: string, status: BetaFeedbackStatus, excluir = false) { return this.fase6.adminUpdateBetaFeedback(id, status, excluir); }
 
   private pendingCompletion: Promise<void> | null = null;
 
@@ -358,7 +373,8 @@ export class SupabaseDataService implements DataService {
         dress_code_titulo: "Esporte Fino",
         dress_code_texto: "Escolha um traje confortável e elegante para celebrar conosco.",
         dicas_texto: "",
-        hospedagem_texto: ""
+        hospedagem_texto: "",
+        onboarding: { status: "pendente", passo: 0, pulados: [] }
       })
       .select()
       .single();

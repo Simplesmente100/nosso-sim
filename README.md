@@ -53,6 +53,9 @@ O deploy no Netlify é feito manualmente; envios para o GitHub não publicam aut
 - [Levantamento de recursos do iCasei e do Casar.com](docs/levantamento-de-recursos.md)
 - [Roadmap dos próximos passos (Fases 5 a 8)](docs/roadmap.md)
 - [Plano do projeto](docs/plano-do-projeto.md)
+- [Acessibilidade](docs/acessibilidade.md)
+- [Desempenho](docs/desempenho.md)
+- [Beta fechado](docs/beta.md)
 
 ## Recursos da Fase 2 (entregues)
 
@@ -103,3 +106,12 @@ O deploy no Netlify é feito manualmente; envios para o GitHub não publicam aut
 - **Backups:** script [scripts/backup/backup.sh](scripts/backup/backup.sh) e guia em [docs/backups.md](docs/backups.md).
 - **Limites e pausa do Supabase:** [docs/limites-supabase.md](docs/limites-supabase.md).
 - [Moderação da plataforma: como indicar o administrador](docs/moderacao-plataforma.md)
+
+## Recursos da Fase 6 (qualidade e lançamento beta)
+
+- **Cadastro guiado (6.1):** depois do primeiro acesso, o casal novo é levado a `/painel/primeiros-passos`: nomes, data, cidade/local, tema, chave PIX, primeira lista de presentes e publicação, com barra de progresso, opção de pular e retomada de onde parou. A data do cadastro não vem mais preenchida. Os menus do painel foram agrupados (Comece aqui, Site do casal, Convidados, Planejamento, Conta) e as telas vazias mostram botões de ação.
+- **Testes de ponta a ponta (6.4):** Playwright em modo demonstração, desktop e celular: `npm run test:e2e` (instale o navegador com `npx playwright install chromium`).
+- **Acessibilidade (6.5):** auditoria com axe e correções de contraste, rótulos, foco, link para pular ao conteúdo e movimento reduzido. Ver [docs/acessibilidade.md](docs/acessibilidade.md).
+- **Desempenho (6.6):** páginas carregadas sob demanda, fontes hospedadas no próprio site, imagens com carregamento tardio. Lighthouse no celular ≥ 93. Ver [docs/desempenho.md](docs/desempenho.md). Análise do pacote: `npm run analyze`.
+- **Registro de erros (6.6):** erros do navegador e da interface são gravados no Supabase sem dados pessoais e aparecem em `/admin` → **Erros do site**. Se a tela quebrar, aparece uma mensagem amigável. O Sentry é opcional e fica desligado (ative com `VITE_SENTRY_ENABLED=true` e `VITE_SENTRY_DSN`).
+- **Beta (6.7):** selo **Beta**, botão **Feedback** e aba **Feedback do beta** em `/admin`. Roteiro de testes, rascunho de convite e passos dos itens 6.2 e 6.3 em [docs/beta.md](docs/beta.md).

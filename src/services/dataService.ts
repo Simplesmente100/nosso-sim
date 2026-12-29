@@ -86,7 +86,7 @@ export interface SignUpOptions {
   captchaToken?: string;
 }
 
-export interface DataService extends Fase5Service {
+export interface DataService extends Fase5Service, Fase6Service {
   // Auth
   getCurrentUser(): Promise<UserProfile | null>;
   signUp(
@@ -280,4 +280,24 @@ export interface Fase5Service {
   // 5.9 Uso do plano e disponibilidade
   getPlatformUsage(): Promise<PlatformUsage>;
   checkBackendHealth(): Promise<boolean>;
+}
+
+import type {
+  BetaFeedback,
+  BetaFeedbackInput,
+  BetaFeedbackStatus,
+  ClientErrorInput,
+  ClientErrorLog
+} from "../types/wedding";
+
+export interface Fase6Service {
+  // 6.6 Registro de erros
+  logClientError(input: ClientErrorInput): Promise<void>;
+  adminListClientErrors(): Promise<ClientErrorLog[]>;
+  adminUpdateClientError(id: string, resolvido: boolean, excluir?: boolean): Promise<void>;
+
+  // 6.7 Feedback do beta
+  submitBetaFeedback(input: BetaFeedbackInput): Promise<void>;
+  adminListBetaFeedback(): Promise<BetaFeedback[]>;
+  adminUpdateBetaFeedback(id: string, status: BetaFeedbackStatus, excluir?: boolean): Promise<void>;
 }

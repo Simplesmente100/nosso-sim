@@ -105,7 +105,7 @@ export function SearchPage() {
                       <span className="text-xs font-medium">Site protegido por senha</span>
                     </div>
                   ) : (
-                    <img
+                    <img loading="lazy" decoding="async"
                       src={w.capa_url}
                       alt={`${w.nome_1} e ${w.nome_2}`}
                       className="w-full h-full object-cover group-hover:scale-105 transition duration-500"

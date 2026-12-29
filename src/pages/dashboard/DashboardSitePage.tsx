@@ -371,20 +371,20 @@ export function DashboardSitePage() {
 
             <div className="grid sm:grid-cols-4 gap-4 pt-2">
               <div>
-                <label className="block text-xs font-medium text-stone-700 mb-1">Cor principal</label>
-                <input type="color" value={primaria} onChange={(e) => setPrimaria(e.target.value)} className="w-full h-10 rounded-lg border border-stone-300 cursor-pointer" />
+                <label htmlFor="DashboardSitePage-b1" className="block text-xs font-medium text-stone-700 mb-1">Cor principal</label>
+                <input id="DashboardSitePage-b1" type="color" value={primaria} onChange={(e) => setPrimaria(e.target.value)} className="w-full h-10 rounded-lg border border-stone-300 cursor-pointer" />
               </div>
               <div>
-                <label className="block text-xs font-medium text-stone-700 mb-1">Cor de fundo</label>
-                <input type="color" value={fundo} onChange={(e) => setFundo(e.target.value)} className="w-full h-10 rounded-lg border border-stone-300 cursor-pointer" />
+                <label htmlFor="DashboardSitePage-b2" className="block text-xs font-medium text-stone-700 mb-1">Cor de fundo</label>
+                <input id="DashboardSitePage-b2" type="color" value={fundo} onChange={(e) => setFundo(e.target.value)} className="w-full h-10 rounded-lg border border-stone-300 cursor-pointer" />
               </div>
               <div>
-                <label className="block text-xs font-medium text-stone-700 mb-1">Cor do texto</label>
-                <input type="color" value={textoCor} onChange={(e) => setTextoCor(e.target.value)} className="w-full h-10 rounded-lg border border-stone-300 cursor-pointer" />
+                <label htmlFor="DashboardSitePage-b3" className="block text-xs font-medium text-stone-700 mb-1">Cor do texto</label>
+                <input id="DashboardSitePage-b3" type="color" value={textoCor} onChange={(e) => setTextoCor(e.target.value)} className="w-full h-10 rounded-lg border border-stone-300 cursor-pointer" />
               </div>
               <div>
-                <label className="block text-xs font-medium text-stone-700 mb-1">Tipografia</label>
-                <select
+                <label htmlFor="DashboardSitePage-b4" className="block text-xs font-medium text-stone-700 mb-1">Tipografia</label>
+                <select id="DashboardSitePage-b4"
                   value={fontPair}
                   onChange={(e) => setFontPair(e.target.value as FontPairId)}
                   className="w-full h-10 rounded-xl border border-stone-300 px-2.5 text-xs bg-white"
@@ -415,8 +415,8 @@ export function DashboardSitePage() {
 
             <div className="grid sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-medium text-stone-700 mb-1">URL da foto de capa</label>
-                <input
+                <label htmlFor="DashboardSitePage-b5" className="block text-xs font-medium text-stone-700 mb-1">URL da foto de capa</label>
+                <input id="DashboardSitePage-b5"
                   type="url"
                   value={capaUrl.startsWith("data:") ? "" : capaUrl}
                   onChange={(e) => setCapaUrl(e.target.value)}
@@ -425,8 +425,8 @@ export function DashboardSitePage() {
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-stone-700 mb-1">Ou enviar foto de capa</label>
-                <input
+                <label htmlFor="DashboardSitePage-b6" className="block text-xs font-medium text-stone-700 mb-1">Ou enviar foto de capa</label>
+                <input id="DashboardSitePage-b6"
                   type="file"
                   accept="image/*"
                   onChange={handleCoverUpload}
@@ -437,10 +437,10 @@ export function DashboardSitePage() {
 
             {capaTipo === "video" && (
               <div>
-                <label className="block text-xs font-medium text-stone-700 mb-1">
+                <label htmlFor="DashboardSitePage-1" className="block text-xs font-medium text-stone-700 mb-1">
                   Link do vídeo de capa (YouTube, Vimeo ou .mp4)
                 </label>
-                <input
+                <input id="DashboardSitePage-1"
                   type="url"
                   value={capaVideoUrl}
                   onChange={(e) => setCapaVideoUrl(e.target.value)}
@@ -473,8 +473,8 @@ export function DashboardSitePage() {
             </p>
             <div className="grid sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-medium text-stone-700 mb-1">Título da música</label>
-                <input
+                <label htmlFor="DashboardSitePage-b7" className="block text-xs font-medium text-stone-700 mb-1">Título da música</label>
+                <input id="DashboardSitePage-b7"
                   type="text"
                   value={musicaTitulo}
                   onChange={(e) => setMusicaTitulo(e.target.value)}
@@ -483,8 +483,8 @@ export function DashboardSitePage() {
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-stone-700 mb-1">URL da música</label>
-                <input
+                <label htmlFor="DashboardSitePage-b8" className="block text-xs font-medium text-stone-700 mb-1">URL da música</label>
+                <input id="DashboardSitePage-b8"
                   type="url"
                   value={musicaUrl}
                   onChange={(e) => setMusicaUrl(e.target.value)}
@@ -524,7 +524,7 @@ export function DashboardSitePage() {
                   placeholder="Descrição (opcional)"
                   className="flex-1 rounded-xl border border-stone-300 px-3 py-2 text-sm"
                 />
-                <button
+                <button aria-label="Adicionar"
                   type="button"
                   onClick={handleAddVideo}
                   className="px-3.5 py-2 rounded-xl bg-stone-900 text-white text-xs font-semibold shrink-0"
@@ -574,25 +574,25 @@ export function DashboardSitePage() {
         <form onSubmit={handleSaveWedding} className="rounded-3xl bg-white border border-stone-200 p-6 space-y-4">
           <div className="grid sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-medium text-stone-700 mb-1">Nome 1</label>
-              <input type="text" required value={nome1} onChange={(e) => setNome1(e.target.value)} className="w-full rounded-xl border border-stone-300 px-3.5 py-2 text-sm" />
+              <label htmlFor="DashboardSitePage-b9" className="block text-xs font-medium text-stone-700 mb-1">Nome 1</label>
+              <input id="DashboardSitePage-b9" type="text" required value={nome1} onChange={(e) => setNome1(e.target.value)} className="w-full rounded-xl border border-stone-300 px-3.5 py-2 text-sm" />
             </div>
             <div>
-              <label className="block text-xs font-medium text-stone-700 mb-1">Nome 2</label>
-              <input type="text" required value={nome2} onChange={(e) => setNome2(e.target.value)} className="w-full rounded-xl border border-stone-300 px-3.5 py-2 text-sm" />
+              <label htmlFor="DashboardSitePage-b10" className="block text-xs font-medium text-stone-700 mb-1">Nome 2</label>
+              <input id="DashboardSitePage-b10" type="text" required value={nome2} onChange={(e) => setNome2(e.target.value)} className="w-full rounded-xl border border-stone-300 px-3.5 py-2 text-sm" />
             </div>
             <div>
-              <label className="block text-xs font-medium text-stone-700 mb-1">Endereço (slug)</label>
-              <input type="text" required value={slug} onChange={(e) => setSlug(e.target.value)} className="w-full rounded-xl border border-stone-300 px-3.5 py-2 text-sm" />
+              <label htmlFor="DashboardSitePage-b11" className="block text-xs font-medium text-stone-700 mb-1">Endereço (slug)</label>
+              <input id="DashboardSitePage-b11" type="text" required value={slug} onChange={(e) => setSlug(e.target.value)} className="w-full rounded-xl border border-stone-300 px-3.5 py-2 text-sm" />
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-medium text-stone-700 mb-1">Data</label>
-                <input type="date" required value={data} onChange={(e) => setData(e.target.value)} className="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm" />
+                <label htmlFor="DashboardSitePage-b12" className="block text-xs font-medium text-stone-700 mb-1">Data</label>
+                <input id="DashboardSitePage-b12" type="date" required value={data} onChange={(e) => setData(e.target.value)} className="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm" />
               </div>
               <div>
-                <label className="block text-xs font-medium text-stone-700 mb-1">Horário</label>
-                <input type="time" value={hora} onChange={(e) => setHora(e.target.value)} className="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm" />
+                <label htmlFor="DashboardSitePage-b13" className="block text-xs font-medium text-stone-700 mb-1">Horário</label>
+                <input id="DashboardSitePage-b13" type="time" value={hora} onChange={(e) => setHora(e.target.value)} className="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm" />
               </div>
             </div>
           </div>
@@ -603,8 +603,8 @@ export function DashboardSitePage() {
           </label>
 
           <div>
-            <label className="block text-xs font-medium text-stone-700 mb-1">Mensagem de boas-vindas</label>
-            <textarea rows={3} value={boasVindas} onChange={(e) => setBoasVindas(e.target.value)} className="w-full rounded-xl border border-stone-300 px-3.5 py-2 text-sm" />
+            <label htmlFor="boas-vindas" className="block text-xs font-medium text-stone-700 mb-1">Mensagem de boas-vindas</label>
+            <textarea id="boas-vindas" rows={3} value={boasVindas} onChange={(e) => setBoasVindas(e.target.value)} className="w-full rounded-xl border border-stone-300 px-3.5 py-2 text-sm" />
             <div className="flex flex-wrap gap-1.5 mt-2">
               {READY_TEXTS.filter((t) => t.categoria === "boas_vindas").map((tpl) => (
                 <button
@@ -620,13 +620,13 @@ export function DashboardSitePage() {
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-stone-700 mb-1">Título da História</label>
-            <input type="text" value={historiaTitulo} onChange={(e) => setHistoriaTitulo(e.target.value)} className="w-full rounded-xl border border-stone-300 px-3.5 py-2 text-sm" />
+            <label htmlFor="DashboardSitePage-b14" className="block text-xs font-medium text-stone-700 mb-1">Título da História</label>
+            <input id="DashboardSitePage-b14" type="text" value={historiaTitulo} onChange={(e) => setHistoriaTitulo(e.target.value)} className="w-full rounded-xl border border-stone-300 px-3.5 py-2 text-sm" />
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-stone-700 mb-1">Texto da História</label>
-            <textarea rows={5} value={historiaTexto} onChange={(e) => setHistoriaTexto(e.target.value)} className="w-full rounded-xl border border-stone-300 px-3.5 py-2 text-sm" />
+            <label htmlFor="DashboardSitePage-b15" className="block text-xs font-medium text-stone-700 mb-1">Texto da História</label>
+            <textarea id="DashboardSitePage-b15" rows={5} value={historiaTexto} onChange={(e) => setHistoriaTexto(e.target.value)} className="w-full rounded-xl border border-stone-300 px-3.5 py-2 text-sm" />
             <div className="flex flex-wrap gap-1.5 mt-2">
               {READY_TEXTS.filter((t) => t.categoria === "historia").map((tpl) => (
                 <button
@@ -694,20 +694,20 @@ export function DashboardSitePage() {
 
           <div className="grid sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-medium text-stone-700 mb-1">Dress Code (título)</label>
-              <input type="text" value={dressTitulo} onChange={(e) => setDressTitulo(e.target.value)} className="w-full rounded-xl border border-stone-300 px-3.5 py-2 text-sm" />
+              <label htmlFor="DashboardSitePage-b16" className="block text-xs font-medium text-stone-700 mb-1">Dress Code (título)</label>
+              <input id="DashboardSitePage-b16" type="text" value={dressTitulo} onChange={(e) => setDressTitulo(e.target.value)} className="w-full rounded-xl border border-stone-300 px-3.5 py-2 text-sm" />
             </div>
             <div>
-              <label className="block text-xs font-medium text-stone-700 mb-1">Dress Code (descrição)</label>
-              <textarea rows={2} value={dressTexto} onChange={(e) => setDressTexto(e.target.value)} className="w-full rounded-xl border border-stone-300 px-3.5 py-2 text-sm" />
+              <label htmlFor="DashboardSitePage-b17" className="block text-xs font-medium text-stone-700 mb-1">Dress Code (descrição)</label>
+              <textarea id="DashboardSitePage-b17" rows={2} value={dressTexto} onChange={(e) => setDressTexto(e.target.value)} className="w-full rounded-xl border border-stone-300 px-3.5 py-2 text-sm" />
             </div>
             <div>
-              <label className="block text-xs font-medium text-stone-700 mb-1">Dicas aos convidados</label>
-              <textarea rows={3} value={dicasTexto} onChange={(e) => setDicasTexto(e.target.value)} className="w-full rounded-xl border border-stone-300 px-3.5 py-2 text-sm" />
+              <label htmlFor="DashboardSitePage-b18" className="block text-xs font-medium text-stone-700 mb-1">Dicas aos convidados</label>
+              <textarea id="DashboardSitePage-b18" rows={3} value={dicasTexto} onChange={(e) => setDicasTexto(e.target.value)} className="w-full rounded-xl border border-stone-300 px-3.5 py-2 text-sm" />
             </div>
             <div>
-              <label className="block text-xs font-medium text-stone-700 mb-1">Hospedagem</label>
-              <textarea rows={3} value={hospTexto} onChange={(e) => setHospTexto(e.target.value)} className="w-full rounded-xl border border-stone-300 px-3.5 py-2 text-sm" />
+              <label htmlFor="DashboardSitePage-b19" className="block text-xs font-medium text-stone-700 mb-1">Hospedagem</label>
+              <textarea id="DashboardSitePage-b19" rows={3} value={hospTexto} onChange={(e) => setHospTexto(e.target.value)} className="w-full rounded-xl border border-stone-300 px-3.5 py-2 text-sm" />
             </div>
           </div>
 
@@ -728,8 +728,8 @@ export function DashboardSitePage() {
             <h2 className="font-semibold text-stone-900">Adicionar evento (Cerimônia, Festa, Chá de Panela, Chá Bar...)</h2>
             <div className="grid sm:grid-cols-3 gap-3">
               <div>
-                <label className="block text-xs font-medium text-stone-700 mb-1">Tipo</label>
-                <select
+                <label htmlFor="DashboardSitePage-b20" className="block text-xs font-medium text-stone-700 mb-1">Tipo</label>
+                <select id="DashboardSitePage-b20"
                   value={evTipo}
                   onChange={(e) => setEvTipo(e.target.value as EventType)}
                   className="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm bg-white"
@@ -742,17 +742,17 @@ export function DashboardSitePage() {
                 </select>
               </div>
               <div>
-                <label className="block text-xs font-medium text-stone-700 mb-1">Nome do evento *</label>
-                <input type="text" required value={evNome} onChange={(e) => setEvNome(e.target.value)} placeholder="Ex.: Chá Bar dos Noivos" className="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm" />
+                <label htmlFor="DashboardSitePage-b21" className="block text-xs font-medium text-stone-700 mb-1">Nome do evento *</label>
+                <input id="DashboardSitePage-b21" type="text" required value={evNome} onChange={(e) => setEvNome(e.target.value)} placeholder="Ex.: Chá Bar dos Noivos" className="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm" />
               </div>
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="block text-xs font-medium text-stone-700 mb-1">Data</label>
-                  <input type="date" value={evData} onChange={(e) => setEvData(e.target.value)} className="w-full rounded-xl border border-stone-300 px-2.5 py-2 text-sm" />
+                  <label htmlFor="DashboardSitePage-b22" className="block text-xs font-medium text-stone-700 mb-1">Data</label>
+                  <input id="DashboardSitePage-b22" type="date" value={evData} onChange={(e) => setEvData(e.target.value)} className="w-full rounded-xl border border-stone-300 px-2.5 py-2 text-sm" />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-stone-700 mb-1">Hora</label>
-                  <input type="time" value={evHora} onChange={(e) => setEvHora(e.target.value)} className="w-full rounded-xl border border-stone-300 px-2.5 py-2 text-sm" />
+                  <label htmlFor="DashboardSitePage-b23" className="block text-xs font-medium text-stone-700 mb-1">Hora</label>
+                  <input id="DashboardSitePage-b23" type="time" value={evHora} onChange={(e) => setEvHora(e.target.value)} className="w-full rounded-xl border border-stone-300 px-2.5 py-2 text-sm" />
                 </div>
               </div>
             </div>
@@ -896,7 +896,7 @@ export function DashboardSitePage() {
                     >
                       {ep.visivel ? "Visível" : "Oculta"}
                     </button>
-                    <button type="button" onClick={() => handleDeleteExtraPage(ep.id)} className="text-red-600 p-1">
+                    <button aria-label="Excluir" type="button" onClick={() => handleDeleteExtraPage(ep.id)} className="text-red-600 p-1">
                       <Trash2 className="w-4 h-4" />
                     </button>
                   </div>

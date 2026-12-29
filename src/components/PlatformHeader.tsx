@@ -2,7 +2,8 @@ import { BookOpen, Building2, Heart, HelpCircle, LayoutDashboard, LogOut, Menu, 
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../contexts/AuthContext";
-import { DEMO_WEDDING_SLUG } from "../services/demoSeed";
+import { BetaBadge } from "./BetaBadge";
+import { DEMO_WEDDING_SLUG } from "../services/demoConstants";
 
 export function PlatformHeader() {
   const { user, signOut } = useAuth();
@@ -25,6 +26,7 @@ export function PlatformHeader() {
           <span className="font-serif-display text-xl font-semibold tracking-tight">
             Nosso Sim
           </span>
+          <BetaBadge />
         </Link>
 
         <nav className="hidden md:flex items-center gap-6 text-sm text-stone-700" aria-label="Principal">

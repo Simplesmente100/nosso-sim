@@ -1,3 +1,4 @@
+import { EmptyState } from "../../components/EmptyState";
 import { Plus, Trash2, Users } from "lucide-react";
 import { useEffect, useState } from "react";
 import { dataService } from "../../services";
@@ -81,8 +82,8 @@ export function DashboardPadrinhosPage() {
 
         <div className="grid sm:grid-cols-3 gap-4">
           <div>
-            <label className="block text-xs font-medium text-stone-700 mb-1">Nome *</label>
-            <input
+            <label htmlFor="DashboardPadrinhosPage-b1" className="block text-xs font-medium text-stone-700 mb-1">Nome *</label>
+            <input id="DashboardPadrinhosPage-b1"
               type="text"
               required
               value={nome}
@@ -92,8 +93,8 @@ export function DashboardPadrinhosPage() {
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-stone-700 mb-1">Papel</label>
-            <select
+            <label htmlFor="DashboardPadrinhosPage-b2" className="block text-xs font-medium text-stone-700 mb-1">Papel</label>
+            <select id="DashboardPadrinhosPage-b2"
               value={papel}
               onChange={(e) => setPapel(e.target.value as PadrinhoRole)}
               className="w-full rounded-xl border border-stone-300 px-3.5 py-2.5 text-sm bg-white"
@@ -106,8 +107,8 @@ export function DashboardPadrinhosPage() {
             </select>
           </div>
           <div>
-            <label className="block text-xs font-medium text-stone-700 mb-1">Lado</label>
-            <select
+            <label htmlFor="DashboardPadrinhosPage-b3" className="block text-xs font-medium text-stone-700 mb-1">Lado</label>
+            <select id="DashboardPadrinhosPage-b3"
               value={lado}
               onChange={(e) => setLado(e.target.value as PadrinhoSide)}
               className="w-full rounded-xl border border-stone-300 px-3.5 py-2.5 text-sm bg-white"
@@ -121,10 +122,10 @@ export function DashboardPadrinhosPage() {
 
         <div className="grid sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-xs font-medium text-stone-700 mb-1">
+            <label htmlFor="DashboardPadrinhosPage-1" className="block text-xs font-medium text-stone-700 mb-1">
               URL da foto (opcional)
             </label>
-            <input
+            <input id="DashboardPadrinhosPage-1"
               type="url"
               value={fotoUrl.startsWith("data:") ? "" : fotoUrl}
               onChange={(e) => setFotoUrl(e.target.value)}
@@ -133,10 +134,10 @@ export function DashboardPadrinhosPage() {
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-stone-700 mb-1">
+            <label htmlFor="DashboardPadrinhosPage-2" className="block text-xs font-medium text-stone-700 mb-1">
               Ou enviar foto do dispositivo
             </label>
-            <input
+            <input id="DashboardPadrinhosPage-2"
               type="file"
               accept="image/*"
               onChange={handleFile}
@@ -146,10 +147,10 @@ export function DashboardPadrinhosPage() {
         </div>
 
         <div>
-          <label className="block text-xs font-medium text-stone-700 mb-1">
+          <label htmlFor="DashboardPadrinhosPage-3" className="block text-xs font-medium text-stone-700 mb-1">
             Mensagem / dedicatória
           </label>
-          <textarea
+          <textarea id="DashboardPadrinhosPage-3"
             rows={2}
             value={mensagem}
             onChange={(e) => setMensagem(e.target.value)}
@@ -168,10 +169,13 @@ export function DashboardPadrinhosPage() {
       </form>
 
       {items.length === 0 ? (
-        <div className="rounded-3xl bg-white border border-stone-200 p-10 text-center space-y-2">
-          <Users className="w-8 h-8 text-stone-300 mx-auto" />
-          <p className="text-sm text-stone-500">Nenhum padrinho ou homenagem cadastrado ainda.</p>
-        </div>
+        <EmptyState
+          icon={Users}
+          title="Nenhum padrinho ou homenagem cadastrado ainda"
+          description="Apresente padrinhos, madrinhas, daminhas e homenagens no site do casal."
+          actionLabel="Cadastrar o primeiro"
+          onAction={() => document.querySelector<HTMLInputElement>('form input')?.focus()}
+        />
       ) : (
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {items.map((item) => (
@@ -180,7 +184,7 @@ export function DashboardPadrinhosPage() {
               className="rounded-3xl bg-white border border-stone-200 overflow-hidden flex flex-col"
             >
               {item.foto_url && (
-                <img src={item.foto_url} alt={item.nome} className="h-40 w-full object-cover" />
+                <img loading="lazy" decoding="async" src={item.foto_url} alt={item.nome} className="h-40 w-full object-cover" />
               )}
               <div className="p-4 flex-1 flex flex-col justify-between gap-3">
                 <div>

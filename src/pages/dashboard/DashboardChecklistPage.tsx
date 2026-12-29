@@ -250,8 +250,8 @@ export function DashboardChecklistPage() {
           </h2>
           <div className="grid sm:grid-cols-2 gap-4">
             <div className="sm:col-span-2">
-              <label className="block text-xs font-medium text-stone-600 mb-1">Título *</label>
-              <input
+              <label htmlFor="DashboardChecklistPage-b1" className="block text-xs font-medium text-stone-600 mb-1">Título *</label>
+              <input id="DashboardChecklistPage-b1"
                 type="text"
                 required
                 value={titulo}
@@ -261,8 +261,8 @@ export function DashboardChecklistPage() {
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-stone-600 mb-1">Categoria</label>
-              <select
+              <label htmlFor="DashboardChecklistPage-b2" className="block text-xs font-medium text-stone-600 mb-1">Categoria</label>
+              <select id="DashboardChecklistPage-b2"
                 value={categoria}
                 onChange={(e) => setCategoria(e.target.value)}
                 className="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm bg-white"
@@ -273,8 +273,8 @@ export function DashboardChecklistPage() {
               </select>
             </div>
             <div>
-              <label className="block text-xs font-medium text-stone-600 mb-1">Etapa (meses antes)</label>
-              <input
+              <label htmlFor="DashboardChecklistPage-b3" className="block text-xs font-medium text-stone-600 mb-1">Etapa (meses antes)</label>
+              <input id="DashboardChecklistPage-b3"
                 type="number"
                 min={0}
                 max={24}
@@ -288,8 +288,8 @@ export function DashboardChecklistPage() {
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-stone-600 mb-1">Prazo</label>
-              <input
+              <label htmlFor="DashboardChecklistPage-b4" className="block text-xs font-medium text-stone-600 mb-1">Prazo</label>
+              <input id="DashboardChecklistPage-b4"
                 type="date"
                 value={prazo}
                 onChange={(e) => setPrazo(e.target.value)}
@@ -297,8 +297,8 @@ export function DashboardChecklistPage() {
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-stone-600 mb-1">Responsável</label>
-              <input
+              <label htmlFor="DashboardChecklistPage-b5" className="block text-xs font-medium text-stone-600 mb-1">Responsável</label>
+              <input id="DashboardChecklistPage-b5"
                 type="text"
                 value={responsavel}
                 onChange={(e) => setResponsavel(e.target.value)}
@@ -307,8 +307,8 @@ export function DashboardChecklistPage() {
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-stone-600 mb-1">Status</label>
-              <select
+              <label htmlFor="DashboardChecklistPage-b6" className="block text-xs font-medium text-stone-600 mb-1">Status</label>
+              <select id="DashboardChecklistPage-b6"
                 value={status}
                 onChange={(e) => setStatus(e.target.value as ChecklistStatus)}
                 className="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm bg-white"
@@ -319,8 +319,8 @@ export function DashboardChecklistPage() {
               </select>
             </div>
             <div className="sm:col-span-2">
-              <label className="block text-xs font-medium text-stone-600 mb-1">Observações</label>
-              <textarea
+              <label htmlFor="DashboardChecklistPage-b7" className="block text-xs font-medium text-stone-600 mb-1">Observações</label>
+              <textarea id="DashboardChecklistPage-b7"
                 rows={2}
                 value={notas}
                 onChange={(e) => setNotas(e.target.value)}
@@ -367,6 +367,7 @@ export function DashboardChecklistPage() {
           </button>
         ))}
         <select
+          aria-label="Filtrar tarefas por categoria"
           value={filterCategory}
           onChange={(e) => setFilterCategory(e.target.value)}
           className="ml-auto rounded-full border border-stone-200 bg-white px-3.5 py-1.5 text-xs text-stone-700"

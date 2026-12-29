@@ -193,8 +193,8 @@ export function DashboardInvitesPage() {
 
           {kind === "evento" && events.length > 0 && (
             <div>
-              <label className="block text-xs font-medium text-stone-600 mb-1">Evento</label>
-              <select
+              <label htmlFor="DashboardInvitesPage-b1" className="block text-xs font-medium text-stone-600 mb-1">Evento</label>
+              <select id="DashboardInvitesPage-b1"
                 value={selectedEventId}
                 onChange={(e) => setSelectedEventId(e.target.value)}
                 className="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm bg-white"
@@ -212,8 +212,8 @@ export function DashboardInvitesPage() {
             <div className="space-y-3 rounded-2xl bg-amber-50/70 border border-amber-200 p-4">
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-medium text-stone-600 mb-1">Nova data</label>
-                  <input
+                  <label htmlFor="DashboardInvitesPage-b2" className="block text-xs font-medium text-stone-600 mb-1">Nova data</label>
+                  <input id="DashboardInvitesPage-b2"
                     type="date"
                     value={novaData}
                     onChange={(e) => setNovaData(e.target.value)}
@@ -221,8 +221,8 @@ export function DashboardInvitesPage() {
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-stone-600 mb-1">Novo horário</label>
-                  <input
+                  <label htmlFor="DashboardInvitesPage-b3" className="block text-xs font-medium text-stone-600 mb-1">Novo horário</label>
+                  <input id="DashboardInvitesPage-b3"
                     type="time"
                     value={novaHora}
                     onChange={(e) => setNovaHora(e.target.value)}
@@ -247,8 +247,8 @@ export function DashboardInvitesPage() {
           )}
 
           <div>
-            <label className="block text-xs font-medium text-stone-600 mb-1">Título superior</label>
-            <input
+            <label htmlFor="DashboardInvitesPage-b4" className="block text-xs font-medium text-stone-600 mb-1">Título superior</label>
+            <input id="DashboardInvitesPage-b4"
               type="text"
               value={headline}
               onChange={(e) => setHeadline(e.target.value)}
@@ -257,8 +257,8 @@ export function DashboardInvitesPage() {
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-stone-600 mb-1">Mensagem principal</label>
-            <textarea
+            <label htmlFor="DashboardInvitesPage-b5" className="block text-xs font-medium text-stone-600 mb-1">Mensagem principal</label>
+            <textarea id="DashboardInvitesPage-b5"
               rows={3}
               value={subtitle}
               onChange={(e) => setSubtitle(e.target.value)}
@@ -267,8 +267,8 @@ export function DashboardInvitesPage() {
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-stone-600 mb-1">Rodapé</label>
-            <input
+            <label htmlFor="DashboardInvitesPage-b6" className="block text-xs font-medium text-stone-600 mb-1">Rodapé</label>
+            <input id="DashboardInvitesPage-b6"
               type="text"
               value={footerNote}
               onChange={(e) => setFooterNote(e.target.value)}

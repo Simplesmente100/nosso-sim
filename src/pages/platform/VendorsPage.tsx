@@ -200,11 +200,12 @@ export function VendorsPage() {
                 type="text"
                 required
                 placeholder="Nome do profissional / empresa *"
+                aria-label="Nome do profissional ou empresa"
                 value={vNome}
                 onChange={(e) => setVNome(e.target.value)}
                 className="px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm"
               />
-              <select
+              <select aria-label="Categoria do fornecedor"
                 value={vCat}
                 onChange={(e) => setVCat(e.target.value as VendorCategory)}
                 className="px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm bg-white"
@@ -215,7 +216,7 @@ export function VendorsPage() {
                   </option>
                 ))}
               </select>
-              <select
+              <select aria-label="Faixa de preço do fornecedor"
                 value={vPreco}
                 onChange={(e) => setVPreco(e.target.value as VendorPriceTier)}
                 className="px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm bg-white"
@@ -294,7 +295,7 @@ export function VendorsPage() {
               className="w-full pl-9 pr-3 py-2 rounded-xl border border-stone-300 text-sm"
             />
           </div>
-          <select
+          <select aria-label="Filtrar por categoria"
             value={category}
             onChange={(e) => setCategory(e.target.value)}
             className="px-3 py-2 rounded-xl border border-stone-300 text-sm bg-white"
@@ -306,7 +307,7 @@ export function VendorsPage() {
               </option>
             ))}
           </select>
-          <select
+          <select aria-label="Filtrar por faixa de preço"
             value={priceFilter}
             onChange={(e) => setPriceFilter(e.target.value)}
             className="px-3 py-2 rounded-xl border border-stone-300 text-sm bg-white"
@@ -426,11 +427,12 @@ export function VendorsPage() {
                             <input
                               type="text"
                               placeholder="Seu nome"
+                              aria-label="Seu nome"
                               value={revName}
                               onChange={(e) => setRevName(e.target.value)}
                               className="flex-1 px-2.5 py-1.5 rounded-lg border border-stone-300 text-xs bg-white"
                             />
-                            <select
+                            <select aria-label="Nota da avaliação"
                               value={revNota}
                               onChange={(e) => setRevNota(Number(e.target.value))}
                               className="px-2 py-1.5 rounded-lg border border-stone-300 text-xs bg-white"

@@ -119,7 +119,7 @@ export function DashboardExportPage() {
           <p className="text-xs text-stone-600 mb-5 flex-1">
             Exporta absolutamente tudo do casamento (configurações, eventos, linha do tempo, convidados, RSVPs, presentes, gravata, recados, checklist, orçamento e enquetes) em um único arquivo JSON.
           </p>
-          <button
+          <button aria-label="Baixar"
             type="button"
             disabled={busy !== null}
             onClick={handleJsonBackup}
