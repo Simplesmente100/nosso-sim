@@ -2,8 +2,9 @@
 
 **Nosso Sim** é uma plataforma gratuita de planejamento e sites de casamento, inspirada no [iCasei](https://www.icasei.com.br) e no [Casar.com](https://www.casar.com), construída 100% com recursos gratuitos.
 
-- **Site publicado:** https://simplesmente100.github.io/nosso-sim/
-- **Site exemplo de casal (Ana Clara & Bruno):** https://simplesmente100.github.io/nosso-sim/#/casal/ana-e-bruno
+- **Site publicado (Netlify):** https://nosso-sim-casamento.netlify.app/
+- **Endereço alternativo (GitHub Pages):** https://simplesmente100.github.io/nosso-sim/
+- **Site exemplo de casal (Ana Clara & Bruno):** https://nosso-sim-casamento.netlify.app/#/casal/ana-e-bruno
 
 ## O que já está no MVP
 
@@ -35,6 +36,16 @@ Para gerar o build de produção:
 npm run build
 npm run preview
 ```
+
+## Publicação
+
+O GitHub Pages usa por padrão o caminho `/nosso-sim/`. No Netlify, o arquivo `netlify.toml` configura o build na raiz do domínio (`/`). Para definir outro caminho, use a variável de ambiente `VITE_BASE`:
+
+```bash
+VITE_BASE=/ npm run build
+```
+
+O deploy no Netlify é feito manualmente; envios para o GitHub não publicam automaticamente uma nova versão nesse endereço.
 
 ## Documentação
 
