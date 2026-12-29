@@ -58,7 +58,8 @@ const NAV_LINKS = [
   { to: "/painel/convites", label: "Editor de Convites", icon: QrCode },
   { to: "/painel/festa", label: "Festa, Telão & Monograma", icon: PartyPopper },
   { to: "/painel/equipe", label: "Equipe & Assessoria", icon: ShieldCheck },
-  { to: "/painel/exportar", label: "Exportar & Recordação", icon: Download }
+  { to: "/painel/exportar", label: "Exportar & Recordação", icon: Download },
+  { to: "/painel/conta", label: "Conta & Privacidade", icon: ShieldCheck }
 ];
 
 export function DashboardLayout() {

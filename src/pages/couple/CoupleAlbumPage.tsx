@@ -1,4 +1,7 @@
+import { ReportButton } from "../../components/ReportButton";
 import { Camera, CheckCircle2, ImagePlus, Loader2, X } from "lucide-react";
+import { HoneypotField } from "../../components/HoneypotField";
+import { GuestDataNotice } from "../../components/GuestDataNotice";
 import { useState } from "react";
 import { dataService } from "../../services";
 import type { GuestPhoto } from "../../types/wedding";
@@ -20,6 +23,7 @@ export function CoupleAlbumPage() {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState(false);
   const [lightbox, setLightbox] = useState<GuestPhoto | null>(null);
+  const [website, setWebsite] = useState("");
 
   if (wedding.album_colaborativo_ativo === false) {
     return (
@@ -59,6 +63,7 @@ export function CoupleAlbumPage() {
     e.preventDefault();
     setError("");
     setSuccess(false);
+    if (website.trim()) return;
     if (!guestName.trim()) {
       setError("Informe seu nome.");
       return;
@@ -114,6 +119,7 @@ export function CoupleAlbumPage() {
         onSubmit={handleSubmit}
         className="max-w-xl mx-auto mb-12 bg-white/90 border border-stone-200 rounded-3xl p-6 shadow-sm space-y-4"
       >
+        <HoneypotField value={website} onChange={setWebsite} />
         <h2 className="text-lg font-semibold text-stone-800 flex items-center gap-2">
           <ImagePlus className="w-5 h-5" style={{ color: primary }} />
           {tCouple(lang, "album_upload_cta")}
@@ -190,6 +196,8 @@ export function CoupleAlbumPage() {
           </p>
         )}
 
+        <GuestDataNotice finalidade="Seu nome e a foto serão enviados aos noivos e, se aprovados, aparecerão no álbum" />
+
         <button
           type="submit"
           disabled={submitting || compressing || !previewInfo}
@@ -252,6 +260,15 @@ export function CoupleAlbumPage() {
             <div className="p-4 text-white">
               <p className="text-sm font-semibold">{lightbox.nome_convidado}</p>
               {lightbox.legenda && <p className="text-xs text-stone-300 mt-1">{lightbox.legenda}</p>}
+              <div className="mt-2">
+                <ReportButton
+                  tipo="foto_convidado"
+                  alvoId={lightbox.id}
+                  casamentoId={lightbox.casamento_id}
+                  label="Denunciar foto"
+                  className="inline-flex items-center gap-1 text-xs text-stone-300 hover:text-white underline cursor-pointer"
+                />
+              </div>
             </div>
           </div>
         </div>

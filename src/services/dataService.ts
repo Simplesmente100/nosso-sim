@@ -81,10 +81,21 @@ export interface ManualContributionInput extends SubmitContributionInput {
   status: ContributionStatus;
 }
 
-export interface DataService {
+export interface SignUpOptions {
+  termosAceitos?: boolean;
+  captchaToken?: string;
+}
+
+export interface DataService extends Fase5Service {
   // Auth
   getCurrentUser(): Promise<UserProfile | null>;
-  signUp(email: string, password: string, nome: string, pendingWedding?: CreateWeddingInput): Promise<UserProfile>;
+  signUp(
+    email: string,
+    password: string,
+    nome: string,
+    pendingWedding?: CreateWeddingInput,
+    options?: SignUpOptions
+  ): Promise<UserProfile>;
   signIn(email: string, password: string): Promise<UserProfile>;
   signOut(): Promise<void>;
 
@@ -244,4 +255,29 @@ export interface DataService {
   ): Promise<VendorReview>;
 
   buildFullWeddingExport(weddingId: string): Promise<WeddingFullExport>;
+}
+
+import type { ModerationContentType, ModerationPanelData, PlatformUsage } from "../types/wedding";
+import type { ReportInput } from "../utils/fase5";
+
+export interface Fase5Service {
+  // 5.3 Recuperação de senha
+  requestPasswordReset(email: string, captchaToken?: string): Promise<void>;
+  hasRecoverySession(): Promise<boolean>;
+  updatePassword(newPassword: string): Promise<void>;
+  onPasswordRecovery(callback: () => void): () => void;
+
+  // 5.5 Exclusão de conta (LGPD)
+  deleteMyAccount(confirmation: string): Promise<void>;
+
+  // 5.10 Denúncias e moderação da plataforma
+  submitReport(input: ReportInput): Promise<void>;
+  isPlatformAdmin(): Promise<boolean>;
+  getModerationPanel(): Promise<ModerationPanelData>;
+  moderatePlatformContent(tipo: ModerationContentType, alvoId: string, ocultar: boolean, denunciaId?: string, nota?: string): Promise<void>;
+  resolveReport(denunciaId: string, status: "resolvida" | "descartada" | "pendente", nota?: string): Promise<void>;
+
+  // 5.9 Uso do plano e disponibilidade
+  getPlatformUsage(): Promise<PlatformUsage>;
+  checkBackendHealth(): Promise<boolean>;
 }

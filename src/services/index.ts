@@ -1,3 +1,8 @@
+import { captureAuthRedirect } from "../utils/authRedirect";
+
+// Precisa rodar antes de criar o cliente Supabase, que consome e apaga o fragmento da URL.
+captureAuthRedirect();
+
 import type { DataService } from "./dataService";
 import { LocalDataService } from "./localDataService";
 import { SupabaseDataService } from "./supabaseDataService";

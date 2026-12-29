@@ -90,3 +90,16 @@ O deploy no Netlify é feito manualmente; envios para o GitHub não publicam aut
 - **Diretório de fornecedores e assessorias** (`/fornecedores`) com filtros, avaliações por estrelas e cadastros fictícios claramente marcados como *Exemplo*.
 - **Blog e guias de inspiração** (`/blog`) com artigos editoriais gratuitos sobre planejamento, orçamento, etiqueta, PIX e tendências.
 - **Exportação completa e recordação do site** (`/painel/exportar`): backup completo em JSON, planilhas CSV (recados e contribuições) e **Recordação do Site / Livro de Recados** pronto para imprimir ou salvar em PDF.
+
+
+## Recursos da Fase 5 (estabilização, acesso e privacidade)
+
+- **Recuperação de senha:** link "Esqueci minha senha" no login (`/recuperar-senha`) e tela de nova senha (`/redefinir-senha`) compatível com rotas em `#`. O envio real dos e-mails depende da configuração de URLs e do SMTP (ver [docs/configurar-supabase.md](docs/configurar-supabase.md)).
+- **Exclusão de conta (LGPD):** em `/painel/conta`, com oferta de exportação antes, confirmação digitando `EXCLUIR`, remoção dos casamentos, dados dos convidados e arquivos de fotos.
+- **Privacidade:** [Política de Privacidade](https://nosso-sim-casamento.netlify.app/#/privacidade) e [Termos de Uso](https://nosso-sim-casamento.netlify.app/#/termos) em rascunho, aceite obrigatório no cadastro, aviso sobre armazenamento local e aviso de uso de dados nos formulários de convidados.
+- **Anti-spam:** limites de frequência no banco por casamento e por IP (guardado só como hash), limites de tamanho, honeypots nos formulários públicos e CAPTCHA Turnstile opcional (desligado por padrão).
+- **Segurança:** revisão documentada em [docs/seguranca.md](docs/seguranca.md), privilégios reduzidos, cabeçalhos de segurança no Netlify e correção do envio de fotos do casal para o Storage.
+- **Moderação da plataforma:** botão **Denunciar** nos sites, recados, fotos de convidados, fornecedores e avaliações, e painel restrito `/admin` com registro de ações e indicadores de uso do plano gratuito.
+- **Backups:** script [scripts/backup/backup.sh](scripts/backup/backup.sh) e guia em [docs/backups.md](docs/backups.md).
+- **Limites e pausa do Supabase:** [docs/limites-supabase.md](docs/limites-supabase.md).
+- [Moderação da plataforma: como indicar o administrador](docs/moderacao-plataforma.md)

@@ -1,7 +1,15 @@
 import { HashRouter, Navigate, Route, Routes } from "react-router-dom";
 import { DemoBanner } from "./components/DemoBanner";
 import { PwaInstallPrompt } from "./components/PwaInstallPrompt";
-import { AuthProvider } from "./contexts/AuthContext";
+import { AuthProvider, AuthRedirectHandler } from "./contexts/AuthContext";
+import { StorageNotice } from "./components/StorageNotice";
+import { BackendStatusNotice } from "./components/BackendStatusNotice";
+import { ForgotPasswordPage } from "./pages/platform/ForgotPasswordPage";
+import { ResetPasswordPage } from "./pages/platform/ResetPasswordPage";
+import { PrivacyPage } from "./pages/platform/PrivacyPage";
+import { TermsPage } from "./pages/platform/TermsPage";
+import { AdminModerationPage } from "./pages/platform/AdminModerationPage";
+import { DashboardAccountPage } from "./pages/dashboard/DashboardAccountPage";
 import { CoupleAlbumPage } from "./pages/couple/CoupleAlbumPage";
 import { CoupleEventsPage } from "./pages/couple/CoupleEventsPage";
 import { CoupleGravataPage } from "./pages/couple/CoupleGravataPage";
@@ -44,6 +52,9 @@ export function App() {
     <AuthProvider>
       <HashRouter>
         <DemoBanner />
+        <BackendStatusNotice />
+        <AuthRedirectHandler />
+        <StorageNotice />
         <PwaInstallPrompt />
         <Routes>
           {/* Plataforma pública */}
@@ -55,6 +66,11 @@ export function App() {
           <Route path="/blog" element={<BlogPage />} />
           <Route path="/blog/:slug" element={<BlogPage />} />
           <Route path="/ajuda" element={<HelpPage />} />
+          <Route path="/recuperar-senha" element={<ForgotPasswordPage />} />
+          <Route path="/redefinir-senha" element={<ResetPasswordPage />} />
+          <Route path="/privacidade" element={<PrivacyPage />} />
+          <Route path="/termos" element={<TermsPage />} />
+          <Route path="/admin" element={<AdminModerationPage />} />
 
           {/* Site público do casal */}
           <Route path="/casal/:slug" element={<CoupleLayout />}>
@@ -89,6 +105,7 @@ export function App() {
             <Route path="festa" element={<DashboardPartyPage />} />
             <Route path="equipe" element={<DashboardTeamPage />} />
             <Route path="exportar" element={<DashboardExportPage />} />
+            <Route path="conta" element={<DashboardAccountPage />} />
           </Route>
 
           <Route path="*" element={<Navigate to="/" replace />} />

@@ -1,4 +1,6 @@
+import { ReportButton } from "../../components/ReportButton";
 import { CheckCircle2, Heart, MessageSquareHeart } from "lucide-react";
+import { GuestDataNotice } from "../../components/GuestDataNotice";
 import { useState } from "react";
 import { dataService } from "../../services";
 import { useCouple } from "./CoupleLayout";
@@ -102,6 +104,8 @@ export function CoupleMessagesPage() {
           </div>
         )}
 
+        <GuestDataNotice finalidade="Seu nome e recado serão enviados aos noivos e, se aprovados, aparecerão no mural" />
+
         <button
           type="submit"
           disabled={submitting}
@@ -129,6 +133,9 @@ export function CoupleMessagesPage() {
                 <Heart className="w-4 h-4" style={{ color: wedding.cores.primaria }} />
               </div>
               <p className="text-sm text-stone-600 leading-relaxed whitespace-pre-line">{m.mensagem}</p>
+              <div className="text-right">
+                <ReportButton tipo="recado" alvoId={m.id} casamentoId={m.casamento_id} label="Denunciar recado" />
+              </div>
               {m.resposta && (
                 <div className="rounded-2xl bg-stone-50 border border-stone-100 p-3 text-xs text-stone-700">
                   <span className="font-semibold" style={{ color: wedding.cores.primaria }}>

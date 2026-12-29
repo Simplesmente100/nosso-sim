@@ -1,4 +1,6 @@
 import { Check, Copy, HeartHandshake, QrCode, Scissors } from "lucide-react";
+import { HoneypotField } from "../../components/HoneypotField";
+import { GuestDataNotice } from "../../components/GuestDataNotice";
 import QRCode from "qrcode";
 import { useState } from "react";
 import { dataService } from "../../services";
@@ -26,6 +28,7 @@ export function CoupleGravataPage() {
   const [copied, setCopied] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
+  const [website, setWebsite] = useState("");
   const [savedAmount, setSavedAmount] = useState<number | null>(null);
 
   if (wedding.gravata_ativa === false) {
@@ -45,6 +48,7 @@ export function CoupleGravataPage() {
 
   async function handleGeneratePix(e: React.FormEvent) {
     e.preventDefault();
+    if (website.trim()) return;
     setError("");
     if (!wedding.chave_pix?.trim()) {
       setError(tCouple(lang, "gravata_no_pix"));
@@ -150,6 +154,7 @@ export function CoupleGravataPage() {
         <div className="bg-white/90 border border-stone-200 rounded-3xl p-6 shadow-sm">
           {!qrDataUrl ? (
             <form onSubmit={handleGeneratePix} className="space-y-4">
+              <HoneypotField value={website} onChange={setWebsite} />
               <h2 className="text-lg font-semibold text-stone-800 flex items-center gap-2">
                 <QrCode className="w-5 h-5" style={{ color: primary }} />
                 {tCouple(lang, "gravata_cta")}
@@ -238,6 +243,8 @@ export function CoupleGravataPage() {
                   className="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm bg-white"
                 />
               </div>
+
+              <GuestDataNotice finalidade="Seu nome, contato e recado serão enviados aos noivos" />
 
               {error && <p className="text-xs text-rose-600 bg-rose-50 px-3 py-2 rounded-xl">{error}</p>}
 

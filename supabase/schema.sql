@@ -2506,3 +2506,1071 @@ values
   ('20000000-0000-4000-8000-000000000003', '10000000-0000-4000-8000-000000000003', 'Casal Exemplo (Campinas)', 4, 'Lugar encantador no pôr do sol e ótimo estacionamento para os convidados. (Avaliação ilustrativa)'),
   ('20000000-0000-4000-8000-000000000004', '10000000-0000-4000-8000-000000000004', 'Casal Exemplo (BH)', 5, 'Todos os convidados elogiaram o jantar e o serviço de volante. (Avaliação ilustrativa)')
 on conflict (id) do nothing;
+
+-- ============================================================
+-- Fase 5 — migrações aplicadas (ver supabase/migrations/2026122913*)
+-- ============================================================
+
+-- >>> supabase/migrations/20261229130000_fase_5_parte1.sql
+-- Fase 5 — Estabilização, acesso e privacidade
+-- LGPD (aceite de termos, exclusão de conta), anti-spam (limites de frequência),
+-- moderação da plataforma (administradores, denúncias, ocultação) e uso do plano gratuito.
+
+-- ============================================================
+-- 1. Colunas novas
+-- ============================================================
+alter table public.perfis add column if not exists termos_aceitos_em timestamptz;
+alter table public.perfis add column if not exists termos_versao text;
+
+alter table public.casamentos add column if not exists oculto_moderacao boolean not null default false;
+alter table public.recados add column if not exists oculto_plataforma boolean not null default false;
+alter table public.fotos_convidados add column if not exists oculto_plataforma boolean not null default false;
+alter table public.fornecedores add column if not exists oculto_moderacao boolean not null default false;
+alter table public.avaliacoes_fornecedores add column if not exists oculto_moderacao boolean not null default false;
+
+-- Registra o aceite dos termos informado no cadastro (metadados do usuário).
+create or replace function private.criar_perfil_novo_usuario()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  insert into public.perfis (id, nome, termos_aceitos_em, termos_versao)
+  values (
+    new.id,
+    coalesce(nullif(btrim(new.raw_user_meta_data ->> 'nome'), ''), 'Casal'),
+    case when (new.raw_user_meta_data ->> 'termos_aceitos_em') ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}'
+         then (new.raw_user_meta_data ->> 'termos_aceitos_em')::timestamptz end,
+    left(nullif(new.raw_user_meta_data ->> 'termos_versao', ''), 40)
+  )
+  on conflict (id) do nothing;
+  return new;
+exception when others then
+  insert into public.perfis (id, nome)
+  values (new.id, coalesce(nullif(btrim(new.raw_user_meta_data ->> 'nome'), ''), 'Casal'))
+  on conflict (id) do nothing;
+  return new;
+end;
+$$;
+
+-- ============================================================
+-- 2. Administração da plataforma e moderação
+-- ============================================================
+create table if not exists public.administradores_plataforma (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  observacao text not null default '',
+  criado_em timestamptz not null default now()
+);
+alter table public.administradores_plataforma enable row level security;
+revoke all on public.administradores_plataforma from anon, authenticated;
+grant select on public.administradores_plataforma to authenticated;
+grant all on public.administradores_plataforma to service_role;
+
+create or replace function private.eh_admin_plataforma()
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select exists (
+    select 1 from public.administradores_plataforma a
+     where a.user_id = (select auth.uid())
+  );
+$$;
+revoke all on function private.eh_admin_plataforma() from public;
+grant execute on function private.eh_admin_plataforma() to anon, authenticated, service_role;
+
+drop policy if exists "Usuario ve se e admin da plataforma" on public.administradores_plataforma;
+create policy "Usuario ve se e admin da plataforma" on public.administradores_plataforma
+  for select to authenticated
+  using (user_id = (select auth.uid()));
+
+create table if not exists public.denuncias (
+  id uuid primary key default gen_random_uuid(),
+  tipo text not null check (tipo in ('casamento', 'recado', 'foto_convidado', 'fornecedor', 'avaliacao')),
+  alvo_id uuid not null,
+  casamento_id uuid references public.casamentos(id) on delete cascade,
+  motivo text not null check (motivo in ('spam', 'conteudo_ofensivo', 'dados_pessoais', 'fraude', 'direitos_autorais', 'outro')),
+  detalhes text not null default '' check (length(detalhes) <= 1000),
+  contato_denunciante text not null default '' check (length(contato_denunciante) <= 200),
+  status text not null default 'pendente' check (status in ('pendente', 'resolvida', 'descartada')),
+  resolucao text not null default '' check (length(resolucao) <= 1000),
+  resolvida_por uuid references auth.users(id) on delete set null,
+  resolvida_em timestamptz,
+  criado_em timestamptz not null default now()
+);
+create index if not exists idx_denuncias_status on public.denuncias (status, criado_em desc);
+create index if not exists idx_denuncias_alvo on public.denuncias (tipo, alvo_id);
+create index if not exists idx_denuncias_casamento on public.denuncias (casamento_id);
+create index if not exists idx_denuncias_resolvida_por on public.denuncias (resolvida_por);
+alter table public.denuncias enable row level security;
+revoke all on public.denuncias from anon, authenticated;
+grant select on public.denuncias to authenticated;
+grant all on public.denuncias to service_role;
+
+drop policy if exists "Admins da plataforma leem denuncias" on public.denuncias;
+create policy "Admins da plataforma leem denuncias" on public.denuncias
+  for select to authenticated
+  using (private.eh_admin_plataforma());
+
+create table if not exists public.moderacao_log (
+  id uuid primary key default gen_random_uuid(),
+  admin_id uuid references auth.users(id) on delete set null,
+  acao text not null check (length(acao) <= 60),
+  tipo text not null check (length(tipo) <= 40),
+  alvo_id uuid,
+  detalhes text not null default '' check (length(detalhes) <= 1000),
+  criado_em timestamptz not null default now()
+);
+create index if not exists idx_moderacao_log_criado on public.moderacao_log (criado_em desc);
+create index if not exists idx_moderacao_log_admin on public.moderacao_log (admin_id);
+alter table public.moderacao_log enable row level security;
+revoke all on public.moderacao_log from anon, authenticated;
+grant select on public.moderacao_log to authenticated;
+grant all on public.moderacao_log to service_role;
+
+drop policy if exists "Admins da plataforma leem log" on public.moderacao_log;
+create policy "Admins da plataforma leem log" on public.moderacao_log
+  for select to authenticated
+  using (private.eh_admin_plataforma());
+
+-- Impede que o próprio casal/autor reverta uma ocultação feita pela plataforma.
+create or replace function private.proteger_moderacao_plataforma()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if private.eh_admin_plataforma() then
+    return new;
+  end if;
+  if tg_table_name = 'casamentos' then
+    if new.oculto_moderacao is distinct from old.oculto_moderacao then
+      raise exception 'Somente a moderação da plataforma pode alterar esta ocultação.';
+    end if;
+    if old.oculto_moderacao and new.publicado then
+      raise exception 'Este site foi despublicado pela moderação da plataforma.';
+    end if;
+  elsif tg_table_name in ('recados', 'fotos_convidados') then
+    if new.oculto_plataforma is distinct from old.oculto_plataforma then
+      raise exception 'Somente a moderação da plataforma pode alterar esta ocultação.';
+    end if;
+    if old.oculto_plataforma and tg_table_name = 'recados' and new.status = 'aprovado' then
+      raise exception 'Este recado foi ocultado pela moderação da plataforma.';
+    end if;
+    if old.oculto_plataforma and tg_table_name = 'fotos_convidados' and new.status = 'aprovado' then
+      raise exception 'Esta foto foi ocultada pela moderação da plataforma.';
+    end if;
+  elsif tg_table_name in ('fornecedores', 'avaliacoes_fornecedores') then
+    if new.oculto_moderacao is distinct from old.oculto_moderacao then
+      raise exception 'Somente a moderação da plataforma pode alterar esta ocultação.';
+    end if;
+  end if;
+  return new;
+end;
+$$;
+revoke all on function private.proteger_moderacao_plataforma() from public;
+
+drop trigger if exists trg_proteger_moderacao_casamentos on public.casamentos;
+create trigger trg_proteger_moderacao_casamentos before update on public.casamentos
+  for each row execute function private.proteger_moderacao_plataforma();
+drop trigger if exists trg_proteger_moderacao_recados on public.recados;
+create trigger trg_proteger_moderacao_recados before update on public.recados
+  for each row execute function private.proteger_moderacao_plataforma();
+drop trigger if exists trg_proteger_moderacao_fotos_convidados on public.fotos_convidados;
+create trigger trg_proteger_moderacao_fotos_convidados before update on public.fotos_convidados
+  for each row execute function private.proteger_moderacao_plataforma();
+drop trigger if exists trg_proteger_moderacao_fornecedores on public.fornecedores;
+create trigger trg_proteger_moderacao_fornecedores before update on public.fornecedores
+  for each row execute function private.proteger_moderacao_plataforma();
+drop trigger if exists trg_proteger_moderacao_avaliacoes on public.avaliacoes_fornecedores;
+create trigger trg_proteger_moderacao_avaliacoes before update on public.avaliacoes_fornecedores
+  for each row execute function private.proteger_moderacao_plataforma();
+
+-- Leitura pública respeita ocultações da plataforma.
+drop policy if exists "Publico le recados aprovados" on public.recados;
+create policy "Publico le recados aprovados" on public.recados for select to anon
+  using (
+    status = 'aprovado' and oculto_plataforma = false and exists (
+      select 1 from public.casamentos c
+       where c.id = recados.casamento_id and c.publicado = true and c.protegido_senha = false
+    )
+  );
+
+drop policy if exists "Casais leem recados" on public.recados;
+create policy "Casais leem recados" on public.recados for select to authenticated
+  using (
+    private.eh_membro_casamento(casamento_id) or (
+      status = 'aprovado' and oculto_plataforma = false and exists (
+        select 1 from public.casamentos c
+         where c.id = recados.casamento_id and c.publicado = true and c.protegido_senha = false
+      )
+    )
+  );
+
+drop policy if exists "Leitura aprovadas ou membro fotos_convidados" on public.fotos_convidados;
+create policy "Leitura aprovadas ou membro fotos_convidados" on public.fotos_convidados for select to anon, authenticated
+  using (
+    private.eh_membro_casamento(casamento_id) or (
+      status = 'aprovado' and oculto_plataforma = false and exists (
+        select 1 from public.casamentos c
+         where c.id = fotos_convidados.casamento_id and c.publicado = true and c.protegido_senha = false
+      )
+    )
+  );
+
+drop policy if exists "Leitura publica fornecedores" on public.fornecedores;
+create policy "Leitura publica fornecedores" on public.fornecedores for select to anon, authenticated
+  using (oculto_moderacao = false or criado_por = (select auth.uid()) or private.eh_admin_plataforma());
+
+drop policy if exists "Leitura publica avaliacoes_fornecedores" on public.avaliacoes_fornecedores;
+create policy "Leitura publica avaliacoes_fornecedores" on public.avaliacoes_fornecedores for select to anon, authenticated
+  using (oculto_moderacao = false or criado_por = (select auth.uid()) or private.eh_admin_plataforma());
+
+-- >>> supabase/migrations/20261229130100_fase_5_parte2.sql
+-- Fase 5 (parte 2): limites de frequência, denúncias, moderação, exclusão de conta e uso.
+
+-- ============================================================
+-- 3. Limites de frequência (anti-spam)
+-- ============================================================
+create table if not exists private.limites_taxa (
+  chave text primary key,
+  janela_inicio timestamptz not null default now(),
+  contador integer not null default 0
+);
+alter table private.limites_taxa enable row level security;
+revoke all on private.limites_taxa from anon, authenticated;
+
+create or replace function private.hash_ip_requisicao()
+returns text
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+declare
+  v_headers json;
+  v_ip text;
+begin
+  begin
+    v_headers := nullif(current_setting('request.headers', true), '')::json;
+  exception when others then
+    v_headers := null;
+  end;
+  v_ip := coalesce(
+    nullif(btrim(v_headers ->> 'cf-connecting-ip'), ''),
+    nullif(btrim(split_part(coalesce(v_headers ->> 'x-forwarded-for', ''), ',', 1)), ''),
+    nullif(btrim(v_headers ->> 'x-real-ip'), ''),
+    'desconhecido'
+  );
+  -- Guarda apenas um hash (pseudonimização); o IP em si nunca é armazenado.
+  return encode(extensions.digest('nosso-sim:' || v_ip, 'sha256'), 'hex');
+end;
+$$;
+revoke all on function private.hash_ip_requisicao() from public;
+
+-- Incrementa o contador da chave na janela e lança erro quando passa do limite.
+create or replace function private.consumir_limite(p_chave text, p_max integer, p_janela interval)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_contador integer;
+begin
+  insert into private.limites_taxa as l (chave, janela_inicio, contador)
+  values (p_chave, now(), 1)
+  on conflict (chave) do update
+    set contador = case when l.janela_inicio + p_janela < now() then 1 else l.contador + 1 end,
+        janela_inicio = case when l.janela_inicio + p_janela < now() then now() else l.janela_inicio end
+  returning contador into v_contador;
+
+  if v_contador > p_max then
+    raise exception 'Muitas tentativas em pouco tempo. Aguarde alguns minutos e tente novamente.'
+      using errcode = 'P0429';
+  end if;
+
+  -- limpeza oportunista de janelas antigas
+  if random() < 0.02 then
+    delete from private.limites_taxa where janela_inicio < now() - interval '2 days';
+  end if;
+end;
+$$;
+revoke all on function private.consumir_limite(text, integer, interval) from public;
+
+-- Limite por IP + casamento e limite global por casamento.
+create or replace function private.limitar_envio_publico(p_acao text, p_casamento uuid, p_max_ip integer, p_max_casamento integer, p_janela interval)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  -- membros do casal não são limitados (lançamentos manuais no painel)
+  if p_casamento is not null and private.eh_membro_casamento(p_casamento) then
+    return;
+  end if;
+  perform private.consumir_limite(p_acao || ':ip:' || coalesce(p_casamento::text, '-') || ':' || private.hash_ip_requisicao(), p_max_ip, p_janela);
+  if p_casamento is not null then
+    perform private.consumir_limite(p_acao || ':casamento:' || p_casamento::text, p_max_casamento, p_janela);
+  end if;
+end;
+$$;
+revoke all on function private.limitar_envio_publico(text, uuid, integer, integer, interval) from public;
+
+create or replace function private.trg_limite_envio_publico()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if tg_table_name = 'confirmacoes' then
+    perform private.limitar_envio_publico('rsvp', new.casamento_id, 10, 300, interval '10 minutes');
+    if length(coalesce(new.contato, '')) > 200 or length(coalesce(new.observacoes, '')) > 2000 then
+      raise exception 'Texto longo demais.';
+    end if;
+    if length(coalesce(new.respostas_extras::text, '')) > 4000 then
+      raise exception 'Respostas extras longas demais.';
+    end if;
+  elsif tg_table_name = 'recados' then
+    perform private.limitar_envio_publico('recado', new.casamento_id, 5, 200, interval '10 minutes');
+  elsif tg_table_name = 'contribuicoes' then
+    perform private.limitar_envio_publico('presente', new.casamento_id, 10, 300, interval '10 minutes');
+    if length(coalesce(new.mensagem, '')) > 1000 or length(coalesce(new.contato_convidado, '')) > 200
+       or length(coalesce(new.nome_presente, '')) > 200 then
+      raise exception 'Texto longo demais.';
+    end if;
+    if coalesce(new.valor, 0) > 1000000 or coalesce(new.valor_extra, 0) > 1000000 then
+      raise exception 'Valor inválido.';
+    end if;
+  elsif tg_table_name = 'gravata_contribuicoes' then
+    perform private.limitar_envio_publico('gravata', new.casamento_id, 10, 300, interval '10 minutes');
+  elsif tg_table_name = 'enquete_votos' then
+    perform private.limitar_envio_publico('voto', new.casamento_id, 30, 2000, interval '10 minutes');
+  elsif tg_table_name = 'fotos_convidados' then
+    perform private.limitar_envio_publico('foto', new.casamento_id, 20, 300, interval '1 hour');
+  elsif tg_table_name = 'avaliacoes_fornecedores' then
+    perform private.consumir_limite('avaliacao:usuario:' || coalesce(new.criado_por::text, private.hash_ip_requisicao()), 10, interval '1 hour');
+    if length(coalesce(new.comentario, '')) > 1000 or length(coalesce(new.autor_nome, '')) > 120 then
+      raise exception 'Texto longo demais.';
+    end if;
+  elsif tg_table_name = 'fornecedores' then
+    perform private.consumir_limite('fornecedor:usuario:' || coalesce(new.criado_por::text, private.hash_ip_requisicao()), 5, interval '1 day');
+  end if;
+  return new;
+end;
+$$;
+revoke all on function private.trg_limite_envio_publico() from public;
+
+do $$
+declare
+  t text;
+begin
+  foreach t in array array['confirmacoes','recados','contribuicoes','gravata_contribuicoes','enquete_votos','fotos_convidados','avaliacoes_fornecedores','fornecedores']
+  loop
+    execute format('drop trigger if exists trg_limite_envio on public.%I', t);
+    execute format('create trigger trg_limite_envio before insert on public.%I for each row execute function private.trg_limite_envio_publico()', t);
+  end loop;
+end;
+$$;
+
+-- Limite de uploads no álbum por casamento (evita encher o armazenamento gratuito).
+create or replace function private.trg_limite_upload_album()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_pasta text := (storage.foldername(new.name))[1];
+  v_total integer;
+begin
+  if new.bucket_id <> 'album-convidados' then
+    return new;
+  end if;
+  perform private.consumir_limite('upload:ip:' || coalesce(v_pasta, '-') || ':' || private.hash_ip_requisicao(), 30, interval '1 hour');
+  select count(*) into v_total from storage.objects o
+   where o.bucket_id = 'album-convidados' and (storage.foldername(o.name))[1] = v_pasta;
+  if v_total >= 200 then
+    raise exception 'Limite de arquivos do álbum atingido para este casamento.';
+  end if;
+  return new;
+end;
+$$;
+revoke all on function private.trg_limite_upload_album() from public;
+drop trigger if exists trg_limite_upload_album on storage.objects;
+create trigger trg_limite_upload_album before insert on storage.objects
+  for each row execute function private.trg_limite_upload_album();
+
+-- Senha do site: limita tentativas por IP e por casamento (proteção contra força bruta).
+create or replace function private.verificar_senha_com_limite(p_casamento_id uuid, p_senha text)
+returns boolean
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_ok boolean;
+begin
+  if private.eh_membro_casamento(p_casamento_id) then
+    return true;
+  end if;
+  if not exists (select 1 from private.casamento_senhas s where s.casamento_id = p_casamento_id) then
+    return true; -- site sem senha
+  end if;
+  v_ok := private.verificar_senha_casamento(p_casamento_id, p_senha);
+  if not v_ok then
+    perform private.consumir_limite('senha:ip:' || p_casamento_id::text || ':' || private.hash_ip_requisicao(), 10, interval '15 minutes');
+    perform private.consumir_limite('senha:casamento:' || p_casamento_id::text, 150, interval '15 minutes');
+  end if;
+  return v_ok;
+end;
+$$;
+revoke all on function private.verificar_senha_com_limite(uuid, text) from public;
+
+-- >>> supabase/migrations/20261229130200_fase_5_parte3.sql
+-- Fase 5 (parte 3): aplica limite de tentativas de senha nas funções públicas e oculta conteúdo moderado.
+
+do $$
+declare
+  f record;
+  v_def text;
+begin
+  for f in
+    select p.oid
+      from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+     where n.nspname = 'public'
+       and p.proname in (
+         'desbloquear_casamento', 'buscar_convidado_rsvp', 'enviar_confirmacao_rsvp',
+         'enviar_recado_publico', 'enviar_contribuicao_publica', 'enviar_foto_convidado_publica',
+         'enviar_gravata_publica', 'votar_enquete_publica'
+       )
+  loop
+    v_def := pg_get_functiondef(f.oid);
+    v_def := replace(v_def, 'private.verificar_senha_casamento(', 'private.verificar_senha_com_limite(');
+    execute v_def;
+  end loop;
+end;
+$$;
+
+-- Conteúdo ocultado pela plataforma não volta no pacote de site com senha.
+do $$
+declare
+  v_def text := pg_get_functiondef('public.desbloquear_casamento(text,text)'::regprocedure);
+begin
+  v_def := replace(v_def,
+    'where r.casamento_id = v_casamento.id and r.status = ''aprovado''',
+    'where r.casamento_id = v_casamento.id and r.status = ''aprovado'' and r.oculto_plataforma = false');
+  v_def := replace(v_def,
+    'where fc.casamento_id = v_casamento.id and fc.status = ''aprovado''',
+    'where fc.casamento_id = v_casamento.id and fc.status = ''aprovado'' and fc.oculto_plataforma = false');
+  execute v_def;
+end;
+$$;
+
+
+-- Visitas: limita inflar contadores.
+create or replace function public.registrar_visita_casamento(p_casamento_id uuid, p_pagina text default 'inicio')
+returns integer
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_pagina text := left(regexp_replace(lower(btrim(coalesce(p_pagina, 'inicio'))), '[^a-z0-9_-]', '', 'g'), 40);
+  v_total integer;
+begin
+  if v_pagina = '' then
+    v_pagina := 'inicio';
+  end if;
+
+  if not exists (
+    select 1 from public.casamentos c
+     where c.id = p_casamento_id and c.publicado = true
+  ) then
+    return 0;
+  end if;
+
+  begin
+    perform private.consumir_limite('visita:ip:' || p_casamento_id::text || ':' || private.hash_ip_requisicao(), 120, interval '10 minutes');
+  exception when sqlstate 'P0429' then
+    select coalesce(sum(visitas), 0)::integer into v_total
+      from public.visitas_site where casamento_id = p_casamento_id;
+    return v_total;
+  end;
+
+  insert into public.visitas_site (casamento_id, pagina, data, visitas)
+  values (p_casamento_id, v_pagina, current_date, 1)
+  on conflict (casamento_id, pagina, data) do update
+    set visitas = public.visitas_site.visitas + 1;
+
+  select coalesce(sum(visitas), 0)::integer into v_total
+    from public.visitas_site
+   where casamento_id = p_casamento_id;
+
+  return v_total;
+end;
+$$;
+revoke all on function public.registrar_visita_casamento(uuid, text) from public;
+grant execute on function public.registrar_visita_casamento(uuid, text) to anon, authenticated;
+
+-- >>> supabase/migrations/20261229130300_fase_5_parte4.sql
+-- Fase 5 (parte 4): denúncias públicas, moderação da plataforma, exclusão de conta (LGPD) e uso do plano.
+
+-- Limite de consultas à lista de convidados.
+do $$
+declare
+  v_def text := pg_get_functiondef('public.buscar_convidado_rsvp(uuid,text,text)'::regprocedure);
+begin
+  if position('private.limitar_envio_publico(''busca_convidado''' in v_def) = 0 then
+    v_def := replace(v_def,
+      'return query',
+      'perform private.limitar_envio_publico(''busca_convidado'', p_casamento_id, 30, 1500, interval ''10 minutes'');' || chr(10) || '  return query');
+    execute v_def;
+  end if;
+end;
+$$;
+
+-- ============================================================
+-- 4. Denúncias
+-- ============================================================
+create or replace function public.enviar_denuncia_publica(
+  p_tipo text,
+  p_alvo_id uuid,
+  p_motivo text,
+  p_detalhes text default '',
+  p_contato text default '',
+  p_casamento_id uuid default null
+)
+returns uuid
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_id uuid;
+  v_casamento uuid := p_casamento_id;
+  v_existe boolean := false;
+begin
+  if p_tipo not in ('casamento', 'recado', 'foto_convidado', 'fornecedor', 'avaliacao') then
+    raise exception 'Tipo de denúncia inválido.';
+  end if;
+  if p_motivo not in ('spam', 'conteudo_ofensivo', 'dados_pessoais', 'fraude', 'direitos_autorais', 'outro') then
+    raise exception 'Motivo inválido.';
+  end if;
+  if p_alvo_id is null then
+    raise exception 'Conteúdo denunciado inválido.';
+  end if;
+
+  if p_tipo = 'casamento' then
+    select true, c.id into v_existe, v_casamento from public.casamentos c where c.id = p_alvo_id;
+  elsif p_tipo = 'recado' then
+    select true, r.casamento_id into v_existe, v_casamento from public.recados r where r.id = p_alvo_id;
+  elsif p_tipo = 'foto_convidado' then
+    select true, f.casamento_id into v_existe, v_casamento from public.fotos_convidados f where f.id = p_alvo_id;
+  elsif p_tipo = 'fornecedor' then
+    select true into v_existe from public.fornecedores f where f.id = p_alvo_id;
+    v_casamento := null;
+  elsif p_tipo = 'avaliacao' then
+    select true into v_existe from public.avaliacoes_fornecedores a where a.id = p_alvo_id;
+    v_casamento := null;
+  end if;
+
+  if not coalesce(v_existe, false) then
+    raise exception 'Conteúdo não encontrado.';
+  end if;
+
+  perform private.consumir_limite('denuncia:ip:' || private.hash_ip_requisicao(), 10, interval '1 hour');
+
+  -- evita duplicar a mesma denúncia do mesmo IP em pouco tempo
+  if exists (
+    select 1 from public.denuncias d
+     where d.tipo = p_tipo and d.alvo_id = p_alvo_id and d.status = 'pendente'
+       and d.criado_em > now() - interval '1 hour'
+       and d.contato_denunciante = left(btrim(coalesce(p_contato, '')), 200)
+  ) and btrim(coalesce(p_contato, '')) <> '' then
+    return null;
+  end if;
+
+  insert into public.denuncias (tipo, alvo_id, casamento_id, motivo, detalhes, contato_denunciante)
+  values (
+    p_tipo, p_alvo_id, v_casamento, p_motivo,
+    left(btrim(coalesce(p_detalhes, '')), 1000),
+    left(btrim(coalesce(p_contato, '')), 200)
+  )
+  returning id into v_id;
+  return v_id;
+end;
+$$;
+revoke all on function public.enviar_denuncia_publica(text, uuid, text, text, text, uuid) from public;
+grant execute on function public.enviar_denuncia_publica(text, uuid, text, text, text, uuid) to anon, authenticated;
+
+-- ============================================================
+-- 5. Painel de moderação
+-- ============================================================
+create or replace function public.sou_admin_plataforma()
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select private.eh_admin_plataforma();
+$$;
+revoke all on function public.sou_admin_plataforma() from public;
+grant execute on function public.sou_admin_plataforma() to authenticated;
+
+create or replace function public.admin_listar_moderacao()
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+begin
+  if not private.eh_admin_plataforma() then
+    raise exception 'Acesso restrito à moderação da plataforma.';
+  end if;
+
+  return jsonb_build_object(
+    'denuncias', coalesce((
+      select jsonb_agg(to_jsonb(d) order by d.criado_em desc)
+        from (select * from public.denuncias order by (status = 'pendente') desc, criado_em desc limit 300) d
+    ), '[]'::jsonb),
+    'casamentos', coalesce((
+      select jsonb_agg(jsonb_build_object(
+        'id', c.id, 'slug', c.slug, 'nome_1', c.nome_1, 'nome_2', c.nome_2,
+        'publicado', c.publicado, 'oculto_moderacao', c.oculto_moderacao, 'criado_em', c.criado_em
+      ) order by c.criado_em desc)
+      from public.casamentos c
+      where c.oculto_moderacao or c.id in (select casamento_id from public.denuncias where casamento_id is not null)
+    ), '[]'::jsonb),
+    'recados', coalesce((
+      select jsonb_agg(jsonb_build_object(
+        'id', r.id, 'casamento_id', r.casamento_id, 'slug', c.slug, 'nome', r.nome,
+        'mensagem', left(r.mensagem, 500), 'status', r.status, 'oculto_plataforma', r.oculto_plataforma, 'criado_em', r.criado_em
+      ) order by r.criado_em desc)
+      from public.recados r join public.casamentos c on c.id = r.casamento_id
+      where r.oculto_plataforma or r.id in (select alvo_id from public.denuncias where tipo = 'recado')
+    ), '[]'::jsonb),
+    'fotos_convidados', coalesce((
+      select jsonb_agg(jsonb_build_object(
+        'id', f.id, 'casamento_id', f.casamento_id, 'slug', c.slug, 'nome_convidado', f.nome_convidado,
+        'url', f.url, 'status', f.status, 'oculto_plataforma', f.oculto_plataforma, 'criado_em', f.criado_em
+      ) order by f.criado_em desc)
+      from public.fotos_convidados f join public.casamentos c on c.id = f.casamento_id
+      where f.oculto_plataforma or f.id in (select alvo_id from public.denuncias where tipo = 'foto_convidado')
+    ), '[]'::jsonb),
+    'fornecedores', coalesce((
+      select jsonb_agg(jsonb_build_object(
+        'id', f.id, 'nome', f.nome, 'categoria', f.categoria, 'cidade', f.cidade,
+        'descricao', left(f.descricao, 400), 'eh_exemplo', f.eh_exemplo, 'oculto_moderacao', f.oculto_moderacao, 'criado_em', f.criado_em
+      ) order by f.criado_em desc)
+      from public.fornecedores f
+      where f.oculto_moderacao or f.id in (select alvo_id from public.denuncias where tipo = 'fornecedor')
+         or (f.eh_exemplo = false and f.criado_em > now() - interval '30 days')
+    ), '[]'::jsonb),
+    'avaliacoes', coalesce((
+      select jsonb_agg(jsonb_build_object(
+        'id', a.id, 'fornecedor_id', a.fornecedor_id, 'fornecedor_nome', f.nome, 'autor_nome', a.autor_nome,
+        'nota', a.nota, 'comentario', left(a.comentario, 500), 'oculto_moderacao', a.oculto_moderacao, 'criado_em', a.criado_em
+      ) order by a.criado_em desc)
+      from public.avaliacoes_fornecedores a join public.fornecedores f on f.id = a.fornecedor_id
+      where a.oculto_moderacao or a.id in (select alvo_id from public.denuncias where tipo = 'avaliacao')
+         or a.criado_em > now() - interval '30 days'
+    ), '[]'::jsonb),
+    'log', coalesce((
+      select jsonb_agg(to_jsonb(l) order by l.criado_em desc)
+        from (select * from public.moderacao_log order by criado_em desc limit 100) l
+    ), '[]'::jsonb)
+  );
+end;
+$$;
+revoke all on function public.admin_listar_moderacao() from public;
+grant execute on function public.admin_listar_moderacao() to authenticated;
+
+create or replace function public.admin_moderar_conteudo(
+  p_tipo text,
+  p_alvo_id uuid,
+  p_ocultar boolean,
+  p_denuncia_id uuid default null,
+  p_nota text default ''
+)
+returns boolean
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if not private.eh_admin_plataforma() then
+    raise exception 'Acesso restrito à moderação da plataforma.';
+  end if;
+
+  if p_tipo = 'casamento' then
+    update public.casamentos
+       set oculto_moderacao = p_ocultar,
+           publicado = case when p_ocultar then false else publicado end
+     where id = p_alvo_id;
+  elsif p_tipo = 'recado' then
+    update public.recados
+       set oculto_plataforma = p_ocultar,
+           status = case when p_ocultar then 'oculto' else status end
+     where id = p_alvo_id;
+  elsif p_tipo = 'foto_convidado' then
+    update public.fotos_convidados
+       set oculto_plataforma = p_ocultar,
+           status = case when p_ocultar then 'rejeitado' else status end
+     where id = p_alvo_id;
+  elsif p_tipo = 'fornecedor' then
+    update public.fornecedores set oculto_moderacao = p_ocultar where id = p_alvo_id;
+  elsif p_tipo = 'avaliacao' then
+    update public.avaliacoes_fornecedores set oculto_moderacao = p_ocultar where id = p_alvo_id;
+  else
+    raise exception 'Tipo inválido.';
+  end if;
+
+  if not found then
+    raise exception 'Conteúdo não encontrado.';
+  end if;
+
+  if p_denuncia_id is not null then
+    update public.denuncias
+       set status = 'resolvida', resolvida_por = (select auth.uid()), resolvida_em = now(),
+           resolucao = left(coalesce(p_nota, ''), 1000)
+     where id = p_denuncia_id;
+  end if;
+
+  insert into public.moderacao_log (admin_id, acao, tipo, alvo_id, detalhes)
+  values ((select auth.uid()), case when p_ocultar then 'ocultar' else 'restaurar' end, p_tipo, p_alvo_id, left(coalesce(p_nota, ''), 1000));
+
+  return true;
+end;
+$$;
+revoke all on function public.admin_moderar_conteudo(text, uuid, boolean, uuid, text) from public;
+grant execute on function public.admin_moderar_conteudo(text, uuid, boolean, uuid, text) to authenticated;
+
+create or replace function public.admin_resolver_denuncia(p_denuncia_id uuid, p_status text, p_nota text default '')
+returns boolean
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if not private.eh_admin_plataforma() then
+    raise exception 'Acesso restrito à moderação da plataforma.';
+  end if;
+  if p_status not in ('pendente', 'resolvida', 'descartada') then
+    raise exception 'Status inválido.';
+  end if;
+  update public.denuncias
+     set status = p_status,
+         resolucao = left(coalesce(p_nota, ''), 1000),
+         resolvida_por = case when p_status = 'pendente' then null else (select auth.uid()) end,
+         resolvida_em = case when p_status = 'pendente' then null else now() end
+   where id = p_denuncia_id;
+  if not found then
+    raise exception 'Denúncia não encontrada.';
+  end if;
+  insert into public.moderacao_log (admin_id, acao, tipo, alvo_id, detalhes)
+  values ((select auth.uid()), 'denuncia_' || p_status, 'denuncia', p_denuncia_id, left(coalesce(p_nota, ''), 1000));
+  return true;
+end;
+$$;
+revoke all on function public.admin_resolver_denuncia(uuid, text, text) from public;
+grant execute on function public.admin_resolver_denuncia(uuid, text, text) to authenticated;
+
+-- ============================================================
+-- 6. Uso do plano gratuito (somente admins da plataforma)
+-- ============================================================
+create or replace function public.admin_uso_plataforma()
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+declare
+  v_storage bigint;
+begin
+  if not private.eh_admin_plataforma() then
+    raise exception 'Acesso restrito à moderação da plataforma.';
+  end if;
+  select coalesce(sum(coalesce((o.metadata ->> 'size')::bigint, 0)), 0) into v_storage from storage.objects o;
+  return jsonb_build_object(
+    'banco_bytes', pg_database_size(current_database()),
+    'banco_limite_bytes', 500 * 1024 * 1024,
+    'storage_bytes', v_storage,
+    'storage_limite_bytes', 1024 * 1024 * 1024,
+    'storage_arquivos', (select count(*) from storage.objects),
+    'usuarios', (select count(*) from auth.users),
+    'casamentos', (select count(*) from public.casamentos),
+    'casamentos_publicados', (select count(*) from public.casamentos where publicado),
+    'denuncias_pendentes', (select count(*) from public.denuncias where status = 'pendente'),
+    'fotos_convidados', (select count(*) from public.fotos_convidados),
+    'ultima_atividade', (select max(criado_em) from public.casamentos),
+    'medido_em', now()
+  );
+end;
+$$;
+revoke all on function public.admin_uso_plataforma() from public;
+grant execute on function public.admin_uso_plataforma() to authenticated;
+
+-- ============================================================
+-- 7. Exclusão de conta e dados (LGPD, direito de eliminação)
+-- ============================================================
+-- Lista arquivos que o próprio usuário deve apagar pelo Storage antes de excluir a conta.
+create or replace function public.listar_arquivos_da_minha_conta()
+returns table(bucket text, caminho text)
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+declare
+  v_uid uuid := (select auth.uid());
+begin
+  if v_uid is null then
+    raise exception 'Faça login para continuar.';
+  end if;
+  return query
+  select o.bucket_id::text, o.name::text
+    from storage.objects o
+   where o.bucket_id = 'fotos-casamento'
+     and ((storage.foldername(o.name))[1] = v_uid::text or o.owner_id = v_uid::text)
+  union
+  select o.bucket_id::text, o.name::text
+    from storage.objects o
+   where o.bucket_id = 'album-convidados'
+     and (storage.foldername(o.name))[1] in (
+       select c.id::text from public.casamentos c where c.owner_id = v_uid
+     );
+end;
+$$;
+revoke all on function public.listar_arquivos_da_minha_conta() from public;
+grant execute on function public.listar_arquivos_da_minha_conta() to authenticated;
+
+-- Exclui a conta do usuário logado e todos os casamentos dos quais é dono (cascata).
+-- Os arquivos do Storage devem ser removidos antes pela API de Storage (o banco bloqueia exclusão direta).
+create or replace function public.excluir_minha_conta(p_confirmacao text)
+returns jsonb
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_uid uuid := (select auth.uid());
+  v_casamentos integer;
+  v_arquivos integer;
+begin
+  if v_uid is null then
+    raise exception 'Faça login para continuar.';
+  end if;
+  if upper(btrim(coalesce(p_confirmacao, ''))) <> 'EXCLUIR' then
+    raise exception 'Digite EXCLUIR para confirmar a exclusão da conta.';
+  end if;
+
+  select count(*) into v_casamentos from public.casamentos where owner_id = v_uid;
+
+  select count(*) into v_arquivos
+    from storage.objects o
+   where (o.bucket_id = 'fotos-casamento' and ((storage.foldername(o.name))[1] = v_uid::text or o.owner_id = v_uid::text))
+      or (o.bucket_id = 'album-convidados' and (storage.foldername(o.name))[1] in (
+            select c.id::text from public.casamentos c where c.owner_id = v_uid));
+
+  -- conteúdo público criado pelo usuário fora dos próprios casamentos
+  delete from public.avaliacoes_fornecedores where criado_por = v_uid;
+  delete from public.fornecedores where criado_por = v_uid and eh_exemplo = false;
+
+  -- participação como membro/assessoria em casamentos de outras pessoas
+  delete from public.membros where perfil_id = v_uid;
+
+  -- casamentos próprios (todas as tabelas filhas têm ON DELETE CASCADE)
+  delete from public.casamentos where owner_id = v_uid;
+
+  delete from public.administradores_plataforma where user_id = v_uid;
+
+  -- remove o usuário; perfis e demais vínculos com auth.users caem em cascata
+  delete from auth.users where id = v_uid;
+
+  return jsonb_build_object('excluido', true, 'casamentos_excluidos', v_casamentos, 'arquivos_restantes', v_arquivos);
+end;
+$$;
+revoke all on function public.excluir_minha_conta(text) from public;
+grant execute on function public.excluir_minha_conta(text) to authenticated;
+
+-- Registra aceite dos termos para contas criadas antes desta versão.
+create or replace function public.registrar_aceite_termos(p_versao text)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_uid uuid := (select auth.uid());
+begin
+  if v_uid is null then
+    raise exception 'Faça login para continuar.';
+  end if;
+  insert into public.perfis (id, nome, termos_aceitos_em, termos_versao)
+  values (v_uid, 'Casal', now(), left(coalesce(p_versao, ''), 40))
+  on conflict (id) do update
+    set termos_aceitos_em = coalesce(public.perfis.termos_aceitos_em, now()),
+        termos_versao = coalesce(public.perfis.termos_versao, excluded.termos_versao);
+end;
+$$;
+revoke all on function public.registrar_aceite_termos(text) from public;
+grant execute on function public.registrar_aceite_termos(text) to authenticated;
+
+-- >>> supabase/migrations/20261229130400_fase_5_parte5_seguranca.sql
+-- Fase 5 (parte 5): revisão de segurança — privilégios mínimos.
+
+-- TRUNCATE não passa por RLS; nenhum papel público precisa de TRUNCATE/TRIGGER/REFERENCES.
+do $$
+declare
+  t record;
+begin
+  for t in
+    select tablename from pg_tables where schemaname = 'public'
+  loop
+    execute format('revoke truncate, trigger, references on public.%I from anon, authenticated', t.tablename);
+  end loop;
+end;
+$$;
+
+-- Visitantes não precisam escrever em tabelas de fornecedores/avaliações.
+revoke insert, update, delete on public.fornecedores from anon;
+revoke insert, update, delete on public.avaliacoes_fornecedores from anon;
+revoke insert, update, delete on public.fotos_convidados from anon;
+revoke insert, update, delete on public.gravata_contribuicoes from anon;
+revoke insert, update, delete on public.linha_tempo_itens from anon;
+revoke insert, update, delete on public.lojas_externas from anon;
+revoke insert, update, delete on public.padrinhos from anon;
+revoke insert, update, delete on public.paginas_extras from anon;
+revoke insert, update, delete, select on public.convidados from anon;
+
+-- Envio de fotos do álbum: o site protegido por senha não deve aceitar uploads anônimos
+-- (o envio legítimo passa pela função enviar_foto_convidado_publica, que confere a senha).
+-- Mantemos o upload direto apenas para álbuns de sites publicados e sem senha.
+create or replace function private.casamento_aceita_album(p_casamento_id_text text)
+returns boolean
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+declare
+  v_id uuid;
+begin
+  begin
+    v_id := p_casamento_id_text::uuid;
+  exception when others then
+    return false;
+  end;
+
+  return exists (
+    select 1 from public.casamentos c
+     where c.id = v_id
+       and c.album_colaborativo_ativo = true
+       and (
+         (c.publicado = true and c.protegido_senha = false)
+         or private.eh_membro_casamento(c.id)
+       )
+  );
+end;
+$$;
+
+-- Fotos do casal: bucket correto é fotos-casamento; membros da equipe também podem enviar
+-- para a pasta do casamento (além da própria pasta do usuário).
+drop policy if exists "Membros enviam fotos do casamento" on storage.objects;
+create policy "Membros enviam fotos do casamento"
+  on storage.objects for insert to authenticated
+  with check (
+    bucket_id = 'fotos-casamento'
+    and (storage.foldername(name))[1] ~* '^[0-9a-f-]{36}$'
+    and (
+      (storage.foldername(name))[1] = (select auth.uid())::text
+      or private.eh_membro_casamento(((storage.foldername(name))[1])::uuid)
+    )
+  );
+
+drop policy if exists "Membros leem fotos do casamento" on storage.objects;
+create policy "Membros leem fotos do casamento"
+  on storage.objects for select to authenticated
+  using (
+    bucket_id = 'fotos-casamento'
+    and (
+      (select auth.uid()) = owner
+      or (
+        (storage.foldername(name))[1] ~* '^[0-9a-f-]{36}$'
+        and private.eh_membro_casamento(((storage.foldername(name))[1])::uuid)
+      )
+    )
+  );
+
+drop policy if exists "Membros removem fotos do casamento" on storage.objects;
+create policy "Membros removem fotos do casamento"
+  on storage.objects for delete to authenticated
+  using (
+    bucket_id = 'fotos-casamento'
+    and (
+      (select auth.uid()) = owner
+      or (
+        (storage.foldername(name))[1] ~* '^[0-9a-f-]{36}$'
+        and private.eh_membro_casamento(((storage.foldername(name))[1])::uuid)
+      )
+    )
+  );
+
+-- >>> supabase/migrations/20261229130500_fase_5_parte6_album.sql
+-- Fase 5 (parte 6): mantém o envio de fotos ao álbum em sites protegidos por senha.
+-- O upload ao Storage acontece antes da função que confere a senha; bloquear aqui quebraria
+-- o álbum de sites com senha. O limite de arquivos por álbum e por IP continua valendo.
+create or replace function private.casamento_aceita_album(p_casamento_id_text text)
+returns boolean
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+declare
+  v_id uuid;
+begin
+  begin
+    v_id := p_casamento_id_text::uuid;
+  exception when others then
+    return false;
+  end;
+
+  return exists (
+    select 1 from public.casamentos c
+     where c.id = v_id
+       and (c.publicado = true or private.eh_membro_casamento(c.id))
+       and c.album_colaborativo_ativo = true
+  );
+end;
+$$;
+
+-- >>> supabase/migrations/20261229130600_fase_5_parte7_grants.sql
+-- Fase 5 (parte 7): remove execução anônima das funções restritas a usuários logados.
+-- (Os privilégios padrão do projeto concedem EXECUTE a anon em funções novas.)
+revoke execute on function public.admin_listar_moderacao() from anon;
+revoke execute on function public.admin_moderar_conteudo(text, uuid, boolean, uuid, text) from anon;
+revoke execute on function public.admin_resolver_denuncia(uuid, text, text) from anon;
+revoke execute on function public.admin_uso_plataforma() from anon;
+revoke execute on function public.sou_admin_plataforma() from anon;
+revoke execute on function public.excluir_minha_conta(text) from anon;
+revoke execute on function public.listar_arquivos_da_minha_conta() from anon;
+revoke execute on function public.registrar_aceite_termos(text) from anon;
+
+-- Novas tabelas também recebem privilégios padrão amplos; restringe as da moderação.
+revoke all on public.administradores_plataforma from anon;
+revoke all on public.denuncias from anon;
+revoke all on public.moderacao_log from anon;
+revoke insert, update, delete, truncate on public.administradores_plataforma from authenticated;
+revoke insert, update, delete, truncate on public.denuncias from authenticated;
+revoke insert, update, delete, truncate on public.moderacao_log from authenticated;

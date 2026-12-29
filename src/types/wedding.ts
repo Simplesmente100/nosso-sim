@@ -535,3 +535,54 @@ export interface WeddingFullExport {
   enquetes: Poll[];
   enquete_votos: PollVote[];
 }
+
+// Fase 5 — Moderação da plataforma, denúncias e uso do plano
+export type ReportType = "casamento" | "recado" | "foto_convidado" | "fornecedor" | "avaliacao";
+export type ModerationContentType = ReportType;
+
+export interface Report {
+  id: string;
+  tipo: ReportType;
+  alvo_id: string;
+  casamento_id: string | null;
+  motivo: string;
+  detalhes: string;
+  contato_denunciante: string;
+  status: "pendente" | "resolvida" | "descartada";
+  resolucao: string;
+  criado_em: string;
+}
+
+export interface ModerationLogEntry {
+  id: string;
+  admin_id: string | null;
+  acao: string;
+  tipo: string;
+  alvo_id: string | null;
+  detalhes: string;
+  criado_em: string;
+}
+
+export interface ModerationPanelData {
+  denuncias: Report[];
+  casamentos: Array<{ id: string; slug: string; nome_1: string; nome_2: string; publicado: boolean; oculto_moderacao: boolean; criado_em: string }>;
+  recados: Array<{ id: string; casamento_id: string; slug: string; nome: string; mensagem: string; status: string; oculto_plataforma: boolean; criado_em: string }>;
+  fotos_convidados: Array<{ id: string; casamento_id: string; slug: string; nome_convidado: string; url: string; status: string; oculto_plataforma: boolean; criado_em: string }>;
+  fornecedores: Array<{ id: string; nome: string; categoria: string; cidade: string; descricao: string; eh_exemplo: boolean; oculto_moderacao: boolean; criado_em: string }>;
+  avaliacoes: Array<{ id: string; fornecedor_id: string; fornecedor_nome: string; autor_nome: string; nota: number; comentario: string; oculto_moderacao: boolean; criado_em: string }>;
+  log: ModerationLogEntry[];
+}
+
+export interface PlatformUsage {
+  banco_bytes: number;
+  banco_limite_bytes: number;
+  storage_bytes: number;
+  storage_limite_bytes: number;
+  storage_arquivos: number;
+  usuarios: number;
+  casamentos: number;
+  casamentos_publicados: number;
+  denuncias_pendentes: number;
+  fotos_convidados: number;
+  medido_em: string;
+}

@@ -7,6 +7,9 @@ import { THEME_PRESETS } from "../../data/themes";
 import { dataService } from "../../services";
 import type { ThemeId } from "../../types/wedding";
 import { slugify } from "../../utils/format";
+import { HoneypotField } from "../../components/HoneypotField";
+import { TurnstileWidget, captchaEnabled } from "../../components/TurnstileWidget";
+import { isHoneypotFilled } from "../../utils/fase5";
 
 export function SignupPage() {
   const { user, signUp } = useAuth();
@@ -23,6 +26,9 @@ export function SignupPage() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [confirmationSent, setConfirmationSent] = useState(false);
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
+  const [website, setWebsite] = useState("");
+  const [captchaToken, setCaptchaToken] = useState("");
 
   function updateNames(n1: string, n2: string) {
     setNome1(n1);
@@ -45,6 +51,18 @@ export function SignupPage() {
       setError("Escolha um endereço válido para o site.");
       return;
     }
+    if (isHoneypotFilled(website)) {
+      setError("Não foi possível criar o site.");
+      return;
+    }
+    if (!user && !acceptedTerms) {
+      setError("Para criar a conta, leia e aceite os Termos de Uso e a Política de Privacidade.");
+      return;
+    }
+    if (!user && captchaEnabled && !captchaToken) {
+      setError("Confirme a verificação anti-robô.");
+      return;
+    }
 
     setLoading(true);
     try {
@@ -62,7 +80,10 @@ export function SignupPage() {
       };
       let currentUser = user;
       if (!currentUser) {
-        currentUser = await signUp(email, password, nome1.trim() + " & " + nome2.trim(), weddingInput);
+        currentUser = await signUp(email, password, nome1.trim() + " & " + nome2.trim(), weddingInput, {
+          termosAceitos: acceptedTerms,
+          captchaToken: captchaToken || undefined
+        });
         if (currentUser.confirmacao_pendente) {
           setConfirmationSent(true);
           return;
@@ -245,6 +266,28 @@ export function SignupPage() {
                 </div>
               </div>
             )}
+
+            <HoneypotField value={website} onChange={setWebsite} />
+
+            {!user && (
+              <label className="flex items-start gap-2 text-xs text-stone-600">
+                <input
+                  type="checkbox"
+                  checked={acceptedTerms}
+                  onChange={(e) => setAcceptedTerms(e.target.checked)}
+                  className="mt-0.5"
+                  required
+                />
+                <span>
+                  Li e aceito os{" "}
+                  <Link to="/termos" target="_blank" className="underline text-[#9A7843]">Termos de Uso</Link> e a{" "}
+                  <Link to="/privacidade" target="_blank" className="underline text-[#9A7843]">Política de Privacidade</Link>,
+                  incluindo o armazenamento dos dados do casamento e dos convidados.
+                </span>
+              </label>
+            )}
+
+            {!user && <TurnstileWidget onToken={setCaptchaToken} />}
 
             {error && <p className="text-sm text-red-600">{error}</p>}
 

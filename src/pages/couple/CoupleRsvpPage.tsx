@@ -1,4 +1,5 @@
 import { CheckCircle2, Lock, Search, Users } from "lucide-react";
+import { GuestDataNotice } from "../../components/GuestDataNotice";
 import { useState } from "react";
 import { WhatsAppShareButton } from "../../components/WhatsAppShareButton";
 import { dataService } from "../../services";
@@ -395,6 +396,8 @@ export function CoupleRsvpPage() {
               className="w-full rounded-xl border border-stone-300 px-3.5 py-2.5 text-sm"
             />
           </div>
+
+          <GuestDataNotice finalidade="Seu nome, contato e resposta serão enviados aos noivos" />
 
           {error && <p className="text-xs text-red-600">{error}</p>}
 

@@ -42,9 +42,14 @@ import { buildDefaultChecklistTasks } from "../utils/planning";
 import { slugify } from "../utils/format";
 import type { ParsedGuestRow } from "../utils/guestCsv";
 import { DEFAULT_PAGES_CONFIG } from "../utils/pagesConfig";
+import { createSupabaseFase5, TERMS_VERSION } from "./supabaseFase5";
+import type { ModerationContentType } from "../types/wedding";
+import type { ReportInput } from "../utils/fase5";
 import type {
   CreateWeddingInput,
   DataService,
+  Fase5Service,
+  SignUpOptions,
   ManualContributionInput,
   SubmitContributionInput,
   SubmitMessageInput,
@@ -80,10 +85,28 @@ function normalizeWedding(w: Wedding): Wedding {
 
 export class SupabaseDataService implements DataService {
   private client: SupabaseClient;
+  private fase5: Fase5Service;
 
   constructor(url: string, anonKey: string) {
     this.client = createClient(url, anonKey);
+    this.fase5 = createSupabaseFase5(this.client, url, anonKey);
   }
+
+  // Fase 5 — recuperação de senha, exclusão de conta, denúncias, moderação e uso
+  requestPasswordReset(email: string, captchaToken?: string) { return this.fase5.requestPasswordReset(email, captchaToken); }
+  hasRecoverySession() { return this.fase5.hasRecoverySession(); }
+  updatePassword(newPassword: string) { return this.fase5.updatePassword(newPassword); }
+  onPasswordRecovery(callback: () => void) { return this.fase5.onPasswordRecovery(callback); }
+  deleteMyAccount(confirmation: string) { return this.fase5.deleteMyAccount(confirmation); }
+  submitReport(input: ReportInput) { return this.fase5.submitReport(input); }
+  isPlatformAdmin() { return this.fase5.isPlatformAdmin(); }
+  getModerationPanel() { return this.fase5.getModerationPanel(); }
+  moderatePlatformContent(tipo: ModerationContentType, alvoId: string, ocultar: boolean, denunciaId?: string, nota?: string) {
+    return this.fase5.moderatePlatformContent(tipo, alvoId, ocultar, denunciaId, nota);
+  }
+  resolveReport(denunciaId: string, status: "resolvida" | "descartada" | "pendente", nota?: string) { return this.fase5.resolveReport(denunciaId, status, nota); }
+  getPlatformUsage() { return this.fase5.getPlatformUsage(); }
+  checkBackendHealth() { return this.fase5.checkBackendHealth(); }
 
   private pendingCompletion: Promise<void> | null = null;
 
@@ -140,7 +163,8 @@ export class SupabaseDataService implements DataService {
     email: string,
     password: string,
     nome: string,
-    pendingWedding?: CreateWeddingInput
+    pendingWedding?: CreateWeddingInput,
+    options?: SignUpOptions
   ): Promise<UserProfile> {
     const { data, error } = await this.client.auth.signUp({
       email: email.trim(),
@@ -148,8 +172,12 @@ export class SupabaseDataService implements DataService {
       options: {
         data: {
           nome: nome.trim(),
+          ...(options?.termosAceitos
+            ? { termos_aceitos_em: new Date().toISOString(), termos_versao: TERMS_VERSION }
+            : {}),
           ...(pendingWedding ? { casamento_pendente: pendingWedding } : {})
         },
+        ...(options?.captchaToken ? { captchaToken: options.captchaToken } : {}),
         ...(typeof window !== "undefined"
           ? { emailRedirectTo: window.location.origin + (import.meta.env?.BASE_URL ?? "/nosso-sim/") }
           : {})
@@ -423,10 +451,10 @@ export class SupabaseDataService implements DataService {
       const ext = blob.type.includes("png") ? "png" : "jpg";
       const filePath = `${weddingId}/${Date.now()}.${ext}`;
       const { error: uploadError } = await this.client.storage
-        .from("fotos")
+        .from("fotos-casamento")
         .upload(filePath, blob, { contentType: blob.type });
       if (!uploadError) {
-        const { data: pub } = this.client.storage.from("fotos").getPublicUrl(filePath);
+        const { data: pub } = this.client.storage.from("fotos-casamento").getPublicUrl(filePath);
         finalUrl = pub.publicUrl;
       }
     }

@@ -1,4 +1,6 @@
 import { Check, CheckCircle2, Copy, Gift, QrCode, X } from "lucide-react";
+import { GuestDataNotice } from "./GuestDataNotice";
+import { HoneypotField } from "./HoneypotField";
 import QRCode from "qrcode";
 import { useEffect, useMemo, useState } from "react";
 import { dataService } from "../services";
@@ -24,6 +26,7 @@ export function PixModal({ wedding, gift, sitePassword, onClose, onSubmitted }: 
   const [guestName, setGuestName] = useState("");
   const [guestContact, setGuestContact] = useState("");
   const [message, setMessage] = useState("");
+  const [website, setWebsite] = useState("");
   const [qrDataUrl, setQrDataUrl] = useState<string>("");
   const [copied, setCopied] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -73,6 +76,7 @@ export function PixModal({ wedding, gift, sitePassword, onClose, onSubmitted }: 
 
   async function handleConfirmGift(e: React.FormEvent) {
     e.preventDefault();
+    if (website.trim()) return;
     if (!guestName.trim()) {
       setError("Informe seu nome para que os noivos saibam quem presenteou.");
       return;
@@ -303,6 +307,9 @@ export function PixModal({ wedding, gift, sitePassword, onClose, onSubmitted }: 
                     className="w-full rounded-xl border border-stone-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#B08D57]/40"
                   />
                 </div>
+
+                <HoneypotField value={website} onChange={setWebsite} />
+                <GuestDataNotice finalidade="Seu nome, contato e recado serão enviados aos noivos" />
 
                 {error && <p className="text-xs text-red-600">{error}</p>}
 

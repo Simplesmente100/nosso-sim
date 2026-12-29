@@ -103,6 +103,12 @@ export function LoginPage() {
               />
             </div>
 
+            <div className="text-right -mt-2">
+              <Link to="/recuperar-senha" className="text-xs text-[#9A7843] hover:underline">
+                Esqueci minha senha
+              </Link>
+            </div>
+
             {error && <p className="text-sm text-red-600">{error}</p>}
 
             <button

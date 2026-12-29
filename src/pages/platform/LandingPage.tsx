@@ -276,6 +276,12 @@ export function LandingPage() {
             <Link to="/entrar" className="hover:text-stone-900">
               Área dos noivos
             </Link>
+            <Link to="/privacidade" className="hover:text-stone-900">
+              Privacidade
+            </Link>
+            <Link to="/termos" className="hover:text-stone-900">
+              Termos
+            </Link>
           </div>
         </div>
       </footer>

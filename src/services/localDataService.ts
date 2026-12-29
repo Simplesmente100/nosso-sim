@@ -1577,4 +1577,263 @@ export class LocalDataService implements DataService {
       enquete_votos: state.pollVotes.filter((v) => v.casamento_id === weddingId),
     };
   }
+
+  // Fase 5 — implementados por installLocalFase5 (modo demonstração)
+  declare requestPasswordReset: DataService["requestPasswordReset"];
+  declare hasRecoverySession: DataService["hasRecoverySession"];
+  declare updatePassword: DataService["updatePassword"];
+  declare onPasswordRecovery: DataService["onPasswordRecovery"];
+  declare deleteMyAccount: DataService["deleteMyAccount"];
+  declare submitReport: DataService["submitReport"];
+  declare isPlatformAdmin: DataService["isPlatformAdmin"];
+  declare getModerationPanel: DataService["getModerationPanel"];
+  declare moderatePlatformContent: DataService["moderatePlatformContent"];
+  declare resolveReport: DataService["resolveReport"];
+  declare getPlatformUsage: DataService["getPlatformUsage"];
+  declare checkBackendHealth: DataService["checkBackendHealth"];
 }
+
+// ---------------------------------------------------------------------------
+// Fase 5 (modo demonstração): recuperação de senha, exclusão, denúncias e moderação
+// ---------------------------------------------------------------------------
+import type { ModerationContentType as LModType, ModerationPanelData as LPanel, PlatformUsage as LUsage, Report as LReport, ModerationLogEntry as LLog } from "../types/wedding";
+import type { ReportInput as LReportInput } from "../utils/fase5";
+import { isDeleteConfirmationValid as lConfirm, isHoneypotFilled as lHoney, validateReport as lValidate } from "../utils/fase5";
+
+interface LocalModerationState {
+  reports: LReport[];
+  log: LLog[];
+  hiddenWeddings: string[];
+  hiddenMessages: string[];
+  hiddenGuestPhotos: string[];
+  hiddenVendors: string[];
+  hiddenReviews: string[];
+}
+
+const MOD_KEY = "nosso_sim_demo_moderacao_v1";
+
+function loadMod(): LocalModerationState {
+  const empty: LocalModerationState = { reports: [], log: [], hiddenWeddings: [], hiddenMessages: [], hiddenGuestPhotos: [], hiddenVendors: [], hiddenReviews: [] };
+  try {
+    const raw = window.localStorage.getItem(MOD_KEY);
+    return raw ? { ...empty, ...(JSON.parse(raw) as Partial<LocalModerationState>) } : empty;
+  } catch {
+    return empty;
+  }
+}
+
+function saveMod(m: LocalModerationState) {
+  try {
+    window.localStorage.setItem(MOD_KEY, JSON.stringify(m));
+  } catch {
+    // ignore
+  }
+}
+
+function toggle(list: string[], id: string, on: boolean): string[] {
+  const set = new Set(list);
+  if (on) set.add(id);
+  else set.delete(id);
+  return [...set];
+}
+
+export function installLocalFase5(cls: typeof LocalDataService) {
+  const proto = cls.prototype as unknown as Record<string, unknown>;
+
+  proto.requestPasswordReset = async function () {
+    // modo demonstração: nenhum e-mail é enviado
+  };
+  proto.hasRecoverySession = async function () {
+    return false;
+  };
+  proto.updatePassword = async function () {
+    throw new Error("A recuperação de senha por link só funciona com o Supabase conectado.");
+  };
+  proto.onPasswordRecovery = function () {
+    return () => undefined;
+  };
+
+  proto.deleteMyAccount = async function (confirmation: string) {
+    if (!lConfirm(confirmation)) throw new Error("Digite EXCLUIR para confirmar a exclusão da conta.");
+    const state = loadState();
+    const uid = state.sessionUserId;
+    if (!uid) throw new Error("Faça login para excluir a conta.");
+    const owned = new Set(state.weddings.filter((w) => w.owner_id === uid).map((w) => w.id));
+    const keep = <T extends { casamento_id: string }>(arr: T[]) => arr.filter((x) => !owned.has(x.casamento_id));
+    state.weddings = state.weddings.filter((w) => !owned.has(w.id));
+    state.events = keep(state.events);
+    state.photos = keep(state.photos);
+    state.padrinhos = keep(state.padrinhos);
+    state.extraPages = keep(state.extraPages);
+    state.guests = keep(state.guests);
+    state.externalStores = keep(state.externalStores);
+    state.messages = keep(state.messages);
+    state.rsvps = keep(state.rsvps);
+    state.gifts = keep(state.gifts);
+    state.contributions = keep(state.contributions);
+    state.checklist = keep(state.checklist);
+    state.budgetItems = keep(state.budgetItems);
+    state.polls = keep(state.polls);
+    state.pollVotes = keep(state.pollVotes);
+    state.visits = keep(state.visits);
+    state.members = state.members.filter((m) => !owned.has(m.casamento_id) && m.perfil_id !== uid);
+    state.memberInvites = keep(state.memberInvites);
+    state.timelineItems = keep(state.timelineItems);
+    state.guestPhotos = keep(state.guestPhotos);
+    state.gravataContributions = keep(state.gravataContributions);
+    state.vendorReviews = state.vendorReviews.filter((r) => r.criado_por !== uid);
+    state.vendors = state.vendors.filter((v) => v.eh_exemplo || v.criado_por !== uid);
+    state.users = state.users.filter((u) => u.id !== uid);
+    state.sessionUserId = null;
+    saveState(state);
+  };
+
+  proto.submitReport = async function (input: LReportInput) {
+    if (lHoney(input.website)) return;
+    const problem = lValidate(input);
+    if (problem) throw new Error(problem);
+    const state = loadState();
+    let casamentoId = input.casamento_id ?? null;
+    if (input.tipo === "casamento") casamentoId = input.alvo_id;
+    if (input.tipo === "recado") casamentoId = state.messages.find((m) => m.id === input.alvo_id)?.casamento_id ?? casamentoId;
+    if (input.tipo === "foto_convidado") casamentoId = state.guestPhotos.find((m) => m.id === input.alvo_id)?.casamento_id ?? casamentoId;
+    const mod = loadMod();
+    mod.reports.unshift({
+      id: uid("denuncia"),
+      tipo: input.tipo,
+      alvo_id: input.alvo_id,
+      casamento_id: casamentoId,
+      motivo: input.motivo,
+      detalhes: (input.detalhes ?? "").trim(),
+      contato_denunciante: (input.contato ?? "").trim(),
+      status: "pendente",
+      resolucao: "",
+      criado_em: new Date().toISOString()
+    });
+    saveMod(mod);
+  };
+
+  // No modo demonstração, o usuário demo faz o papel de administrador da plataforma.
+  proto.isPlatformAdmin = async function () {
+    const state = loadState();
+    return Boolean(state.sessionUserId);
+  };
+
+  proto.getModerationPanel = async function (): Promise<LPanel> {
+    if (!(await (this as unknown as LocalDataService).isPlatformAdmin())) throw new Error("Acesso restrito à moderação da plataforma.");
+    const state = loadState();
+    const mod = loadMod();
+    const reported = (tipo: string) => new Set(mod.reports.filter((r) => r.tipo === tipo).map((r) => r.alvo_id));
+    const reportedWeddings = new Set(mod.reports.map((r) => r.casamento_id).filter(Boolean) as string[]);
+    const slugOf = (id: string) => state.weddings.find((w) => w.id === id)?.slug ?? "";
+    const rr = reported("recado");
+    const rf = reported("foto_convidado");
+    const rv = reported("fornecedor");
+    const ra = reported("avaliacao");
+    return {
+      denuncias: mod.reports,
+      casamentos: state.weddings
+        .filter((w) => mod.hiddenWeddings.includes(w.id) || reportedWeddings.has(w.id) || reported("casamento").has(w.id))
+        .map((w) => ({ id: w.id, slug: w.slug, nome_1: w.nome_1, nome_2: w.nome_2, publicado: w.publicado, oculto_moderacao: mod.hiddenWeddings.includes(w.id), criado_em: "" })),
+      recados: state.messages
+        .filter((m) => mod.hiddenMessages.includes(m.id) || rr.has(m.id))
+        .map((m) => ({ id: m.id, casamento_id: m.casamento_id, slug: slugOf(m.casamento_id), nome: m.nome, mensagem: m.mensagem, status: m.status, oculto_plataforma: mod.hiddenMessages.includes(m.id), criado_em: m.criado_em })),
+      fotos_convidados: state.guestPhotos
+        .filter((f) => mod.hiddenGuestPhotos.includes(f.id) || rf.has(f.id))
+        .map((f) => ({ id: f.id, casamento_id: f.casamento_id, slug: slugOf(f.casamento_id), nome_convidado: f.nome_convidado, url: f.url, status: f.status, oculto_plataforma: mod.hiddenGuestPhotos.includes(f.id), criado_em: f.criado_em })),
+      fornecedores: state.vendors
+        .filter((v) => mod.hiddenVendors.includes(v.id) || rv.has(v.id) || !v.eh_exemplo)
+        .map((v) => ({ id: v.id, nome: v.nome, categoria: v.categoria, cidade: v.cidade, descricao: v.descricao, eh_exemplo: v.eh_exemplo, oculto_moderacao: mod.hiddenVendors.includes(v.id), criado_em: v.criado_em })),
+      avaliacoes: state.vendorReviews
+        .filter((a) => mod.hiddenReviews.includes(a.id) || ra.has(a.id) || Boolean(a.criado_por))
+        .map((a) => ({ id: a.id, fornecedor_id: a.fornecedor_id, fornecedor_nome: state.vendors.find((v) => v.id === a.fornecedor_id)?.nome ?? "", autor_nome: a.autor_nome, nota: a.nota, comentario: a.comentario, oculto_moderacao: mod.hiddenReviews.includes(a.id), criado_em: a.criado_em })),
+      log: mod.log
+    };
+  };
+
+  proto.moderatePlatformContent = async function (tipo: LModType, alvoId: string, ocultar: boolean, denunciaId?: string, nota?: string) {
+    if (!(await (this as unknown as LocalDataService).isPlatformAdmin())) throw new Error("Acesso restrito à moderação da plataforma.");
+    const state = loadState();
+    const mod = loadMod();
+    if (tipo === "casamento") {
+      mod.hiddenWeddings = toggle(mod.hiddenWeddings, alvoId, ocultar);
+      state.weddings = state.weddings.map((w) => (w.id === alvoId && ocultar ? { ...w, publicado: false } : w));
+    } else if (tipo === "recado") {
+      mod.hiddenMessages = toggle(mod.hiddenMessages, alvoId, ocultar);
+      state.messages = state.messages.map((m) => (m.id === alvoId && ocultar ? { ...m, status: "oculto" } : m));
+    } else if (tipo === "foto_convidado") {
+      mod.hiddenGuestPhotos = toggle(mod.hiddenGuestPhotos, alvoId, ocultar);
+      state.guestPhotos = state.guestPhotos.map((f) => (f.id === alvoId && ocultar ? { ...f, status: "rejeitado" } : f));
+    } else if (tipo === "fornecedor") {
+      mod.hiddenVendors = toggle(mod.hiddenVendors, alvoId, ocultar);
+    } else if (tipo === "avaliacao") {
+      mod.hiddenReviews = toggle(mod.hiddenReviews, alvoId, ocultar);
+    }
+    if (denunciaId) {
+      mod.reports = mod.reports.map((r) => (r.id === denunciaId ? { ...r, status: "resolvida", resolucao: nota ?? "" } : r));
+    }
+    mod.log.unshift({ id: uid("log"), admin_id: state.sessionUserId, acao: ocultar ? "ocultar" : "restaurar", tipo, alvo_id: alvoId, detalhes: nota ?? "", criado_em: new Date().toISOString() });
+    saveState(state);
+    saveMod(mod);
+  };
+
+  proto.resolveReport = async function (denunciaId: string, status: "resolvida" | "descartada" | "pendente", nota?: string) {
+    if (!(await (this as unknown as LocalDataService).isPlatformAdmin())) throw new Error("Acesso restrito à moderação da plataforma.");
+    const mod = loadMod();
+    mod.reports = mod.reports.map((r) => (r.id === denunciaId ? { ...r, status, resolucao: nota ?? "" } : r));
+    mod.log.unshift({ id: uid("log"), admin_id: null, acao: "denuncia_" + status, tipo: "denuncia", alvo_id: denunciaId, detalhes: nota ?? "", criado_em: new Date().toISOString() });
+    saveMod(mod);
+  };
+
+  proto.getPlatformUsage = async function (): Promise<LUsage> {
+    const state = loadState();
+    let bytes = 0;
+    try {
+      bytes = (window.localStorage.getItem(STORAGE_KEY) ?? "").length * 2;
+    } catch {
+      bytes = 0;
+    }
+    return {
+      banco_bytes: bytes,
+      banco_limite_bytes: 500 * 1024 * 1024,
+      storage_bytes: 0,
+      storage_limite_bytes: 1024 * 1024 * 1024,
+      storage_arquivos: state.photos.length + state.guestPhotos.length,
+      usuarios: state.users.length,
+      casamentos: state.weddings.length,
+      casamentos_publicados: state.weddings.filter((w) => w.publicado).length,
+      denuncias_pendentes: loadMod().reports.filter((r) => r.status === "pendente").length,
+      fotos_convidados: state.guestPhotos.length,
+      medido_em: new Date().toISOString()
+    };
+  };
+
+  proto.checkBackendHealth = async function () {
+    return true;
+  };
+
+  // Oculta no modo demonstração o conteúdo moderado pela plataforma nas leituras públicas.
+  const wrapFilter = (name: string, hiddenKey: keyof LocalModerationState, idOf: (x: { id: string }) => string = (x) => x.id) => {
+    const original = proto[name] as ((...args: unknown[]) => Promise<Array<{ id: string }>>) | undefined;
+    if (!original) return;
+    proto[name] = async function (...args: unknown[]) {
+      const rows = await original.apply(this, args);
+      if (name === "getGuestPhotos" && args[1] === true) return rows;
+      const hidden = new Set(loadMod()[hiddenKey] as string[]);
+      return rows.filter((r) => !hidden.has(idOf(r)));
+    };
+  };
+  wrapFilter("getApprovedMessages", "hiddenMessages");
+  wrapFilter("getGuestPhotos", "hiddenGuestPhotos");
+  wrapFilter("getVendors", "hiddenVendors");
+  wrapFilter("getVendorReviews", "hiddenReviews");
+
+  const originalSlug = proto.getWeddingBySlug as (slug: string) => Promise<{ id: string } | null>;
+  proto.getWeddingBySlug = async function (slug: string) {
+    const w = await originalSlug.call(this, slug);
+    if (w && loadMod().hiddenWeddings.includes(w.id)) return null;
+    return w;
+  };
+}
+
+installLocalFase5(LocalDataService);

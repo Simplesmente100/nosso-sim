@@ -1,3 +1,5 @@
+import { HoneypotField } from "../../components/HoneypotField";
+import { ReportButton } from "../../components/ReportButton";
 import {
   Building2,
   ExternalLink,
@@ -21,6 +23,7 @@ export function VendorsPage() {
   const [vendors, setVendors] = useState<Vendor[]>([]);
   const [reviews, setReviews] = useState<VendorReview[]>([]);
   const [loading, setLoading] = useState(true);
+  const [website, setWebsite] = useState("");
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState<string>("todos");
   const [priceFilter, setPriceFilter] = useState<string>("todos");
@@ -91,6 +94,7 @@ export function VendorsPage() {
 
   async function handleSubmitReview(e: React.FormEvent, vendorId: string) {
     e.preventDefault();
+    if (website.trim()) return;
     setRevBusy(true);
     setFeedback("");
     try {
@@ -112,6 +116,7 @@ export function VendorsPage() {
 
   async function handleAddVendor(e: React.FormEvent) {
     e.preventDefault();
+    if (website.trim()) return;
     setVBusy(true);
     setFeedback("");
     try {
@@ -188,6 +193,7 @@ export function VendorsPage() {
 
         {showAdd && user && (
           <form onSubmit={handleAddVendor} className="mb-8 bg-white rounded-3xl border border-stone-200 p-6 shadow-sm space-y-4">
+            <HoneypotField value={website} onChange={setWebsite} />
             <h2 className="text-lg font-semibold text-stone-800">Indicar fornecedor ou assessoria</h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               <input
@@ -346,7 +352,10 @@ export function VendorsPage() {
                         {vendor.faixa_preco}
                       </span>
                     </div>
-                    <h2 className="text-lg font-semibold text-stone-900">{vendor.nome}</h2>
+                    <div className="flex items-start justify-between gap-2">
+                      <h2 className="text-lg font-semibold text-stone-900">{vendor.nome}</h2>
+                      <ReportButton tipo="fornecedor" alvoId={vendor.id} />
+                    </div>
                     <p className="text-xs text-stone-500 flex items-center gap-1 mt-0.5 mb-3">
                       <MapPin className="w-3.5 h-3.5" />
                       {vendor.cidade}
@@ -404,11 +413,15 @@ export function VendorsPage() {
                             <span className="text-amber-600">{"★".repeat(rev.nota)}</span>
                           </div>
                           {rev.comentario && <p className="text-stone-600 mt-0.5">{rev.comentario}</p>}
+                          <div className="mt-1 text-right">
+                            <ReportButton tipo="avaliacao" alvoId={rev.id} label="Denunciar avaliação" className="inline-flex items-center gap-1 text-[10px] text-stone-400 hover:text-stone-700 underline cursor-pointer" />
+                          </div>
                         </div>
                       ))}
 
                       {reviewingId === vendor.id && user && (
                         <form onSubmit={(e) => handleSubmitReview(e, vendor.id)} className="mt-3 p-3 rounded-xl bg-stone-50 border border-stone-200 space-y-2">
+                          <HoneypotField value={website} onChange={setWebsite} />
                           <div className="flex gap-2">
                             <input
                               type="text"

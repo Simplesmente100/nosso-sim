@@ -5,6 +5,7 @@ import { MonogramBadge } from "../../components/MonogramBadge";
 import { MusicPlayer } from "../../components/MusicPlayer";
 import { WeddingIntroOverlay } from "../../components/WeddingIntroOverlay";
 import { WhatsAppShareButton } from "../../components/WhatsAppShareButton";
+import { ReportButton } from "../../components/ReportButton";
 import { dataService } from "../../services";
 import type { SiteLanguage, UnlockedWeddingBundle, Wedding, WeddingAccessStatus } from "../../types/wedding";
 import { normalizeSiteLanguage, SITE_LANGUAGES, tCouple, translateBuiltInPageLabel } from "../../utils/coupleI18n";
@@ -458,6 +459,10 @@ export function CoupleLayout() {
           <p className="text-sm opacity-75">{formatWeddingDate(wedding.data)}</p>
           <div className="pt-1">
             <WhatsAppShareButton text={shareText} label="Compartilhar site no WhatsApp" />
+          </div>
+          <div className="flex flex-wrap items-center justify-center gap-4 pt-2">
+            <ReportButton tipo="casamento" alvoId={wedding.id} casamentoId={wedding.id} label="Denunciar este site" />
+            <Link to="/privacidade" className="text-xs opacity-60 underline hover:opacity-100">Privacidade</Link>
           </div>
           <p className="text-xs opacity-60 pt-4">
             Criado gratuitamente com{" "}
