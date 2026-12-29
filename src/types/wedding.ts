@@ -1,0 +1,125 @@
+export interface UserProfile {
+  id: string;
+  email: string;
+  nome: string;
+  criado_em?: string;
+}
+
+export type ThemeId = "classico" | "botanico" | "romantico" | "minimalista" | "praia";
+
+export type FontPairId = "playfair-lato" | "cormorant-montserrat" | "playfair-inter" | "cormorant-inter";
+
+export interface WeddingColors {
+  primaria: string;
+  fundo: string;
+  texto: string;
+}
+
+export interface WeddingFonts {
+  par: FontPairId;
+  titulo: string;
+  corpo: string;
+}
+
+export interface Wedding {
+  id: string;
+  owner_id: string;
+  slug: string;
+  nome_1: string;
+  nome_2: string;
+  data: string; // YYYY-MM-DD
+  hora: string; // HH:mm
+  tema: ThemeId;
+  cores: WeddingColors;
+  fontes: WeddingFonts;
+  publicado: boolean;
+  chave_pix: string;
+  nome_recebedor_pix: string;
+  cidade_pix: string;
+  capa_url: string;
+  mensagem_boas_vindas: string;
+  historia_titulo: string;
+  historia_texto: string;
+  dress_code_titulo: string;
+  dress_code_texto: string;
+  dicas_texto: string;
+  hospedagem_texto: string;
+  criado_em: string;
+}
+
+export type EventType = "cerimonia" | "festa";
+
+export interface WeddingEvent {
+  id: string;
+  casamento_id: string;
+  tipo: EventType;
+  nome: string;
+  data: string;
+  hora: string;
+  local: string;
+  endereco: string;
+  mapa_url: string;
+  lat?: number;
+  lng?: number;
+  dress_code: string;
+}
+
+export interface Photo {
+  id: string;
+  casamento_id: string;
+  url: string;
+  legenda: string;
+  ordem: number;
+}
+
+export type MessageStatus = "pendente" | "aprovado" | "oculto";
+
+export interface GuestMessage {
+  id: string;
+  casamento_id: string;
+  nome: string;
+  mensagem: string;
+  status: MessageStatus;
+  resposta?: string;
+  criado_em: string;
+}
+
+export interface RsvpResponse {
+  id: string;
+  casamento_id: string;
+  nome: string;
+  vai_comparecer: boolean;
+  adultos: number;
+  criancas: number;
+  contato: string;
+  observacoes: string;
+  criado_em: string;
+}
+
+export interface GiftItem {
+  id: string;
+  casamento_id: string;
+  lista: string;
+  nome: string;
+  descricao: string;
+  imagem: string;
+  valor: number;
+  cotas_total: number;
+  cotas_vendidas: number;
+  ordem: number;
+}
+
+export type ContributionStatus = "informado" | "confirmado";
+
+export interface GiftContribution {
+  id: string;
+  casamento_id: string;
+  presente_id: string;
+  nome_presente: string;
+  nome_convidado: string;
+  valor: number;
+  cotas: number;
+  mensagem: string;
+  status: ContributionStatus;
+  criado_em: string;
+}

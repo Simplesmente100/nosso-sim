@@ -1,0 +1,32 @@
+@import "tailwindcss";
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    margin: 0;
+    background-color: #faf8f5;
+    color: #2c2621;
+    font-family: "Inter", system-ui, -apple-system, sans-serif;
+  }
+
+  h1, h2, h3, .font-serif-display {
+    font-family: "Playfair Display", Georgia, serif;
+  }
+}
+
+.wedding-surface {
+  background-color: var(--wedding-bg, #faf7f2);
+  color: var(--wedding-text, #2c2621);
+  font-family: var(--wedding-font-body, "Lato", sans-serif);
+}
+
+.wedding-surface h1,
+.wedding-surface h2,
+.wedding-surface h3,
+.wedding-surface .wedding-heading {
+  font-family: var(--wedding-font-heading, "Playfair Display", Georgia, serif);
+}
