@@ -76,3 +76,16 @@ O deploy no Netlify é feito manualmente; envios para o GitHub não publicam aut
 - **Múltiplos administradores / assessoria** com convites por e-mail, papéis (`casal`, `parceiro`, `assessoria`, `editor`), aceite pelo painel e **controle de acesso aplicado via RLS** no Supabase.
 - **Editor de convites expandido** com 6 modelos visuais, 4 tipos de arte (**Save the Date**, **Convite Oficial**, **Evento Pré-Casamento** e **Comunicado de Adiamento** com nova data) e **biblioteca de textos e frases prontas**.
 - *Deliberadamente adiado*: disparo automático de e-mail transacional a cada RSVP (#61) — exige provedor SMTP/API externo pago ou com credencial própria; coberto no plano gratuito pela Central de Notificações no painel + resumo por e-mail em 1 clique (`mailto:`).
+
+
+## Recursos da Fase 4 (entregues)
+
+- **PWA instalável** (`manifest.webmanifest`, ícones 192/512 px, `sw.js` e aviso de instalação), substituindo aplicativos nativos pagos.
+- **Telão interativo da festa** (`/casal/:slug/telao`) em tela cheia com rotação automática de fotos, fotos aprovadas dos convidados, recados, gravata digital e QR Codes ao vivo.
+- **Gravata digital via PIX** (`/casal/:slug/gravata`) com valores sugeridos, valor livre, meta, ranking/feed de participantes e geração de PIX Copia e Cola + QR Code direto para a chave do casal.
+- **Linha do tempo do grande dia** (cronograma com ícones, horários, locais e roteiro pronto em 1 clique).
+- **Álbum colaborativo de convidados** (`/casal/:slug/album`) com compressão automática no navegador (JPEG até 1280px, respeitando o limite gratuito de 1 GB do Supabase Storage), limite de tipo/tamanho e fila de moderação no painel.
+- **Gerador de monograma** (5 estilos em SVG com download), **introdução animada** (envelope, cortina ou fade) e **tradução do site do casal** (`PT / EN / ES`).
+- **Diretório de fornecedores e assessorias** (`/fornecedores`) com filtros, avaliações por estrelas e cadastros fictícios claramente marcados como *Exemplo*.
+- **Blog e guias de inspiração** (`/blog`) com artigos editoriais gratuitos sobre planejamento, orçamento, etiqueta, PIX e tendências.
+- **Exportação completa e recordação do site** (`/painel/exportar`): backup completo em JSON, planilhas CSV (recados e contribuições) e **Recordação do Site / Livro de Recados** pronto para imprimir ou salvar em PDF.

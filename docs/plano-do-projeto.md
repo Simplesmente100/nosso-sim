@@ -214,7 +214,7 @@ O MVP entrega um site de casamento funcional de ponta a ponta:
 - Editor de convites com mais modelos e comunicado de adiamento.
 - **Marco:** ferramentas de planejamento equivalentes às planilhas e calculadoras dos dois sites.
 
-### Fase 4: Recursos avançados
+### Fase 4: Recursos avançados *(entregue)*
 - PWA instalável (substitui os aplicativos).
 - Telão interativo para a festa, gravata digital via PIX, linha do tempo.
 - Álbum colaborativo (convidados enviam fotos, com aprovação).
