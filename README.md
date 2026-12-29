@@ -1,39 +1,43 @@
 # Nosso Sim 💍
 
-**Nosso Sim** é uma plataforma de planejamento de casamento, inspirada em sites como [iCasei](https://www.icasei.com.br) e [Casar.com](https://www.casar.com).
+**Nosso Sim** é uma plataforma gratuita de planejamento e sites de casamento, inspirada no [iCasei](https://www.icasei.com.br) e no [Casar.com](https://www.casar.com), construída 100% com recursos gratuitos.
 
-## Objetivo
+- **Site publicado:** https://simplesmente100.github.io/nosso-sim/
+- **Site exemplo de casal (Ana Clara & Bruno):** https://simplesmente100.github.io/nosso-sim/#/casal/ana-e-bruno
 
-Reunir, num só lugar, todos os recursos desses dois sites:
+## O que já está no MVP
 
-- site personalizado do casal, com temas, história, cerimônia, festa, mapas, dicas e contagem regressiva;
-- confirmação de presença (RSVP) e lista de convidados;
-- lista de presentes em dinheiro, recebidos por PIX direto na conta do casal;
-- mural de recados;
-- save the date e convite digital;
-- checklist, orçamento e calculadoras de planejamento.
+- **Plataforma pública:** página inicial, busca de casais, cadastro e login de casais, criação de site com endereço personalizado (`slug`).
+- **Temas e personalização:** 5 temas de casamento responsivos (*Clássico Dourado*, *Jardim Botânico*, *Romance Rosé*, *Minimalista Editorial* e *Brisa do Mar*), com escolha de cor principal e combinação de fontes.
+- **Site do casal:** capa com contagem regressiva ao vivo, *Nossa História*, *Cerimônia & Festa* (com mapa interativo OpenStreetMap + links Google Maps e Waze), *Dress Code*, *Dicas & Hospedagem* e *Galeria de Fotos* com lightbox.
+- **Confirmação de presença (RSVP aberto):** nome, presença, adultos, crianças, contato, observações, proteção honeypot e painel de respostas com exportação CSV.
+- **Mural de recados:** envio pelos convidados e moderação completa (aprovar, ocultar, excluir e responder) no painel.
+- **Lista de presentes em dinheiro via PIX (taxa zero):** listas prontas (*Lua de Mel*, *Casa Nova*, *Cotas Divertidas*), presentes personalizados e cotas, geração de **PIX Copia e Cola (EMV BR Code com CRC16)** e **QR Code** direto no navegador com a chave PIX do casal, recado do convidado e confirmação de recebimento no painel.
+- **Compartilhamento por WhatsApp** em um clique.
 
-O levantamento completo, com 115 recursos, está em [docs/levantamento-de-recursos.md](docs/levantamento-de-recursos.md).
+## Modo demonstração vs. Supabase
 
-## Princípios
+Sem as variáveis `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY`, o aplicativo funciona automaticamente em **modo demonstração** usando `localStorage` (com o site de exemplo **Ana Clara & Bruno** pré-carregado e login de demonstração em 1 clique).
 
-- Usar **somente recursos gratuitos**.
-- Publicar no endereço gratuito do GitHub Pages: **https://simplesmente100.github.io/nosso-sim**
+Para conectar seu projeto gratuito do Supabase, siga o passo a passo em [docs/configurar-supabase.md](docs/configurar-supabase.md) usando o script [supabase/schema.sql](supabase/schema.sql).
 
-## Stack prevista
+## Rodando localmente
 
-| Camada | Tecnologia |
-| --- | --- |
-| Front-end | Vite + React + TypeScript, com rotas em hash |
-| Hospedagem | GitHub Pages, com publicação por GitHub Actions |
-| Back-end (login, banco, fotos) | Supabase, plano gratuito |
-| Presentes | PIX copia e cola e QR Code gerados no navegador, com a chave PIX do casal |
+```bash
+npm install
+npm test
+npm run dev
+```
+
+Para gerar o build de produção:
+
+```bash
+npm run build
+npm run preview
+```
 
 ## Documentação
 
+- [Como configurar o Supabase](docs/configurar-supabase.md)
 - [Levantamento de recursos do iCasei e do Casar.com](docs/levantamento-de-recursos.md)
-- [Plano do projeto: arquitetura, stack, modelo de dados, MVP, roadmap e riscos](docs/plano-do-projeto.md)
-
-## Status
-
-Fase de planejamento. O próximo passo é aprovar as decisões listadas no plano, incluindo tornar o repositório público para ativar o GitHub Pages gratuito.
+- [Plano do projeto e roadmap](docs/plano-do-projeto.md)
