@@ -51,7 +51,7 @@ export interface SubmitContributionInput {
 export interface DataService {
   // Auth
   getCurrentUser(): Promise<UserProfile | null>;
-  signUp(email: string, password: string, nome: string): Promise<UserProfile>;
+  signUp(email: string, password: string, nome: string, pendingWedding?: CreateWeddingInput): Promise<UserProfile>;
   signIn(email: string, password: string): Promise<UserProfile>;
   signOut(): Promise<void>;
 

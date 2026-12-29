@@ -2,12 +2,13 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from "
 import { dataService, isDemoMode } from "../services";
 import { DEMO_USER_EMAIL, DEMO_USER_PASSWORD } from "../services/demoSeed";
 import type { UserProfile } from "../types/wedding";
+import type { CreateWeddingInput } from "../services/dataService";
 
 interface AuthContextValue {
   user: UserProfile | null;
   loading: boolean;
   signIn: (email: string, password: string) => Promise<UserProfile>;
-  signUp: (email: string, password: string, nome: string) => Promise<UserProfile>;
+  signUp: (email: string, password: string, nome: string, pendingWedding?: CreateWeddingInput) => Promise<UserProfile>;
   signOut: () => Promise<void>;
   signInDemo: () => Promise<UserProfile>;
 }
@@ -31,9 +32,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return logged;
   }
 
-  async function signUp(email: string, password: string, nome: string) {
-    const created = await dataService.signUp(email, password, nome);
-    setUser(created);
+  async function signUp(email: string, password: string, nome: string, pendingWedding?: CreateWeddingInput) {
+    const created = await dataService.signUp(email, password, nome, pendingWedding);
+    if (!created.confirmacao_pendente) setUser(created);
     return created;
   }
 

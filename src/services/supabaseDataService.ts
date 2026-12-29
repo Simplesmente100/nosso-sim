@@ -1,4 +1,4 @@
-import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { createClient, type SupabaseClient, type User } from "@supabase/supabase-js";
 import { PRESET_GIFT_LISTS } from "../data/presetGifts";
 import { getThemePreset } from "../data/themes";
 import type {
@@ -29,42 +29,96 @@ export class SupabaseDataService implements DataService {
     this.client = createClient(url, anonKey);
   }
 
+  private pendingCompletion: Promise<void> | null = null;
+
+  // Retoma o casamento informado no cadastro depois que o casal confirma o e-mail.
+  private completePendingWedding(user: User): Promise<void> {
+    if (!user.user_metadata?.casamento_pendente) return Promise.resolve();
+    if (!this.pendingCompletion) {
+      this.pendingCompletion = (async () => {
+        try {
+          const pending = user.user_metadata.casamento_pendente as CreateWeddingInput;
+          const existing = await this.getMyWeddings(user.id);
+          if (existing.length === 0) {
+            await this.createWedding(user.id, pending);
+          }
+          await this.client.auth.updateUser({ data: { casamento_pendente: null } });
+        } catch (err) {
+          // O casal pode criar o site novamente pelo painel se o endereço já estiver ocupado.
+          console.warn("Não foi possível concluir o cadastro do casamento.", err);
+        }
+      })().finally(() => {
+        this.pendingCompletion = null;
+      });
+    }
+    return this.pendingCompletion;
+  }
+
   async getCurrentUser(): Promise<UserProfile | null> {
+    const { data: sessionData } = await this.client.auth.getSession();
+    if (!sessionData.session) return null;
     const { data, error } = await this.client.auth.getUser();
     if (error || !data.user) return null;
-    const { data: profile } = await this.client
+    await this.completePendingWedding(data.user);
+    const { data: profile, error: profileError } = await this.client
       .from("perfis")
       .select("id, nome, criado_em")
       .eq("id", data.user.id)
       .maybeSingle();
 
+    const fallbackName = (data.user.user_metadata?.nome as string) || "Casal";
+    if (!profile && !profileError) {
+      await this.client.from("perfis").upsert(
+        { id: data.user.id, nome: fallbackName },
+        { onConflict: "id", ignoreDuplicates: true }
+      );
+    }
+
     return {
       id: data.user.id,
       email: data.user.email ?? "",
-      nome: profile?.nome ?? (data.user.user_metadata?.nome as string) ?? "Casal",
+      nome: profile?.nome ?? fallbackName,
       criado_em: profile?.criado_em
     };
   }
 
-  async signUp(email: string, password: string, nome: string): Promise<UserProfile> {
+  async signUp(
+    email: string,
+    password: string,
+    nome: string,
+    pendingWedding?: CreateWeddingInput
+  ): Promise<UserProfile> {
     const { data, error } = await this.client.auth.signUp({
       email: email.trim(),
       password,
-      options: { data: { nome: nome.trim() } }
+      options: {
+        data: {
+          nome: nome.trim(),
+          ...(pendingWedding ? { casamento_pendente: pendingWedding } : {})
+        },
+        ...(typeof window !== "undefined"
+          ? { emailRedirectTo: window.location.origin + (import.meta.env?.BASE_URL ?? "/nosso-sim/") }
+          : {})
+      }
     });
     if (error) throw new Error(error.message);
     if (!data.user) {
       throw new Error("Cadastro realizado! Verifique seu e-mail para confirmar a conta.");
     }
-    await this.client.from("perfis").upsert({
-      id: data.user.id,
-      nome: nome.trim() || "Casal"
-    });
-    return {
+
+    const profile: UserProfile = {
       id: data.user.id,
       email: data.user.email ?? email,
       nome: nome.trim() || "Casal"
     };
+    if (!data.session) return { ...profile, confirmacao_pendente: true };
+
+    const { error: profileError } = await this.client.from("perfis").upsert({
+      id: data.user.id,
+      nome: profile.nome
+    });
+    if (profileError) throw new Error(profileError.message);
+    return profile;
   }
 
   async signIn(email: string, password: string): Promise<UserProfile> {
@@ -73,9 +127,12 @@ export class SupabaseDataService implements DataService {
       password
     });
     if (error || !data.user) {
+      if (error?.code === "email_not_confirmed") {
+        throw new Error("Confirme seu e-mail pelo link que enviamos antes de entrar.");
+      }
       throw new Error(error?.message ?? "Não foi possível entrar.");
     }
-    return {
+    return (await this.getCurrentUser()) ?? {
       id: data.user.id,
       email: data.user.email ?? email,
       nome: (data.user.user_metadata?.nome as string) ?? "Casal"
@@ -164,13 +221,15 @@ export class SupabaseDataService implements DataService {
     if (error) throw new Error(error.message);
     const wedding = data as Wedding;
 
-    await this.client.from("membros").insert({
+    const { error: memberError } = await this.client.from("membros").insert({
       casamento_id: wedding.id,
       perfil_id: userId,
       papel: "casal"
     });
 
-    await this.client.from("eventos").insert({
+    if (memberError) console.warn("Não foi possível registrar o membro do casamento.", memberError.message);
+
+    const { error: eventError } = await this.client.from("eventos").insert({
       casamento_id: wedding.id,
       tipo: "cerimonia",
       nome: "Cerimônia",
@@ -181,6 +240,7 @@ export class SupabaseDataService implements DataService {
       mapa_url: "",
       dress_code: "Esporte Fino"
     });
+    if (eventError) throw new Error(eventError.message);
 
     return wedding;
   }
@@ -279,19 +339,20 @@ export class SupabaseDataService implements DataService {
     return (data ?? []) as GuestMessage[];
   }
 
+  // Convidados enviam dados, mas não leem confirmações, contribuições ou recados pendentes.
+  // Por isso estes envios não solicitam o retorno da linha inserida.
   async submitMessage(weddingId: string, input: SubmitMessageInput): Promise<GuestMessage> {
-    const { data, error } = await this.client
-      .from("recados")
-      .insert({
-        casamento_id: weddingId,
-        nome: input.nome.trim(),
-        mensagem: input.mensagem.trim(),
-        status: "pendente"
-      })
-      .select()
-      .single();
+    const message: GuestMessage = {
+      id: crypto.randomUUID(),
+      casamento_id: weddingId,
+      nome: input.nome.trim(),
+      mensagem: input.mensagem.trim(),
+      status: "pendente",
+      criado_em: new Date().toISOString()
+    };
+    const { error } = await this.client.from("recados").insert({ ...message, resposta: null });
     if (error) throw new Error(error.message);
-    return data as GuestMessage;
+    return message;
   }
 
   async moderateMessage(
@@ -317,21 +378,20 @@ export class SupabaseDataService implements DataService {
   }
 
   async submitRsvp(weddingId: string, input: SubmitRsvpInput): Promise<RsvpResponse> {
-    const { data, error } = await this.client
-      .from("confirmacoes")
-      .insert({
-        casamento_id: weddingId,
-        nome: input.nome.trim(),
-        vai_comparecer: input.vai_comparecer,
-        adultos: input.vai_comparecer ? Math.max(1, input.adultos) : 0,
-        criancas: input.vai_comparecer ? Math.max(0, input.criancas) : 0,
-        contato: input.contato.trim(),
-        observacoes: input.observacoes.trim()
-      })
-      .select()
-      .single();
+    const rsvp: RsvpResponse = {
+      id: crypto.randomUUID(),
+      casamento_id: weddingId,
+      nome: input.nome.trim(),
+      vai_comparecer: input.vai_comparecer,
+      adultos: input.vai_comparecer ? Math.max(1, input.adultos) : 0,
+      criancas: input.vai_comparecer ? Math.max(0, input.criancas) : 0,
+      contato: input.contato.trim(),
+      observacoes: input.observacoes.trim(),
+      criado_em: new Date().toISOString()
+    };
+    const { error } = await this.client.from("confirmacoes").insert(rsvp);
     if (error) throw new Error(error.message);
-    return data as RsvpResponse;
+    return rsvp;
   }
 
   async getRsvps(weddingId: string): Promise<RsvpResponse[]> {
@@ -424,22 +484,21 @@ export class SupabaseDataService implements DataService {
   }
 
   async submitContribution(input: SubmitContributionInput): Promise<GiftContribution> {
-    const { data, error } = await this.client
-      .from("contribuicoes")
-      .insert({
-        casamento_id: input.casamento_id,
-        presente_id: input.presente_id,
-        nome_presente: input.nome_presente,
-        nome_convidado: input.nome_convidado.trim(),
-        valor: input.valor,
-        cotas: Math.max(1, input.cotas),
-        mensagem: input.mensagem.trim(),
-        status: "informado"
-      })
-      .select()
-      .single();
+    const contribution: GiftContribution = {
+      id: crypto.randomUUID(),
+      casamento_id: input.casamento_id,
+      presente_id: input.presente_id,
+      nome_presente: input.nome_presente,
+      nome_convidado: input.nome_convidado.trim(),
+      valor: input.valor,
+      cotas: Math.max(1, input.cotas),
+      mensagem: input.mensagem.trim(),
+      status: "informado",
+      criado_em: new Date().toISOString()
+    };
+    const { error } = await this.client.from("contribuicoes").insert(contribution);
     if (error) throw new Error(error.message);
-    return data as GiftContribution;
+    return contribution;
   }
 
   async getContributions(weddingId: string): Promise<GiftContribution[]> {

@@ -22,6 +22,7 @@ export function SignupPage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [confirmationSent, setConfirmationSent] = useState(false);
 
   function updateNames(n1: string, n2: string) {
     setNome1(n1);
@@ -52,18 +53,23 @@ export function SignupPage() {
         throw new Error(`O endereço "${finalSlug}" já está em uso. Escolha outro.`);
       }
 
-      let currentUser = user;
-      if (!currentUser) {
-        currentUser = await signUp(email, password, `${nome1.trim()} & ${nome2.trim()}`);
-      }
-
-      await dataService.createWedding(currentUser.id, {
+      const weddingInput = {
         nome_1: nome1,
         nome_2: nome2,
         slug: finalSlug,
         data,
         tema
-      });
+      };
+      let currentUser = user;
+      if (!currentUser) {
+        currentUser = await signUp(email, password, nome1.trim() + " & " + nome2.trim(), weddingInput);
+        if (currentUser.confirmacao_pendente) {
+          setConfirmationSent(true);
+          return;
+        }
+      }
+
+      await dataService.createWedding(currentUser.id, weddingInput);
 
       navigate("/painel");
     } catch (err) {
@@ -71,6 +77,27 @@ export function SignupPage() {
     } finally {
       setLoading(false);
     }
+  }
+
+  if (confirmationSent) {
+    return (
+      <div className="min-h-screen flex flex-col bg-[#FAF8F5]">
+        <PlatformHeader />
+        <main className="flex-1 flex items-center justify-center px-4 py-12">
+          <div className="w-full max-w-md bg-white rounded-3xl border border-stone-200 p-8 text-center space-y-5">
+            <Heart className="w-10 h-10 mx-auto text-[#B08D57]" />
+            <h1 className="font-serif-display text-2xl font-semibold text-stone-900">Confirme seu e-mail</h1>
+            <p className="text-sm text-stone-600">
+              Enviamos um link de confirmação para <strong>{email.trim()}</strong>. Depois de confirmar,
+              entre na sua conta: vamos criar o site do seu casamento com os dados que você informou.
+            </p>
+            <Link to="/entrar" className="inline-block px-6 py-3 rounded-full bg-[#B08D57] text-white text-sm font-medium">
+              Ir para o login
+            </Link>
+          </div>
+        </main>
+      </div>
+    );
   }
 
   return (

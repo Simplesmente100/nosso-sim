@@ -3,6 +3,7 @@ export interface UserProfile {
   email: string;
   nome: string;
   criado_em?: string;
+  confirmacao_pendente?: boolean;
 }
 
 export type ThemeId = "classico" | "botanico" | "romantico" | "minimalista" | "praia";
