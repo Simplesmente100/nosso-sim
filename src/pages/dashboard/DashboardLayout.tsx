@@ -1,6 +1,8 @@
 import {
   BarChart3,
   Calculator,
+  Download,
+  PartyPopper,
   CalendarCheck2,
   Camera,
   CheckCircle2,
@@ -54,7 +56,9 @@ const NAV_LINKS = [
   { to: "/painel/presentes", label: "Presentes, Chás & PIX", icon: Gift },
   { to: "/painel/recados", label: "Moderação de Recados", icon: MessageSquareHeart },
   { to: "/painel/convites", label: "Editor de Convites", icon: QrCode },
-  { to: "/painel/equipe", label: "Equipe & Assessoria", icon: ShieldCheck }
+  { to: "/painel/festa", label: "Festa, Telão & Monograma", icon: PartyPopper },
+  { to: "/painel/equipe", label: "Equipe & Assessoria", icon: ShieldCheck },
+  { to: "/painel/exportar", label: "Exportar & Recordação", icon: Download }
 ];
 
 export function DashboardLayout() {

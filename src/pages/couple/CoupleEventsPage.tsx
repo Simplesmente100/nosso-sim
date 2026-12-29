@@ -7,6 +7,7 @@ import {
   formatWeddingDate
 } from "../../utils/format";
 import { WeatherWidget } from "../../components/WeatherWidget";
+import { TimelineSection } from "../../components/TimelineSection";
 import { useCouple } from "./CoupleLayout";
 
 export const EVENT_TYPE_LABELS: Record<EventType, string> = {
@@ -21,7 +22,7 @@ export const EVENT_TYPE_LABELS: Record<EventType, string> = {
 };
 
 export function CoupleEventsPage() {
-  const { wedding, bundle } = useCouple();
+  const { wedding, bundle, lang } = useCouple();
   const events = bundle.eventos;
 
   const mainEvents = events.filter((e) => e.tipo === "cerimonia" || e.tipo === "festa");
@@ -199,6 +200,8 @@ export function CoupleEventsPage() {
           )}
         </div>
       )}
+    
+      <TimelineSection items={bundle.linha_tempo ?? []} primaryColor={wedding.cores.primaria} headingFont={wedding.fontes.titulo} lang={lang} />
     </div>
   );
 }

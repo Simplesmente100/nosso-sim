@@ -1,3 +1,4 @@
+import { PRESET_TIMELINE_ITEMS } from "../data/demoVendors";
 import { PRESET_GIFT_LISTS } from "../data/presetGifts";
 import { getThemePreset } from "../data/themes";
 import type {
@@ -27,7 +28,14 @@ import type {
   PollVote,
   SiteVisit,
   WeddingEvent,
-  WeddingMember
+  WeddingMember,
+  TimelineItem,
+  GuestPhoto,
+  GuestPhotoStatus,
+  GravataContribution,
+  Vendor,
+  VendorReview,
+  WeddingFullExport
 } from "../types/wedding";
 import { buildDefaultChecklistTasks } from "../utils/planning";
 import { slugify } from "../utils/format";
@@ -77,7 +85,21 @@ function hydrateState(parsed: Partial<LocalStoreState>): LocalStoreState {
       notificacoes_email: w.notificacoes_email ?? "",
       notificacoes_lidas_em: w.notificacoes_lidas_em ?? null,
       orcamento_meta: Number(w.orcamento_meta) || 0,
-      orcamento_reserva_pct: typeof w.orcamento_reserva_pct === "number" ? w.orcamento_reserva_pct : 10
+      orcamento_reserva_pct: typeof w.orcamento_reserva_pct === "number" ? w.orcamento_reserva_pct : 10,
+      monograma_ativo: w.monograma_ativo ?? true,
+      monograma_iniciais: w.monograma_iniciais ?? "",
+      monograma_estilo: w.monograma_estilo ?? "classico",
+      intro_animada_ativa: w.intro_animada_ativa ?? false,
+      intro_estilo: w.intro_estilo ?? "envelope",
+      idioma_padrao: w.idioma_padrao ?? "pt-BR",
+      idiomas_ativos: w.idiomas_ativos?.length ? w.idiomas_ativos : ["pt-BR", "en", "es"],
+      gravata_ativa: w.gravata_ativa ?? true,
+      gravata_titulo: w.gravata_titulo ?? "Operação Lua de Mel — Gravata Digital",
+      gravata_descricao: w.gravata_descricao ?? "Participe da tradicional gravata! Escolha um valor, deixe um recado divertido e faça o PIX direto para o casal.",
+      gravata_meta: Number(w.gravata_meta) || 0,
+      gravata_valores_sugeridos: w.gravata_valores_sugeridos?.length ? w.gravata_valores_sugeridos : [25, 50, 100, 150, 200],
+      album_colaborativo_ativo: w.album_colaborativo_ativo ?? true,
+      telao_ativo: w.telao_ativo ?? true,
     })),
     weddingPasswords: parsed.weddingPasswords ?? {},
     events: parsed.events ?? fallback.events,
@@ -103,7 +125,12 @@ function hydrateState(parsed: Partial<LocalStoreState>): LocalStoreState {
     pollVotes: parsed.pollVotes ?? fallback.pollVotes,
     visits: parsed.visits ?? fallback.visits,
     members: parsed.members ?? fallback.members,
-    memberInvites: parsed.memberInvites ?? fallback.memberInvites
+    memberInvites: parsed.memberInvites ?? fallback.memberInvites,
+    timelineItems: parsed.timelineItems ?? fallback.timelineItems,
+    guestPhotos: parsed.guestPhotos ?? fallback.guestPhotos,
+    gravataContributions: parsed.gravataContributions ?? fallback.gravataContributions,
+    vendors: parsed.vendors ?? fallback.vendors,
+    vendorReviews: parsed.vendorReviews ?? fallback.vendorReviews,
   };
 }
 
@@ -283,7 +310,16 @@ export class LocalDataService implements DataService {
         .sort((a, b) => a.ordem - b.ordem),
       enquete_votos: state.pollVotes
         .filter((v) => v.casamento_id === found.id)
-        .sort((a, b) => b.criado_em.localeCompare(a.criado_em))
+        .sort((a, b) => b.criado_em.localeCompare(a.criado_em)),
+      linha_tempo: state.timelineItems
+        .filter((t) => t.casamento_id === found.id)
+        .sort((a, b) => a.ordem - b.ordem || a.hora.localeCompare(b.hora)),
+      fotos_convidados: state.guestPhotos
+        .filter((f) => f.casamento_id === found.id && f.status === "aprovado")
+        .sort((a, b) => b.criado_em.localeCompare(a.criado_em)),
+      gravata_contribuicoes: state.gravataContributions
+        .filter((g) => g.casamento_id === found.id)
+        .sort((a, b) => b.criado_em.localeCompare(a.criado_em)),
     };
   }
 
@@ -1296,5 +1332,249 @@ export class LocalDataService implements DataService {
       (m) => !(m.casamento_id === weddingId && m.perfil_id === userId)
     );
     saveState(state);
+  }
+
+  async getTimelineItems(weddingId: string): Promise<TimelineItem[]> {
+    const state = loadState();
+    return state.timelineItems
+      .filter((t) => t.casamento_id === weddingId)
+      .sort((a, b) => a.ordem - b.ordem || a.hora.localeCompare(b.hora));
+  }
+
+  async saveTimelineItem(
+    weddingId: string,
+    item: Omit<TimelineItem, "id" | "casamento_id" | "criado_em"> & { id?: string }
+  ): Promise<TimelineItem> {
+    const state = loadState();
+    if (item.id) {
+      const idx = state.timelineItems.findIndex((t) => t.id === item.id && t.casamento_id === weddingId);
+      if (idx !== -1) {
+        const updated: TimelineItem = { ...state.timelineItems[idx], ...item, id: item.id, casamento_id: weddingId };
+        state.timelineItems[idx] = updated;
+        saveState(state);
+        return updated;
+      }
+    }
+    const created: TimelineItem = {
+      ...item,
+      id: uid("tl"),
+      casamento_id: weddingId,
+      criado_em: new Date().toISOString(),
+    };
+    state.timelineItems.push(created);
+    saveState(state);
+    return created;
+  }
+
+  async deleteTimelineItem(id: string): Promise<void> {
+    const state = loadState();
+    state.timelineItems = state.timelineItems.filter((t) => t.id !== id);
+    saveState(state);
+  }
+
+  async applyPresetTimeline(weddingId: string): Promise<TimelineItem[]> {
+    const state = loadState();
+    const existing = state.timelineItems.filter((t) => t.casamento_id === weddingId);
+    const baseOrder = existing.length;
+    const now = new Date().toISOString();
+    const created: TimelineItem[] = PRESET_TIMELINE_ITEMS.map((item, idx) => ({
+      ...item,
+      id: uid("tl"),
+      casamento_id: weddingId,
+      ordem: baseOrder + idx + 1,
+      criado_em: now,
+    }));
+    state.timelineItems.push(...created);
+    saveState(state);
+    return this.getTimelineItems(weddingId);
+  }
+
+  async getGuestPhotos(weddingId: string, includeAll = false): Promise<GuestPhoto[]> {
+    const state = loadState();
+    return state.guestPhotos
+      .filter((p) => p.casamento_id === weddingId && (includeAll || p.status === "aprovado"))
+      .sort((a, b) => b.criado_em.localeCompare(a.criado_em));
+  }
+
+  async submitGuestPhoto(
+    weddingId: string,
+    input: { nome_convidado: string; legenda?: string; file?: Blob; dataUrl?: string; sizeBytes?: number },
+    sitePassword?: string
+  ): Promise<GuestPhoto> {
+    const state = loadState();
+    const wedding = state.weddings.find((w) => w.id === weddingId);
+    if (!wedding) throw new Error("Casamento não encontrado.");
+    if (wedding.album_colaborativo_ativo === false) {
+      throw new Error("O álbum colaborativo está desativado para este casamento.");
+    }
+    if (!verifySitePassword(state, wedding, sitePassword)) {
+      throw new Error("Senha do site inválida.");
+    }
+    if (!input.nome_convidado.trim()) throw new Error("Informe seu nome.");
+    const url = input.dataUrl?.trim() || "";
+    if (!url) throw new Error("Selecione uma imagem válida.");
+    const total = state.guestPhotos.filter((p) => p.casamento_id === weddingId).length;
+    if (total >= 150) throw new Error("Limite de fotos do álbum colaborativo atingido.");
+    const photo: GuestPhoto = {
+      id: uid("gphoto"),
+      casamento_id: weddingId,
+      nome_convidado: input.nome_convidado.trim().slice(0, 120),
+      legenda: (input.legenda ?? "").trim().slice(0, 280),
+      url,
+      storage_path: "",
+      tamanho_bytes: Math.max(0, Number(input.sizeBytes) || url.length),
+      status: "pendente",
+      criado_em: new Date().toISOString(),
+    };
+    state.guestPhotos.unshift(photo);
+    saveState(state);
+    return photo;
+  }
+
+  async updateGuestPhotoStatus(id: string, status: GuestPhotoStatus): Promise<GuestPhoto> {
+    const state = loadState();
+    const idx = state.guestPhotos.findIndex((p) => p.id === id);
+    if (idx === -1) throw new Error("Foto não encontrada.");
+    state.guestPhotos[idx] = { ...state.guestPhotos[idx], status };
+    saveState(state);
+    return state.guestPhotos[idx];
+  }
+
+  async deleteGuestPhoto(photo: GuestPhoto): Promise<void> {
+    const state = loadState();
+    state.guestPhotos = state.guestPhotos.filter((p) => p.id !== photo.id);
+    saveState(state);
+  }
+
+  async getGravataContributions(weddingId: string): Promise<GravataContribution[]> {
+    const state = loadState();
+    return state.gravataContributions
+      .filter((g) => g.casamento_id === weddingId)
+      .sort((a, b) => b.criado_em.localeCompare(a.criado_em));
+  }
+
+  async submitGravataContribution(
+    weddingId: string,
+    input: { nome_convidado: string; valor: number; mensagem?: string; contato_convidado?: string },
+    sitePassword?: string
+  ): Promise<GravataContribution> {
+    const state = loadState();
+    const wedding = state.weddings.find((w) => w.id === weddingId);
+    if (!wedding) throw new Error("Casamento não encontrado.");
+    if (wedding.gravata_ativa === false) {
+      throw new Error("A gravata digital está desativada para este casamento.");
+    }
+    if (!verifySitePassword(state, wedding, sitePassword)) {
+      throw new Error("Senha do site inválida.");
+    }
+    if (!input.nome_convidado.trim()) throw new Error("Informe seu nome.");
+    const val = Number(input.valor);
+    if (!Number.isFinite(val) || val <= 0 || val > 50000) {
+      throw new Error("Informe um valor válido para a gravata.");
+    }
+    const row: GravataContribution = {
+      id: uid("grav"),
+      casamento_id: weddingId,
+      nome_convidado: input.nome_convidado.trim().slice(0, 120),
+      valor: val,
+      mensagem: (input.mensagem ?? "").trim().slice(0, 280),
+      contato_convidado: (input.contato_convidado ?? "").trim().slice(0, 120),
+      status: "informado",
+      criado_em: new Date().toISOString(),
+    };
+    state.gravataContributions.unshift(row);
+    saveState(state);
+    return row;
+  }
+
+  async updateGravataStatus(id: string, status: ContributionStatus): Promise<GravataContribution> {
+    const state = loadState();
+    const idx = state.gravataContributions.findIndex((g) => g.id === id);
+    if (idx === -1) throw new Error("Contribuição não encontrada.");
+    state.gravataContributions[idx] = { ...state.gravataContributions[idx], status };
+    saveState(state);
+    return state.gravataContributions[idx];
+  }
+
+  async deleteGravataContribution(id: string): Promise<void> {
+    const state = loadState();
+    state.gravataContributions = state.gravataContributions.filter((g) => g.id !== id);
+    saveState(state);
+  }
+
+  async getVendors(): Promise<Vendor[]> {
+    const state = loadState();
+    return [...state.vendors].sort((a, b) => b.criado_em.localeCompare(a.criado_em));
+  }
+
+  async getVendorReviews(vendorId?: string): Promise<VendorReview[]> {
+    const state = loadState();
+    return state.vendorReviews
+      .filter((r) => !vendorId || r.fornecedor_id === vendorId)
+      .sort((a, b) => b.criado_em.localeCompare(a.criado_em));
+  }
+
+  async addVendor(input: Omit<Vendor, "id" | "eh_exemplo" | "criado_por" | "criado_em">): Promise<Vendor> {
+    const state = loadState();
+    if (!state.sessionUserId) throw new Error("Faça login para cadastrar um fornecedor.");
+    const created: Vendor = {
+      ...input,
+      id: uid("vend"),
+      eh_exemplo: false,
+      criado_por: state.sessionUserId,
+      criado_em: new Date().toISOString(),
+    };
+    state.vendors.unshift(created);
+    saveState(state);
+    return created;
+  }
+
+  async addVendorReview(
+    vendorId: string,
+    input: { autor_nome: string; nota: number; comentario: string }
+  ): Promise<VendorReview> {
+    const state = loadState();
+    if (!state.sessionUserId) throw new Error("Faça login para avaliar um fornecedor.");
+    const nota = Math.min(5, Math.max(1, Math.round(Number(input.nota) || 5)));
+    const created: VendorReview = {
+      id: uid("vrev"),
+      fornecedor_id: vendorId,
+      autor_nome: input.autor_nome.trim().slice(0, 120) || "Casal",
+      nota,
+      comentario: input.comentario.trim().slice(0, 500),
+      criado_por: state.sessionUserId,
+      criado_em: new Date().toISOString(),
+    };
+    state.vendorReviews.unshift(created);
+    saveState(state);
+    return created;
+  }
+
+  async buildFullWeddingExport(weddingId: string): Promise<WeddingFullExport> {
+    const state = loadState();
+    const casamento = state.weddings.find((w) => w.id === weddingId);
+    if (!casamento) throw new Error("Casamento não encontrado.");
+    return {
+      versao: "1.0",
+      exportado_em: new Date().toISOString(),
+      casamento,
+      eventos: state.events.filter((e) => e.casamento_id === weddingId),
+      linha_tempo: state.timelineItems.filter((t) => t.casamento_id === weddingId),
+      fotos: state.photos.filter((p) => p.casamento_id === weddingId),
+      fotos_convidados: state.guestPhotos.filter((p) => p.casamento_id === weddingId),
+      padrinhos: state.padrinhos.filter((p) => p.casamento_id === weddingId),
+      paginas_extras: state.extraPages.filter((p) => p.casamento_id === weddingId),
+      convidados: state.guests.filter((g) => g.casamento_id === weddingId),
+      confirmacoes: state.rsvps.filter((r) => r.casamento_id === weddingId),
+      presentes: state.gifts.filter((g) => g.casamento_id === weddingId),
+      contribuicoes: state.contributions.filter((c) => c.casamento_id === weddingId),
+      gravata_contribuicoes: state.gravataContributions.filter((g) => g.casamento_id === weddingId),
+      lojas_externas: state.externalStores.filter((l) => l.casamento_id === weddingId),
+      recados: state.messages.filter((m) => m.casamento_id === weddingId),
+      checklist: state.checklist.filter((c) => c.casamento_id === weddingId),
+      orcamento: state.budgetItems.filter((b) => b.casamento_id === weddingId),
+      enquetes: state.polls.filter((p) => p.casamento_id === weddingId),
+      enquete_votos: state.pollVotes.filter((v) => v.casamento_id === weddingId),
+    };
   }
 }

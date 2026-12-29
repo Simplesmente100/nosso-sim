@@ -1,4 +1,5 @@
 import { createClient, type SupabaseClient, type User } from "@supabase/supabase-js";
+import { PRESET_TIMELINE_ITEMS } from "../data/demoVendors";
 import { PRESET_GIFT_LISTS } from "../data/presetGifts";
 import { getThemePreset } from "../data/themes";
 import type {
@@ -28,7 +29,14 @@ import type {
   PollVote,
   SiteVisit,
   WeddingEvent,
-  WeddingMember
+  WeddingMember,
+  TimelineItem,
+  GuestPhoto,
+  GuestPhotoStatus,
+  GravataContribution,
+  Vendor,
+  VendorReview,
+  WeddingFullExport
 } from "../types/wedding";
 import { buildDefaultChecklistTasks } from "../utils/planning";
 import { slugify } from "../utils/format";
@@ -1210,5 +1218,317 @@ export class SupabaseDataService implements DataService {
       .eq("casamento_id", weddingId)
       .eq("perfil_id", userId);
     if (error) throw new Error(error.message);
+  }
+
+  async getTimelineItems(weddingId: string): Promise<TimelineItem[]> {
+    const { data, error } = await this.client
+      .from("linha_tempo_itens")
+      .select("*")
+      .eq("casamento_id", weddingId)
+      .order("ordem", { ascending: true })
+      .order("hora", { ascending: true });
+    if (error) throw new Error(error.message);
+    return (data ?? []) as TimelineItem[];
+  }
+
+  async saveTimelineItem(
+    weddingId: string,
+    item: Omit<TimelineItem, "id" | "casamento_id" | "criado_em"> & { id?: string }
+  ): Promise<TimelineItem> {
+    const payload = {
+      casamento_id: weddingId,
+      hora: item.hora.trim(),
+      titulo: item.titulo.trim(),
+      descricao: item.descricao.trim(),
+      local: item.local.trim(),
+      icone: item.icone,
+      ordem: item.ordem,
+    };
+    if (item.id) {
+      const { data, error } = await this.client
+        .from("linha_tempo_itens")
+        .update(payload)
+        .eq("id", item.id)
+        .eq("casamento_id", weddingId)
+        .select()
+        .single();
+      if (error) throw new Error(error.message);
+      return data as TimelineItem;
+    }
+    const { data, error } = await this.client
+      .from("linha_tempo_itens")
+      .insert(payload)
+      .select()
+      .single();
+    if (error) throw new Error(error.message);
+    return data as TimelineItem;
+  }
+
+  async deleteTimelineItem(id: string): Promise<void> {
+    const { error } = await this.client.from("linha_tempo_itens").delete().eq("id", id);
+    if (error) throw new Error(error.message);
+  }
+
+  async applyPresetTimeline(weddingId: string): Promise<TimelineItem[]> {
+    const existing = await this.getTimelineItems(weddingId);
+    const baseOrder = existing.length;
+    const payload = PRESET_TIMELINE_ITEMS.map((item, idx) => ({
+      casamento_id: weddingId,
+      hora: item.hora,
+      titulo: item.titulo,
+      descricao: item.descricao,
+      local: item.local,
+      icone: item.icone,
+      ordem: baseOrder + idx + 1,
+    }));
+    const { error } = await this.client.from("linha_tempo_itens").insert(payload);
+    if (error) throw new Error(error.message);
+    return this.getTimelineItems(weddingId);
+  }
+
+  async getGuestPhotos(weddingId: string, includeAll = false): Promise<GuestPhoto[]> {
+    let query = this.client
+      .from("fotos_convidados")
+      .select("*")
+      .eq("casamento_id", weddingId)
+      .order("criado_em", { ascending: false });
+    if (!includeAll) query = query.eq("status", "aprovado");
+    const { data, error } = await query;
+    if (error) throw new Error(error.message);
+    return (data ?? []) as GuestPhoto[];
+  }
+
+  async submitGuestPhoto(
+    weddingId: string,
+    input: { nome_convidado: string; legenda?: string; file?: Blob; dataUrl?: string; sizeBytes?: number },
+    sitePassword?: string
+  ): Promise<GuestPhoto> {
+    let publicUrl = input.dataUrl ?? "";
+    let storagePath = "";
+    let sizeBytes = input.sizeBytes ?? 0;
+
+    if (input.file) {
+      sizeBytes = input.file.size;
+      const ext = input.file.type === "image/png" ? "png" : input.file.type === "image/webp" ? "webp" : "jpg";
+      const rand = typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+        ? crypto.randomUUID()
+        : `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+      storagePath = `${weddingId}/${rand}.${ext}`;
+      const { error: uploadErr } = await this.client.storage
+        .from("album-convidados")
+        .upload(storagePath, input.file, {
+          contentType: input.file.type || "image/jpeg",
+          upsert: false,
+        });
+      if (uploadErr) throw new Error(`Falha no upload da foto: ${uploadErr.message}`);
+      const { data: pub } = this.client.storage.from("album-convidados").getPublicUrl(storagePath);
+      publicUrl = pub.publicUrl;
+    }
+
+    const { data, error } = await this.client.rpc("enviar_foto_convidado_publica", {
+      p_casamento_id: weddingId,
+      p_nome_convidado: input.nome_convidado.trim(),
+      p_url: publicUrl,
+      p_legenda: (input.legenda ?? "").trim(),
+      p_storage_path: storagePath,
+      p_tamanho_bytes: sizeBytes,
+      p_senha: sitePassword ?? null,
+    });
+    if (error) throw new Error(error.message);
+    return data as GuestPhoto;
+  }
+
+  async updateGuestPhotoStatus(id: string, status: GuestPhotoStatus): Promise<GuestPhoto> {
+    const { data, error } = await this.client
+      .from("fotos_convidados")
+      .update({ status })
+      .eq("id", id)
+      .select()
+      .single();
+    if (error) throw new Error(error.message);
+    return data as GuestPhoto;
+  }
+
+  async deleteGuestPhoto(photo: GuestPhoto): Promise<void> {
+    if (photo.storage_path) {
+      await this.client.storage.from("album-convidados").remove([photo.storage_path]);
+    }
+    const { error } = await this.client.from("fotos_convidados").delete().eq("id", photo.id);
+    if (error) throw new Error(error.message);
+  }
+
+  async getGravataContributions(weddingId: string): Promise<GravataContribution[]> {
+    const { data, error } = await this.client
+      .from("gravata_contribuicoes")
+      .select("*")
+      .eq("casamento_id", weddingId)
+      .order("criado_em", { ascending: false });
+    if (error) throw new Error(error.message);
+    return ((data ?? []) as GravataContribution[]).map((g) => ({
+      ...g,
+      valor: Number(g.valor) || 0,
+    }));
+  }
+
+  async submitGravataContribution(
+    weddingId: string,
+    input: { nome_convidado: string; valor: number; mensagem?: string; contato_convidado?: string },
+    sitePassword?: string
+  ): Promise<GravataContribution> {
+    const { data, error } = await this.client.rpc("enviar_gravata_publica", {
+      p_casamento_id: weddingId,
+      p_nome_convidado: input.nome_convidado.trim(),
+      p_valor: Number(input.valor),
+      p_mensagem: (input.mensagem ?? "").trim(),
+      p_contato_convidado: (input.contato_convidado ?? "").trim(),
+      p_senha: sitePassword ?? null,
+    });
+    if (error) throw new Error(error.message);
+    const row = data as GravataContribution;
+    return { ...row, valor: Number(row.valor) || 0 };
+  }
+
+  async updateGravataStatus(id: string, status: ContributionStatus): Promise<GravataContribution> {
+    const { data, error } = await this.client
+      .from("gravata_contribuicoes")
+      .update({ status })
+      .eq("id", id)
+      .select()
+      .single();
+    if (error) throw new Error(error.message);
+    const row = data as GravataContribution;
+    return { ...row, valor: Number(row.valor) || 0 };
+  }
+
+  async deleteGravataContribution(id: string): Promise<void> {
+    const { error } = await this.client.from("gravata_contribuicoes").delete().eq("id", id);
+    if (error) throw new Error(error.message);
+  }
+
+  async getVendors(): Promise<Vendor[]> {
+    const { data, error } = await this.client
+      .from("fornecedores")
+      .select("*")
+      .order("eh_exemplo", { ascending: false })
+      .order("criado_em", { ascending: false });
+    if (error) throw new Error(error.message);
+    return (data ?? []) as Vendor[];
+  }
+
+  async getVendorReviews(vendorId?: string): Promise<VendorReview[]> {
+    let query = this.client
+      .from("avaliacoes_fornecedores")
+      .select("*")
+      .order("criado_em", { ascending: false });
+    if (vendorId) query = query.eq("fornecedor_id", vendorId);
+    const { data, error } = await query;
+    if (error) throw new Error(error.message);
+    return (data ?? []) as VendorReview[];
+  }
+
+  async addVendor(input: Omit<Vendor, "id" | "eh_exemplo" | "criado_por" | "criado_em">): Promise<Vendor> {
+    const { data: userRes } = await this.client.auth.getUser();
+    const uid = userRes.user?.id;
+    if (!uid) throw new Error("Faça login para cadastrar um fornecedor.");
+    const { data, error } = await this.client
+      .from("fornecedores")
+      .insert({
+        ...input,
+        eh_exemplo: false,
+        criado_por: uid,
+      })
+      .select()
+      .single();
+    if (error) throw new Error(error.message);
+    return data as Vendor;
+  }
+
+  async addVendorReview(
+    vendorId: string,
+    input: { autor_nome: string; nota: number; comentario: string }
+  ): Promise<VendorReview> {
+    const { data: userRes } = await this.client.auth.getUser();
+    const uid = userRes.user?.id;
+    if (!uid) throw new Error("Faça login para avaliar um fornecedor.");
+    const { data, error } = await this.client
+      .from("avaliacoes_fornecedores")
+      .insert({
+        fornecedor_id: vendorId,
+        autor_nome: input.autor_nome.trim().slice(0, 120) || "Casal",
+        nota: Math.min(5, Math.max(1, Math.round(Number(input.nota) || 5))),
+        comentario: input.comentario.trim().slice(0, 500),
+        criado_por: uid,
+      })
+      .select()
+      .single();
+    if (error) throw new Error(error.message);
+    return data as VendorReview;
+  }
+
+  async buildFullWeddingExport(weddingId: string): Promise<WeddingFullExport> {
+    const [
+      casamentoRes,
+      eventos,
+      linha_tempo,
+      fotos,
+      fotos_convidados,
+      padrinhos,
+      paginas_extras,
+      convidados,
+      confirmacoes,
+      presentes,
+      contribuicoes,
+      gravata_contribuicoes,
+      lojas_externas,
+      recados,
+      checklist,
+      orcamento,
+      enquetes,
+      enquete_votos,
+    ] = await Promise.all([
+      this.client.from("casamentos").select("*").eq("id", weddingId).single(),
+      this.getEvents(weddingId),
+      this.getTimelineItems(weddingId),
+      this.getPhotos(weddingId),
+      this.getGuestPhotos(weddingId, true),
+      this.getPadrinhos(weddingId),
+      this.getExtraPages(weddingId, true),
+      this.getGuests(weddingId),
+      this.getRsvps(weddingId),
+      this.getGifts(weddingId),
+      this.getContributions(weddingId),
+      this.getGravataContributions(weddingId),
+      this.getExternalStores(weddingId),
+      this.getAllMessages(weddingId),
+      this.getChecklist(weddingId),
+      this.getBudgetItems(weddingId),
+      this.getPolls(weddingId),
+      this.getPollVotes(weddingId),
+    ]);
+    if (casamentoRes.error || !casamentoRes.data) {
+      throw new Error("Casamento não encontrado.");
+    }
+    return {
+      versao: "1.0",
+      exportado_em: new Date().toISOString(),
+      casamento: casamentoRes.data as Wedding,
+      eventos,
+      linha_tempo,
+      fotos,
+      fotos_convidados,
+      padrinhos,
+      paginas_extras,
+      convidados,
+      confirmacoes,
+      presentes,
+      contribuicoes,
+      gravata_contribuicoes,
+      lojas_externas,
+      recados,
+      checklist,
+      orcamento,
+      enquetes,
+      enquete_votos,
+    };
   }
 }

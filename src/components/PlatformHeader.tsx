@@ -1,4 +1,4 @@
-import { Heart, HelpCircle, LayoutDashboard, LogOut, Menu, Search, X } from "lucide-react";
+import { BookOpen, Building2, Heart, HelpCircle, LayoutDashboard, LogOut, Menu, Search, X } from "lucide-react";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../contexts/AuthContext";
@@ -34,6 +34,14 @@ export function PlatformHeader() {
           <Link to="/buscar" className="inline-flex items-center gap-1.5 hover:text-stone-950 transition">
             <Search className="w-3.5 h-3.5" aria-hidden="true" />
             Buscar casal
+          </Link>
+          <Link to="/fornecedores" className="inline-flex items-center gap-1.5 hover:text-stone-950 transition">
+            <Building2 className="w-3.5 h-3.5" aria-hidden="true" />
+            Fornecedores
+          </Link>
+          <Link to="/blog" className="inline-flex items-center gap-1.5 hover:text-stone-950 transition">
+            <BookOpen className="w-3.5 h-3.5" aria-hidden="true" />
+            Blog
           </Link>
           <Link to="/ajuda" className="inline-flex items-center gap-1.5 hover:text-stone-950 transition">
             <HelpCircle className="w-3.5 h-3.5" aria-hidden="true" />
@@ -89,6 +97,12 @@ export function PlatformHeader() {
           </Link>
           <Link to="/buscar" onClick={() => setMenuOpen(false)} className="py-1 text-stone-700">
             Buscar casal
+          </Link>
+          <Link to="/fornecedores" onClick={() => setMenuOpen(false)} className="py-1 text-stone-700">
+            Fornecedores
+          </Link>
+          <Link to="/blog" onClick={() => setMenuOpen(false)} className="py-1 text-stone-700">
+            Blog &amp; Guias
           </Link>
           <Link to="/ajuda" onClick={() => setMenuOpen(false)} className="py-1 text-stone-700">
             Central de Ajuda

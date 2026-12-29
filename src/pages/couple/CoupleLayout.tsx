@@ -1,10 +1,13 @@
 import { Heart, Lock, Menu, X } from "lucide-react";
 import { createContext, useContext, useEffect, useState } from "react";
 import { Link, NavLink, Outlet, useLocation, useParams } from "react-router-dom";
+import { MonogramBadge } from "../../components/MonogramBadge";
 import { MusicPlayer } from "../../components/MusicPlayer";
+import { WeddingIntroOverlay } from "../../components/WeddingIntroOverlay";
 import { WhatsAppShareButton } from "../../components/WhatsAppShareButton";
 import { dataService } from "../../services";
-import type { UnlockedWeddingBundle, Wedding, WeddingAccessStatus } from "../../types/wedding";
+import type { SiteLanguage, UnlockedWeddingBundle, Wedding, WeddingAccessStatus } from "../../types/wedding";
+import { normalizeSiteLanguage, SITE_LANGUAGES, tCouple, translateBuiltInPageLabel } from "../../utils/coupleI18n";
 import { formatWeddingDate, getPublicCoupleUrl } from "../../utils/format";
 import { BUILT_IN_PAGE_PATHS, getNormalizedPagesConfig } from "../../utils/pagesConfig";
 
@@ -12,6 +15,8 @@ interface CoupleContextValue {
   wedding: Wedding;
   bundle: UnlockedWeddingBundle;
   sitePassword?: string;
+  lang: SiteLanguage;
+  setLang: (lang: SiteLanguage) => void;
   reloadWedding: () => Promise<void>;
 }
 
@@ -51,6 +56,8 @@ export function CoupleLayout() {
   const [unlocking, setUnlocking] = useState(false);
   const [loading, setLoading] = useState(true);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [lang, setLangState] = useState<SiteLanguage>("pt-BR");
+  const [introDismissed, setIntroDismissed] = useState(false);
 
   async function load(explicitPassword?: string) {
     if (!slug) {
@@ -96,7 +103,39 @@ export function CoupleLayout() {
     setPasswordInput("");
     load();
     setMenuOpen(false);
+    try {
+      const seen = window.sessionStorage.getItem(`nosso_sim_intro_${slug}`) === "1";
+      setIntroDismissed(seen);
+    } catch {
+      setIntroDismissed(false);
+    }
   }, [slug]);
+
+  useEffect(() => {
+    if (!bundle?.casamento) return;
+    const w = bundle.casamento;
+    try {
+      const saved = window.sessionStorage.getItem(`nosso_sim_lang_${w.slug}`);
+      if (saved) {
+        setLangState(normalizeSiteLanguage(saved));
+        return;
+      }
+    } catch {
+      // ignore
+    }
+    setLangState(normalizeSiteLanguage(w.idioma_padrao));
+  }, [bundle?.casamento?.slug, bundle?.casamento?.idioma_padrao]);
+
+  function setLang(next: SiteLanguage) {
+    setLangState(next);
+    if (bundle?.casamento?.slug) {
+      try {
+        window.sessionStorage.setItem(`nosso_sim_lang_${bundle.casamento.slug}`, next);
+      } catch {
+        // ignore
+      }
+    }
+  }
 
   useEffect(() => {
     if (!bundle?.casamento?.id || !bundle.casamento.publicado) return;
@@ -242,10 +281,19 @@ export function CoupleLayout() {
       const sub = BUILT_IN_PAGE_PATHS[p.key];
       return {
         to: sub ? `${base}/${sub}` : base,
-        label: p.label,
+        label: translateBuiltInPageLabel(lang, p.key, p.label),
         end: p.key === "inicio"
       };
     });
+
+  const fase4NavItems = [
+    ...(wedding.album_colaborativo_ativo !== false
+      ? [{ to: `${base}/album`, label: tCouple(lang, "nav_album"), end: false }]
+      : []),
+    ...(wedding.gravata_ativa !== false
+      ? [{ to: `${base}/gravata`, label: tCouple(lang, "nav_gravata"), end: false }]
+      : []),
+  ];
 
   const extraNavItems = bundle.paginas_extras
     .filter((p) => p.visivel)
@@ -255,7 +303,10 @@ export function CoupleLayout() {
       end: false
     }));
 
-  const navItems = [...builtInNavItems, ...extraNavItems];
+  const navItems = [...builtInNavItems, ...fase4NavItems, ...extraNavItems];
+  const isLiveWallRoute = location.pathname.endsWith("/telao");
+  const enabledLangs: SiteLanguage[] =
+    wedding.idiomas_ativos && wedding.idiomas_ativos.length > 0 ? wedding.idiomas_ativos : ["pt-BR", "en", "es"];
 
   const shareText = `Você está convidado para o casamento de ${wedding.nome_1} & ${wedding.nome_2} em ${formatWeddingDate(wedding.data)}! Acesse o site para detalhes, presentes e confirmação de presença: ${getPublicCoupleUrl(wedding.slug)}`;
 
@@ -273,16 +324,45 @@ export function CoupleLayout() {
         wedding,
         bundle,
         sitePassword: sitePassword || undefined,
+        lang,
+        setLang,
         reloadWedding: () => load(sitePassword)
       }}
     >
+      {wedding.intro_animada_ativa && !introDismissed && !isLiveWallRoute && (
+        <WeddingIntroOverlay
+          wedding={wedding}
+          lang={lang}
+          onFinish={() => {
+            setIntroDismissed(true);
+            try {
+              window.sessionStorage.setItem(`nosso_sim_intro_${wedding.slug}`, "1");
+            } catch {
+              // ignore
+            }
+          }}
+        />
+      )}
       <div className="min-h-screen flex flex-col wedding-surface" style={themeStyle}>
+        {!isLiveWallRoute && (
         <header className="sticky top-0 z-30 bg-white/90 backdrop-blur border-b border-stone-200/70 text-stone-900">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-            <Link to={base} className="wedding-heading text-xl sm:text-2xl font-semibold tracking-tight truncate">
-              {wedding.nome_1}{" "}
-              <span style={{ color: wedding.cores.primaria }}>&amp;</span>{" "}
-              {wedding.nome_2}
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+            <Link to={base} className="flex items-center gap-2 wedding-heading text-lg sm:text-xl font-semibold tracking-tight truncate">
+              {wedding.monograma_ativo !== false && (
+                <MonogramBadge
+                  nome1={wedding.nome_1}
+                  nome2={wedding.nome_2}
+                  customInitials={wedding.monograma_iniciais}
+                  style={wedding.monograma_estilo ?? "classico"}
+                  primaryColor={wedding.cores.primaria}
+                  size={36}
+                />
+              )}
+              <span className="truncate">
+                {wedding.nome_1}{" "}
+                <span style={{ color: wedding.cores.primaria }}>&amp;</span>{" "}
+                {wedding.nome_2}
+              </span>
             </Link>
 
             <nav className="hidden lg:flex items-center gap-4 text-sm overflow-x-auto" aria-label="Navegação do casamento">
@@ -307,14 +387,33 @@ export function CoupleLayout() {
               ))}
             </nav>
 
-            <button
-              type="button"
-              onClick={() => setMenuOpen((v) => !v)}
-              className="lg:hidden p-2 rounded-lg hover:bg-stone-100"
-              aria-label="Menu do site"
-            >
-              {menuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-            </button>
+            <div className="flex items-center gap-2 shrink-0">
+              {enabledLangs.length > 1 && (
+                <div className="flex items-center rounded-full border border-stone-200 bg-stone-50 p-0.5 text-[11px]">
+                  {SITE_LANGUAGES.filter((l) => enabledLangs.includes(l.code)).map((l) => (
+                    <button
+                      key={l.code}
+                      type="button"
+                      onClick={() => setLang(l.code)}
+                      className={`px-2 py-0.5 rounded-full font-medium transition cursor-pointer ${
+                        lang === l.code ? "bg-stone-900 text-white" : "text-stone-600 hover:text-stone-900"
+                      }`}
+                      title={l.label}
+                    >
+                      {l.short}
+                    </button>
+                  ))}
+                </div>
+              )}
+              <button
+                type="button"
+                onClick={() => setMenuOpen((v) => !v)}
+                className="lg:hidden p-2 rounded-lg hover:bg-stone-100"
+                aria-label="Menu do site"
+              >
+                {menuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+              </button>
+            </div>
           </div>
 
           {menuOpen && (
@@ -338,6 +437,7 @@ export function CoupleLayout() {
             </nav>
           )}
         </header>
+        )}
 
         <main className="flex-1">
           <Outlet />

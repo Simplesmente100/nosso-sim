@@ -1,7 +1,11 @@
 import { HashRouter, Navigate, Route, Routes } from "react-router-dom";
 import { DemoBanner } from "./components/DemoBanner";
+import { PwaInstallPrompt } from "./components/PwaInstallPrompt";
 import { AuthProvider } from "./contexts/AuthContext";
+import { CoupleAlbumPage } from "./pages/couple/CoupleAlbumPage";
 import { CoupleEventsPage } from "./pages/couple/CoupleEventsPage";
+import { CoupleGravataPage } from "./pages/couple/CoupleGravataPage";
+import { CoupleLiveWallPage } from "./pages/couple/CoupleLiveWallPage";
 import { CoupleExtraPage } from "./pages/couple/CoupleExtraPage";
 import { CoupleGalleryPage } from "./pages/couple/CoupleGalleryPage";
 import { CoupleGiftsPage } from "./pages/couple/CoupleGiftsPage";
@@ -24,8 +28,12 @@ import { DashboardPhotosPage } from "./pages/dashboard/DashboardPhotosPage";
 import { DashboardPollsPage } from "./pages/dashboard/DashboardPollsPage";
 import { DashboardRsvpPage } from "./pages/dashboard/DashboardRsvpPage";
 import { DashboardSitePage } from "./pages/dashboard/DashboardSitePage";
+import { DashboardExportPage } from "./pages/dashboard/DashboardExportPage";
+import { DashboardPartyPage } from "./pages/dashboard/DashboardPartyPage";
 import { DashboardTeamPage } from "./pages/dashboard/DashboardTeamPage";
+import { BlogPage } from "./pages/platform/BlogPage";
 import { HelpPage } from "./pages/platform/HelpPage";
+import { VendorsPage } from "./pages/platform/VendorsPage";
 import { LandingPage } from "./pages/platform/LandingPage";
 import { LoginPage } from "./pages/platform/LoginPage";
 import { SearchPage } from "./pages/platform/SearchPage";
@@ -36,12 +44,16 @@ export function App() {
     <AuthProvider>
       <HashRouter>
         <DemoBanner />
+        <PwaInstallPrompt />
         <Routes>
           {/* Plataforma pública */}
           <Route path="/" element={<LandingPage />} />
           <Route path="/criar" element={<SignupPage />} />
           <Route path="/entrar" element={<LoginPage />} />
           <Route path="/buscar" element={<SearchPage />} />
+          <Route path="/fornecedores" element={<VendorsPage />} />
+          <Route path="/blog" element={<BlogPage />} />
+          <Route path="/blog/:slug" element={<BlogPage />} />
           <Route path="/ajuda" element={<HelpPage />} />
 
           {/* Site público do casal */}
@@ -54,6 +66,9 @@ export function App() {
             <Route path="presentes" element={<CoupleGiftsPage />} />
             <Route path="confirmar" element={<CoupleRsvpPage />} />
             <Route path="recados" element={<CoupleMessagesPage />} />
+            <Route path="album" element={<CoupleAlbumPage />} />
+            <Route path="gravata" element={<CoupleGravataPage />} />
+            <Route path="telao" element={<CoupleLiveWallPage />} />
             <Route path="pagina/:pageSlug" element={<CoupleExtraPage />} />
           </Route>
 
@@ -71,7 +86,9 @@ export function App() {
             <Route path="presentes" element={<DashboardGiftsPage />} />
             <Route path="recados" element={<DashboardMessagesPage />} />
             <Route path="convites" element={<DashboardInvitesPage />} />
+            <Route path="festa" element={<DashboardPartyPage />} />
             <Route path="equipe" element={<DashboardTeamPage />} />
+            <Route path="exportar" element={<DashboardExportPage />} />
           </Route>
 
           <Route path="*" element={<Navigate to="/" replace />} />

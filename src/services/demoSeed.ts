@@ -1,3 +1,4 @@
+import { DEMO_VENDOR_REVIEWS, DEMO_VENDORS, PRESET_TIMELINE_ITEMS } from "../data/demoVendors";
 import { getThemePreset } from "../data/themes";
 import type {
   ExternalStore,
@@ -18,7 +19,12 @@ import type {
   PollVote,
   SiteVisit,
   WeddingEvent,
-  WeddingMember
+  WeddingMember,
+  TimelineItem,
+  GuestPhoto,
+  GravataContribution,
+  Vendor,
+  VendorReview
 } from "../types/wedding";
 import { buildDefaultChecklistTasks } from "../utils/planning";
 import { DEFAULT_PAGES_CONFIG } from "../utils/pagesConfig";
@@ -51,6 +57,11 @@ export interface LocalStoreState {
   visits: SiteVisit[];
   members: WeddingMember[];
   memberInvites: MemberInvite[];
+  timelineItems: TimelineItem[];
+  guestPhotos: GuestPhoto[];
+  gravataContributions: GravataContribution[];
+  vendors: Vendor[];
+  vendorReviews: VendorReview[];
 }
 
 export function createInitialDemoState(): LocalStoreState {
@@ -604,6 +615,60 @@ export function createInitialDemoState(): LocalStoreState {
         criado_em: new Date().toISOString()
       }
     ],
-    memberInvites: []
+    memberInvites: [],
+    timelineItems: PRESET_TIMELINE_ITEMS.map((item, idx) => ({
+      ...item,
+      id: `demo-tl-${idx + 1}`,
+      casamento_id: DEMO_WEDDING_ID,
+      criado_em: new Date().toISOString(),
+    })),
+    guestPhotos: [
+      {
+        id: "demo-gphoto-1",
+        casamento_id: DEMO_WEDDING_ID,
+        nome_convidado: "Camila (Madrinha)",
+        legenda: "Brinde especial no pré-casamento! Que venha o grande dia 🥂",
+        url: "https://images.unsplash.com/photo-1522673607200-164d1b6ce486?auto=format&fit=crop&w=1000&q=80",
+        storage_path: "",
+        tamanho_bytes: 145000,
+        status: "aprovado",
+        criado_em: new Date().toISOString(),
+      },
+      {
+        id: "demo-gphoto-2",
+        casamento_id: DEMO_WEDDING_ID,
+        nome_convidado: "Rafael (Padrinho)",
+        legenda: "Bastidores da turma animada!",
+        url: "https://images.unsplash.com/photo-1519225421980-715cb0215aed?auto=format&fit=crop&w=1000&q=80",
+        storage_path: "",
+        tamanho_bytes: 132000,
+        status: "pendente",
+        criado_em: new Date().toISOString(),
+      }
+    ],
+    gravataContributions: [
+      {
+        id: "demo-gravata-1",
+        casamento_id: DEMO_WEDDING_ID,
+        nome_convidado: "Lucas & Bia",
+        valor: 100,
+        mensagem: "Para o primeiro drink na lua de mel! Parabéns ao casal!",
+        contato_convidado: "",
+        status: "confirmado",
+        criado_em: new Date().toISOString(),
+      },
+      {
+        id: "demo-gravata-2",
+        casamento_id: DEMO_WEDDING_ID,
+        nome_convidado: "Tio Sérgio",
+        valor: 150,
+        mensagem: "Caprichem na pista de dança!",
+        contato_convidado: "",
+        status: "informado",
+        criado_em: new Date().toISOString(),
+      }
+    ],
+    vendors: DEMO_VENDORS.map((v) => ({ ...v })),
+    vendorReviews: DEMO_VENDOR_REVIEWS.map((r) => ({ ...r })),
   };
 }

@@ -114,6 +114,20 @@ export interface Wedding {
   notificacoes_lidas_em?: string | null;
   orcamento_meta: number;
   orcamento_reserva_pct: number;
+  monograma_ativo?: boolean;
+  monograma_iniciais?: string;
+  monograma_estilo?: MonogramStyle;
+  intro_animada_ativa?: boolean;
+  intro_estilo?: IntroStyle;
+  idioma_padrao?: SiteLanguage;
+  idiomas_ativos?: SiteLanguage[];
+  gravata_ativa?: boolean;
+  gravata_titulo?: string;
+  gravata_descricao?: string;
+  gravata_meta?: number;
+  gravata_valores_sugeridos?: number[];
+  album_colaborativo_ativo?: boolean;
+  telao_ativo?: boolean;
   criado_em: string;
 }
 
@@ -301,6 +315,9 @@ export interface UnlockedWeddingBundle {
   lojas_externas: ExternalStore[];
   enquetes: Poll[];
   enquete_votos: PollVote[];
+  linha_tempo: TimelineItem[];
+  fotos_convidados: GuestPhoto[];
+  gravata_contribuicoes: GravataContribution[];
 }
 
 export type ChecklistStatus = "pendente" | "em_andamento" | "concluida";
@@ -400,4 +417,121 @@ export interface DashboardNotification {
   criado_em: string;
   lida: boolean;
   link: string;
+}
+
+
+// === Fase 4: Recursos avançados ===
+
+export type MonogramStyle = "classico" | "floral" | "minimalista" | "brasao" | "moderno";
+export type IntroStyle = "envelope" | "cortina" | "fade";
+export type SiteLanguage = "pt-BR" | "en" | "es";
+
+export type TimelineIcon =
+  | "sparkles"
+  | "heart"
+  | "camera"
+  | "utensils"
+  | "music"
+  | "cake"
+  | "wine"
+  | "clock";
+
+export interface TimelineItem {
+  id: string;
+  casamento_id: string;
+  hora: string;
+  titulo: string;
+  descricao: string;
+  local: string;
+  icone: TimelineIcon;
+  ordem: number;
+  criado_em: string;
+}
+
+export type GuestPhotoStatus = "pendente" | "aprovado" | "rejeitado";
+
+export interface GuestPhoto {
+  id: string;
+  casamento_id: string;
+  nome_convidado: string;
+  legenda: string;
+  url: string;
+  storage_path: string;
+  tamanho_bytes: number;
+  status: GuestPhotoStatus;
+  criado_em: string;
+}
+
+export interface GravataContribution {
+  id: string;
+  casamento_id: string;
+  nome_convidado: string;
+  valor: number;
+  mensagem: string;
+  contato_convidado: string;
+  status: ContributionStatus;
+  criado_em: string;
+}
+
+export type VendorCategory =
+  | "assessoria"
+  | "fotografia"
+  | "buffet"
+  | "espaco"
+  | "decoracao"
+  | "musica"
+  | "vestido"
+  | "doces"
+  | "outro";
+
+export type VendorPriceTier = "$" | "$$" | "$$$" | "$$$$";
+
+export interface Vendor {
+  id: string;
+  nome: string;
+  categoria: VendorCategory;
+  cidade: string;
+  estado: string;
+  faixa_preco: VendorPriceTier;
+  descricao: string;
+  site_url: string;
+  whatsapp: string;
+  instagram: string;
+  foto_url: string;
+  eh_exemplo: boolean;
+  criado_por?: string | null;
+  criado_em: string;
+}
+
+export interface VendorReview {
+  id: string;
+  fornecedor_id: string;
+  autor_nome: string;
+  nota: number;
+  comentario: string;
+  criado_por?: string | null;
+  criado_em: string;
+}
+
+export interface WeddingFullExport {
+  versao: string;
+  exportado_em: string;
+  casamento: Wedding;
+  eventos: WeddingEvent[];
+  linha_tempo: TimelineItem[];
+  fotos: Photo[];
+  fotos_convidados: GuestPhoto[];
+  padrinhos: Padrinho[];
+  paginas_extras: ExtraPage[];
+  convidados: Guest[];
+  confirmacoes: RsvpResponse[];
+  presentes: GiftItem[];
+  contribuicoes: GiftContribution[];
+  gravata_contribuicoes: GravataContribution[];
+  lojas_externas: ExternalStore[];
+  recados: GuestMessage[];
+  checklist: ChecklistTask[];
+  orcamento: BudgetItem[];
+  enquetes: Poll[];
+  enquete_votos: PollVote[];
 }

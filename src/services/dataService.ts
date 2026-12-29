@@ -26,7 +26,14 @@ import type {
   PollVote,
   SiteVisit,
   WeddingEvent,
-  WeddingMember
+  WeddingMember,
+  TimelineItem,
+  GuestPhoto,
+  GuestPhotoStatus,
+  GravataContribution,
+  Vendor,
+  VendorReview,
+  WeddingFullExport
 } from "../types/wedding";
 import type { ParsedGuestRow } from "../utils/guestCsv";
 
@@ -200,4 +207,41 @@ export interface DataService {
   acceptMemberInvite(inviteId: string): Promise<string>;
   updateMemberRole(weddingId: string, userId: string, papel: MemberRole): Promise<void>;
   removeMember(weddingId: string, userId: string): Promise<void>;
+
+  // Fase 4 — Linha do tempo, Álbum colaborativo, Gravata digital, Fornecedores, Exportação
+  getTimelineItems(weddingId: string): Promise<TimelineItem[]>;
+  saveTimelineItem(
+    weddingId: string,
+    item: Omit<TimelineItem, "id" | "casamento_id" | "criado_em"> & { id?: string }
+  ): Promise<TimelineItem>;
+  deleteTimelineItem(id: string): Promise<void>;
+  applyPresetTimeline(weddingId: string): Promise<TimelineItem[]>;
+
+  getGuestPhotos(weddingId: string, includeAll?: boolean): Promise<GuestPhoto[]>;
+  submitGuestPhoto(
+    weddingId: string,
+    input: { nome_convidado: string; legenda?: string; file?: Blob; dataUrl?: string; sizeBytes?: number },
+    sitePassword?: string
+  ): Promise<GuestPhoto>;
+  updateGuestPhotoStatus(id: string, status: GuestPhotoStatus): Promise<GuestPhoto>;
+  deleteGuestPhoto(photo: GuestPhoto): Promise<void>;
+
+  getGravataContributions(weddingId: string): Promise<GravataContribution[]>;
+  submitGravataContribution(
+    weddingId: string,
+    input: { nome_convidado: string; valor: number; mensagem?: string; contato_convidado?: string },
+    sitePassword?: string
+  ): Promise<GravataContribution>;
+  updateGravataStatus(id: string, status: ContributionStatus): Promise<GravataContribution>;
+  deleteGravataContribution(id: string): Promise<void>;
+
+  getVendors(): Promise<Vendor[]>;
+  getVendorReviews(vendorId?: string): Promise<VendorReview[]>;
+  addVendor(input: Omit<Vendor, "id" | "eh_exemplo" | "criado_por" | "criado_em">): Promise<Vendor>;
+  addVendorReview(
+    vendorId: string,
+    input: { autor_nome: string; nota: number; comentario: string }
+  ): Promise<VendorReview>;
+
+  buildFullWeddingExport(weddingId: string): Promise<WeddingFullExport>;
 }
