@@ -1,0 +1,62 @@
+import { HashRouter, Navigate, Route, Routes } from "react-router-dom";
+import { DemoBanner } from "./components/DemoBanner";
+import { AuthProvider } from "./contexts/AuthContext";
+import { CoupleEventsPage } from "./pages/couple/CoupleEventsPage";
+import { CoupleGalleryPage } from "./pages/couple/CoupleGalleryPage";
+import { CoupleGiftsPage } from "./pages/couple/CoupleGiftsPage";
+import { CoupleHomePage } from "./pages/couple/CoupleHomePage";
+import { CoupleLayout } from "./pages/couple/CoupleLayout";
+import { CoupleMessagesPage } from "./pages/couple/CoupleMessagesPage";
+import { CoupleRsvpPage } from "./pages/couple/CoupleRsvpPage";
+import { CoupleStoryPage } from "./pages/couple/CoupleStoryPage";
+import { DashboardGiftsPage } from "./pages/dashboard/DashboardGiftsPage";
+import { DashboardLayout } from "./pages/dashboard/DashboardLayout";
+import { DashboardMessagesPage } from "./pages/dashboard/DashboardMessagesPage";
+import { DashboardOverviewPage } from "./pages/dashboard/DashboardOverviewPage";
+import { DashboardPhotosPage } from "./pages/dashboard/DashboardPhotosPage";
+import { DashboardRsvpPage } from "./pages/dashboard/DashboardRsvpPage";
+import { DashboardSitePage } from "./pages/dashboard/DashboardSitePage";
+import { LandingPage } from "./pages/platform/LandingPage";
+import { LoginPage } from "./pages/platform/LoginPage";
+import { SearchPage } from "./pages/platform/SearchPage";
+import { SignupPage } from "./pages/platform/SignupPage";
+
+export function App() {
+  return (
+    <AuthProvider>
+      <HashRouter>
+        <DemoBanner />
+        <Routes>
+          {/* Plataforma pública */}
+          <Route path="/" element={<LandingPage />} />
+          <Route path="/criar" element={<SignupPage />} />
+          <Route path="/entrar" element={<LoginPage />} />
+          <Route path="/buscar" element={<SearchPage />} />
+
+          {/* Site público do casal */}
+          <Route path="/casal/:slug" element={<CoupleLayout />}>
+            <Route index element={<CoupleHomePage />} />
+            <Route path="historia" element={<CoupleStoryPage />} />
+            <Route path="evento" element={<CoupleEventsPage />} />
+            <Route path="fotos" element={<CoupleGalleryPage />} />
+            <Route path="presentes" element={<CoupleGiftsPage />} />
+            <Route path="confirmar" element={<CoupleRsvpPage />} />
+            <Route path="recados" element={<CoupleMessagesPage />} />
+          </Route>
+
+          {/* Painel do casal */}
+          <Route path="/painel" element={<DashboardLayout />}>
+            <Route index element={<DashboardOverviewPage />} />
+            <Route path="site" element={<DashboardSitePage />} />
+            <Route path="fotos" element={<DashboardPhotosPage />} />
+            <Route path="confirmacoes" element={<DashboardRsvpPage />} />
+            <Route path="presentes" element={<DashboardGiftsPage />} />
+            <Route path="recados" element={<DashboardMessagesPage />} />
+          </Route>
+
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </HashRouter>
+    </AuthProvider>
+  );
+}
