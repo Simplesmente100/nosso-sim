@@ -1,10 +1,8 @@
 import { Download, Sparkles } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { SiteQrCodeCard } from "../../components/SiteQrCodeCard";
-import { WhatsAppShareButton } from "../../components/WhatsAppShareButton";
+import { READY_TEXTS } from "../../data/readyTexts";
 import { dataService } from "../../services";
 import type { WeddingEvent } from "../../types/wedding";
-import { formatWeddingDate, getPublicCoupleUrl } from "../../utils/format";
 import {
   renderInviteToCanvas,
   type InviteFormat,
@@ -12,6 +10,29 @@ import {
   type InviteStyle
 } from "../../utils/inviteCanvas";
 import { useDashboard } from "./DashboardLayout";
+
+const KIND_DEFAULTS: Record<InviteKind, { headline: string; subtitle: string; footerNote: string }> = {
+  save_the_date: {
+    headline: "Save the Date",
+    subtitle: "Reserve esta data especial no seu calendário! Em breve enviaremos todos os detalhes.",
+    footerNote: "Acesse nosso site para acompanhar a contagem regressiva"
+  },
+  convite: {
+    headline: "Convite de Casamento",
+    subtitle: "Com muita alegria, convidamos você para celebrar o dia mais especial das nossas vidas.",
+    footerNote: "Confirme sua presença pelo QR Code ou no link abaixo"
+  },
+  evento: {
+    headline: "Você é nosso convidado",
+    subtitle: "Venha celebrar esse momento especial conosco antes do grande dia!",
+    footerNote: "Confira mais detalhes no nosso site"
+  },
+  adiamento: {
+    headline: "Comunicado de Nova Data",
+    subtitle: "Nosso amor continua firme e decidimos remarcar a data para celebrarmos juntos da melhor forma.",
+    footerNote: "Todos os detalhes atualizados estão no nosso site"
+  }
+};
 
 export function DashboardInvitesPage() {
   const { wedding } = useDashboard();
@@ -21,151 +42,237 @@ export function DashboardInvitesPage() {
   const [kind, setKind] = useState<InviteKind>("save_the_date");
   const [style, setStyle] = useState<InviteStyle>("moldura");
   const [format, setFormat] = useState<InviteFormat>("feed");
-  const [headline, setHeadline] = useState("Save the Date");
-  const [subtitle, setSubtitle] = useState("Reserve esta data especial para celebrar o nosso amor!");
-  const [footerNote, setFooterNote] = useState("Confirme sua presença e veja a lista de presentes:");
+  const [headline, setHeadline] = useState(KIND_DEFAULTS.save_the_date.headline);
+  const [subtitle, setSubtitle] = useState(KIND_DEFAULTS.save_the_date.subtitle);
+  const [footerNote, setFooterNote] = useState(KIND_DEFAULTS.save_the_date.footerNote);
   const [includeQr, setIncludeQr] = useState(true);
+  const [selectedEventId, setSelectedEventId] = useState("");
+  const [novaData, setNovaData] = useState(wedding.data);
+  const [novaHora, setNovaHora] = useState(wedding.hora);
+
+  const adiamentoTemplates = READY_TEXTS.filter((t) => t.categoria === "adiamento");
 
   useEffect(() => {
-    dataService.getEvents(wedding.id).then(setEvents);
+    void dataService.getEvents(wedding.id).then((list) => {
+      setEvents(list);
+      const preWedding = list.find((e) => e.tipo !== "cerimonia" && e.tipo !== "festa") ?? list[0];
+      if (preWedding) setSelectedEventId(preWedding.id);
+    });
   }, [wedding.id]);
 
-  function handleKindChange(next: InviteKind) {
+  const handleKindChange = (next: InviteKind) => {
     setKind(next);
-    if (next === "save_the_date") {
-      setHeadline("Save the Date");
-      setSubtitle("Reserve esta data especial para celebrar o nosso amor!");
-    } else {
-      setHeadline("Convite de Casamento");
-      setSubtitle("Com a bênção de Deus e de nossas famílias, convidamos você para o nosso casamento.");
-    }
-  }
+    setHeadline(KIND_DEFAULTS[next].headline);
+    setSubtitle(KIND_DEFAULTS[next].subtitle);
+    setFooterNote(KIND_DEFAULTS[next].footerNote);
+  };
 
   useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    renderInviteToCanvas(canvas, wedding, events, {
+    if (!canvasRef.current) return;
+    void renderInviteToCanvas(canvasRef.current, wedding, events, {
       kind,
       style,
       format,
       headline,
       subtitle,
       footerNote,
-      includeQr
+      includeQr,
+      eventId: selectedEventId || undefined,
+      novaData,
+      novaHora
     });
-  }, [wedding, events, kind, style, format, headline, subtitle, footerNote, includeQr]);
+  }, [wedding, events, kind, style, format, headline, subtitle, footerNote, includeQr, selectedEventId, novaData, novaHora]);
 
-  function handleDownloadPng() {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const url = canvas.toDataURL("image/png");
+  const handleDownload = () => {
+    if (!canvasRef.current) return;
+    const url = canvasRef.current.toDataURL("image/png");
     const a = document.createElement("a");
     a.href = url;
     a.download = `${kind}-${wedding.slug}-${format}.png`;
     a.click();
-  }
-
-  const publicUrl = getPublicCoupleUrl(wedding.slug);
-  const shareText = `${headline}: ${wedding.nome_1} & ${wedding.nome_2} em ${formatWeddingDate(wedding.data)}! Acesse nosso site: ${publicUrl}`;
+  };
 
   return (
-    <div className="space-y-8">
-      <div>
-        <h1 className="font-serif-display text-3xl font-semibold text-stone-900">
-          Save the Date, Convite Digital &amp; QR Code
-        </h1>
-        <p className="text-sm text-stone-600 mt-1">
-          Personalize e baixe imagens em alta resolução (PNG) para enviar pelo WhatsApp ou imprimir.
-        </p>
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 className="font-serif text-3xl font-semibold text-stone-900">
+            Editor de Convites &amp; Comunicados
+          </h1>
+          <p className="text-sm text-stone-600 mt-1">
+            Crie Save the Date, convite oficial, convites de chá/eventos pré-casamento e comunicado de adiamento em PNG com QR Code.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={handleDownload}
+          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#B08D57] text-white text-sm font-medium hover:bg-[#997845]"
+        >
+          <Download className="w-4 h-4" />
+          Baixar imagem PNG
+        </button>
       </div>
-
-      <SiteQrCodeCard slug={wedding.slug} coupleNames={`${wedding.nome_1} & ${wedding.nome_2}`} />
 
       <div className="grid lg:grid-cols-2 gap-6 items-start">
         <div className="rounded-3xl bg-white border border-stone-200 p-6 space-y-4">
-          <h2 className="font-semibold text-stone-900 text-base flex items-center gap-2">
-            <Sparkles className="w-4 h-4 text-[#B08D57]" />
-            Personalizar arte
-          </h2>
-
-          <div className="grid grid-cols-2 gap-2">
-            <button
-              type="button"
-              onClick={() => handleKindChange("save_the_date")}
-              className={`py-2.5 rounded-xl text-xs font-semibold border transition ${
-                kind === "save_the_date"
-                  ? "bg-[#B08D57] text-white border-transparent"
-                  : "bg-white text-stone-700 border-stone-300"
-              }`}
-            >
-              Save the Date
-            </button>
-            <button
-              type="button"
-              onClick={() => handleKindChange("convite")}
-              className={`py-2.5 rounded-xl text-xs font-semibold border transition ${
-                kind === "convite"
-                  ? "bg-[#B08D57] text-white border-transparent"
-                  : "bg-white text-stone-700 border-stone-300"
-              }`}
-            >
-              Convite Digital
-            </button>
-          </div>
-
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="block text-xs font-medium text-stone-700 mb-1">Estilo</label>
-              <select
-                value={style}
-                onChange={(e) => setStyle(e.target.value as InviteStyle)}
-                className="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm bg-white"
-              >
-                <option value="moldura">Clássico Moldura</option>
-                <option value="editorial">Editorial</option>
-                <option value="minimalista">Minimalista</option>
-              </select>
-            </div>
-            <div>
-              <label className="block text-xs font-medium text-stone-700 mb-1">Formato</label>
-              <select
-                value={format}
-                onChange={(e) => setFormat(e.target.value as InviteFormat)}
-                className="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm bg-white"
-              >
-                <option value="feed">Feed / WhatsApp (4:5)</option>
-                <option value="stories">Stories / Status (9:16)</option>
-              </select>
+          <div>
+            <label className="block text-xs font-medium text-stone-600 mb-2">Tipo de arte</label>
+            <div className="grid grid-cols-2 gap-2">
+              {([
+                ["save_the_date", "Save the Date"],
+                ["convite", "Convite Oficial"],
+                ["evento", "Evento Pré-Casamento"],
+                ["adiamento", "Comunicado de Adiamento"]
+              ] as const).map(([k, label]) => (
+                <button
+                  key={k}
+                  type="button"
+                  onClick={() => handleKindChange(k)}
+                  className={`px-3 py-2 rounded-xl text-xs font-medium border transition ${
+                    kind === k
+                      ? "bg-stone-900 text-white border-stone-900"
+                      : "bg-white text-stone-700 border-stone-200 hover:bg-stone-50"
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-stone-700 mb-1">Título superior</label>
+            <label className="block text-xs font-medium text-stone-600 mb-2">Modelo visual (6 estilos)</label>
+            <div className="grid grid-cols-3 gap-2">
+              {([
+                ["moldura", "Moldura"],
+                ["editorial", "Editorial"],
+                ["minimalista", "Minimalista"],
+                ["botanico", "Botânico"],
+                ["dourado", "Dourado"],
+                ["noturno", "Noturno"]
+              ] as const).map(([s, label]) => (
+                <button
+                  key={s}
+                  type="button"
+                  onClick={() => setStyle(s)}
+                  className={`px-3 py-2 rounded-xl text-xs font-medium border transition ${
+                    style === s
+                      ? "bg-[#B08D57] text-white border-[#B08D57]"
+                      : "bg-white text-stone-700 border-stone-200 hover:bg-stone-50"
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-xs font-medium text-stone-600 mb-2">Formato</label>
+            <div className="flex gap-2">
+              <button
+                type="button"
+                onClick={() => setFormat("feed")}
+                className={`flex-1 py-2 rounded-xl text-xs font-medium border ${
+                  format === "feed" ? "bg-stone-900 text-white border-stone-900" : "border-stone-200 text-stone-700"
+                }`}
+              >
+                Feed / WhatsApp (4:5)
+              </button>
+              <button
+                type="button"
+                onClick={() => setFormat("stories")}
+                className={`flex-1 py-2 rounded-xl text-xs font-medium border ${
+                  format === "stories" ? "bg-stone-900 text-white border-stone-900" : "border-stone-200 text-stone-700"
+                }`}
+              >
+                Stories (9:16)
+              </button>
+            </div>
+          </div>
+
+          {kind === "evento" && events.length > 0 && (
+            <div>
+              <label className="block text-xs font-medium text-stone-600 mb-1">Evento</label>
+              <select
+                value={selectedEventId}
+                onChange={(e) => setSelectedEventId(e.target.value)}
+                className="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm bg-white"
+              >
+                {events.map((ev) => (
+                  <option key={ev.id} value={ev.id}>
+                    {ev.nome} ({ev.data})
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
+
+          {kind === "adiamento" && (
+            <div className="space-y-3 rounded-2xl bg-amber-50/70 border border-amber-200 p-4">
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-medium text-stone-600 mb-1">Nova data</label>
+                  <input
+                    type="date"
+                    value={novaData}
+                    onChange={(e) => setNovaData(e.target.value)}
+                    className="w-full rounded-xl border border-stone-300 bg-white px-3 py-1.5 text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-stone-600 mb-1">Novo horário</label>
+                  <input
+                    type="time"
+                    value={novaHora}
+                    onChange={(e) => setNovaHora(e.target.value)}
+                    className="w-full rounded-xl border border-stone-300 bg-white px-3 py-1.5 text-sm"
+                  />
+                </div>
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {adiamentoTemplates.map((tpl) => (
+                  <button
+                    key={tpl.id}
+                    type="button"
+                    onClick={() => setSubtitle(tpl.texto)}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white border border-amber-300 text-[11px] text-amber-900 hover:bg-amber-100"
+                  >
+                    <Sparkles className="w-3 h-3" />
+                    Usar texto: {tpl.titulo}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          <div>
+            <label className="block text-xs font-medium text-stone-600 mb-1">Título superior</label>
             <input
               type="text"
               value={headline}
               onChange={(e) => setHeadline(e.target.value)}
-              className="w-full rounded-xl border border-stone-300 px-3.5 py-2 text-sm"
+              className="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-stone-700 mb-1">Frase do convite</label>
+            <label className="block text-xs font-medium text-stone-600 mb-1">Mensagem principal</label>
             <textarea
-              rows={2}
+              rows={3}
               value={subtitle}
               onChange={(e) => setSubtitle(e.target.value)}
-              className="w-full rounded-xl border border-stone-300 px-3.5 py-2 text-sm"
+              className="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-stone-700 mb-1">Texto do rodapé</label>
+            <label className="block text-xs font-medium text-stone-600 mb-1">Rodapé</label>
             <input
               type="text"
               value={footerNote}
               onChange={(e) => setFooterNote(e.target.value)}
-              className="w-full rounded-xl border border-stone-300 px-3.5 py-2 text-sm"
+              className="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm"
             />
           </div>
 
@@ -174,29 +281,16 @@ export function DashboardInvitesPage() {
               type="checkbox"
               checked={includeQr}
               onChange={(e) => setIncludeQr(e.target.checked)}
-              className="rounded border-stone-300"
+              className="rounded accent-[#B08D57]"
             />
-            Incluir QR Code do site na imagem
+            Incluir QR Code apontando para o site do casal
           </label>
-
-          <div className="flex flex-wrap gap-2 pt-2">
-            <button
-              type="button"
-              onClick={handleDownloadPng}
-              className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-[#B08D57] text-white text-xs font-semibold hover:bg-[#997845] transition"
-            >
-              <Download className="w-4 h-4" />
-              Baixar imagem (PNG)
-            </button>
-            <WhatsAppShareButton text={shareText} label="Enviar texto no WhatsApp" />
-          </div>
         </div>
 
-        <div className="rounded-3xl bg-white border border-stone-200 p-4 flex flex-col items-center gap-3">
-          <p className="text-xs font-medium text-stone-500">Pré-visualização em tempo real</p>
+        <div className="rounded-3xl bg-white border border-stone-200 p-4 flex flex-col items-center">
           <canvas
             ref={canvasRef}
-            className="w-full max-w-sm rounded-2xl shadow-sm border border-stone-200"
+            className="w-full max-w-[380px] h-auto rounded-2xl shadow-md border border-stone-100"
           />
         </div>
       </div>

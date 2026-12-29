@@ -1,208 +1,429 @@
 import {
+  BarChart3,
+  Bell,
   CalendarCheck2,
-  Camera,
   Check,
+  CheckCheck,
   Copy,
-  ExternalLink,
+  Eye,
   Gift,
-  Lock,
+  ListChecks,
+  Mail,
   MessageSquareHeart,
-  QrCode,
-  Users
+  Share2,
+  Wallet
 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { Countdown } from "../../components/Countdown";
 import { SiteQrCodeCard } from "../../components/SiteQrCodeCard";
-import { WhatsAppShareButton } from "../../components/WhatsAppShareButton";
 import { dataService } from "../../services";
-import type { GiftContribution, Guest, GuestMessage, Photo, RsvpResponse } from "../../types/wedding";
-import { formatCurrency, formatWeddingDate, getPublicCoupleUrl } from "../../utils/format";
+import type {
+  BudgetItem,
+  ChecklistTask,
+  GiftContribution,
+  GuestMessage,
+  Poll,
+  PollVote,
+  RsvpResponse,
+  SiteVisit
+} from "../../types/wedding";
+import { buildWhatsAppShareUrl, formatCurrency, formatWeddingDate, getPublicCoupleUrl } from "../../utils/format";
+import { buildDashboardNotifications, calculateBudgetSummary } from "../../utils/planning";
 import { useDashboard } from "./DashboardLayout";
 
 export function DashboardOverviewPage() {
-  const { wedding } = useDashboard();
+  const { wedding, updateWeddingState } = useDashboard();
   const [rsvps, setRsvps] = useState<RsvpResponse[]>([]);
-  const [guests, setGuests] = useState<Guest[]>([]);
   const [messages, setMessages] = useState<GuestMessage[]>([]);
   const [contributions, setContributions] = useState<GiftContribution[]>([]);
-  const [photos, setPhotos] = useState<Photo[]>([]);
+  const [checklist, setChecklist] = useState<ChecklistTask[]>([]);
+  const [budget, setBudget] = useState<BudgetItem[]>([]);
+  const [polls, setPolls] = useState<Poll[]>([]);
+  const [votes, setVotes] = useState<PollVote[]>([]);
+  const [visits, setVisits] = useState<SiteVisit[]>([]);
   const [copied, setCopied] = useState(false);
-
-  useEffect(() => {
-    Promise.all([
-      dataService.getRsvps(wedding.id),
-      dataService.getGuests(wedding.id),
-      dataService.getAllMessages(wedding.id),
-      dataService.getContributions(wedding.id),
-      dataService.getPhotos(wedding.id)
-    ]).then(([r, g, m, c, p]) => {
-      setRsvps(r);
-      setGuests(g);
-      setMessages(m);
-      setContributions(c);
-      setPhotos(p);
-    });
-  }, [wedding.id]);
+  const [notifEmail, setNotifEmail] = useState(wedding.notificacoes_email || "");
+  const [savingEmail, setSavingEmail] = useState(false);
 
   const publicUrl = getPublicCoupleUrl(wedding.slug);
-  const confirmedGuests = rsvps.filter((r) => r.vai_comparecer);
-  const totalPeople = confirmedGuests.reduce((acc, r) => acc + r.adultos + r.criancas, 0);
-  const pendingMessages = messages.filter((m) => m.status === "pendente").length;
-  const totalConfirmedGifts = contributions
-    .filter((c) => c.status === "confirmado")
-    .reduce((acc, c) => acc + c.valor, 0);
-  const totalPendingGifts = contributions
-    .filter((c) => c.status === "informado")
-    .reduce((acc, c) => acc + c.valor, 0);
 
-  async function handleCopyLink() {
-    try {
-      await navigator.clipboard.writeText(publicUrl);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch {
-      // ignore
+  useEffect(() => {
+    let active = true;
+    Promise.all([
+      dataService.getRsvps(wedding.id),
+      dataService.getAllMessages(wedding.id),
+      dataService.getContributions(wedding.id),
+      dataService.getChecklist(wedding.id),
+      dataService.getBudgetItems(wedding.id),
+      dataService.getPolls(wedding.id),
+      dataService.getPollVotes(wedding.id),
+      dataService.getVisits(wedding.id)
+    ]).then(([r, m, c, ch, b, p, v, vis]) => {
+      if (!active) return;
+      setRsvps(r);
+      setMessages(m);
+      setContributions(c);
+      setChecklist(ch);
+      setBudget(b);
+      setPolls(p);
+      setVotes(v);
+      setVisits(vis);
+    });
+    return () => {
+      active = false;
+    };
+  }, [wedding.id]);
+
+  const confirmedPeople = rsvps
+    .filter((r) => r.vai_comparecer)
+    .reduce((acc, r) => acc + r.adultos + r.criancas, 0);
+  const declinedCount = rsvps.filter((r) => !r.vai_comparecer).length;
+  const totalGiftsValue = contributions.reduce(
+    (acc, c) => acc + (Number(c.valor) || 0) + (Number(c.valor_extra) || 0),
+    0
+  );
+  const pendingMessages = messages.filter((m) => m.status === "pendente").length;
+  const totalVisits = visits.reduce((acc, v) => acc + v.visitas, 0);
+
+  const visitsByPage = useMemo(() => {
+    const map = new Map<string, number>();
+    for (const v of visits) {
+      map.set(v.pagina, (map.get(v.pagina) ?? 0) + v.visitas);
     }
-  }
+    return Array.from(map.entries())
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 6);
+  }, [visits]);
+
+  const checklistPct = useMemo(() => {
+    if (checklist.length === 0) return 0;
+    const done = checklist.filter((t) => t.status === "concluida").length;
+    return Math.round((done / checklist.length) * 100);
+  }, [checklist]);
+
+  const budgetSummary = useMemo(
+    () =>
+      calculateBudgetSummary(
+        budget,
+        wedding.orcamento_meta,
+        wedding.orcamento_reserva_pct,
+        wedding.data
+      ),
+    [budget, wedding.orcamento_meta, wedding.orcamento_reserva_pct, wedding.data]
+  );
+
+  const notifications = useMemo(
+    () =>
+      buildDashboardNotifications({
+        rsvps,
+        messages,
+        contributions,
+        votes,
+        polls,
+        readAt: wedding.notificacoes_lidas_em
+      }),
+    [rsvps, messages, contributions, votes, polls, wedding.notificacoes_lidas_em]
+  );
+
+  const handleCopy = async () => {
+    await navigator.clipboard.writeText(publicUrl);
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 2000);
+  };
+
+  const handleMarkAllRead = async () => {
+    const updated = await dataService.updateWedding(wedding.id, {
+      notificacoes_lidas_em: new Date().toISOString()
+    });
+    updateWeddingState(updated);
+  };
+
+  const handleSaveNotifEmail = async () => {
+    setSavingEmail(true);
+    try {
+      const updated = await dataService.updateWedding(wedding.id, {
+        notificacoes_email: notifEmail.trim()
+      });
+      updateWeddingState(updated);
+    } finally {
+      setSavingEmail(false);
+    }
+  };
+
+  const mailtoSummaryHref = useMemo(() => {
+    const to = encodeURIComponent(notifEmail.trim());
+    const subject = encodeURIComponent(`Resumo do casamento ${wedding.nome_1} & ${wedding.nome_2}`);
+    const body = encodeURIComponent(
+      [
+        `Resumo atualizado — ${wedding.nome_1} & ${wedding.nome_2} (${formatWeddingDate(wedding.data)})`,
+        `• Visitas ao site: ${totalVisits}`,
+        `• Presenças confirmadas: ${confirmedPeople} pessoa(s) (${declinedCount} recusa(s))`,
+        `• Presentes via PIX: ${formatCurrency(totalGiftsValue)} (${contributions.length} contribuição(ões))`,
+        `• Recados pendentes: ${pendingMessages}`,
+        `• Checklist concluído: ${checklistPct}%`,
+        `• Orçamento pago: ${formatCurrency(budgetSummary.pago)} de ${formatCurrency(budgetSummary.contratado || budgetSummary.previsto)}`,
+        `Site: ${publicUrl}`
+      ].join("\n")
+    );
+    return `mailto:${to}?subject=${subject}&body=${body}`;
+  }, [
+    notifEmail,
+    wedding,
+    totalVisits,
+    confirmedPeople,
+    declinedCount,
+    totalGiftsValue,
+    contributions.length,
+    pendingMessages,
+    checklistPct,
+    budgetSummary,
+    publicUrl
+  ]);
 
   return (
     <div className="space-y-8">
-      <div className="rounded-3xl bg-white border border-stone-200 p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-        <div className="space-y-2">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs uppercase tracking-[0.2em] font-semibold text-[#B08D57]">
-              Painel do Casal
-            </span>
-            {wedding.protegido_senha && (
-              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-stone-100 text-stone-700 text-[11px] font-medium">
-                <Lock className="w-3 h-3" />
-                Site com senha
-              </span>
-            )}
-            {wedding.rsvp_fechado && (
-              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 text-[11px] font-medium">
-                RSVP fechado
-              </span>
-            )}
-          </div>
-          <h1 className="font-serif-display text-3xl sm:text-4xl font-semibold text-stone-900">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <p className="text-xs uppercase tracking-[0.2em] text-[#B08D57] font-semibold">
+            Painel de Planejamento
+          </p>
+          <h1 className="font-serif-display text-3xl sm:text-4xl font-semibold text-stone-900 mt-1">
             {wedding.nome_1} &amp; {wedding.nome_2}
           </h1>
-          <p className="text-sm text-stone-600">{formatWeddingDate(wedding.data)}</p>
-          <div className="flex flex-wrap gap-2 pt-2">
-            <Link
-              to={`/casal/${wedding.slug}`}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#B08D57] text-white text-xs font-semibold hover:bg-[#997845] transition"
-            >
-              Abrir site
-              <ExternalLink className="w-3.5 h-3.5" />
-            </Link>
-            <button
-              type="button"
-              onClick={handleCopyLink}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-stone-300 text-stone-700 text-xs font-medium hover:bg-stone-50"
-            >
-              {copied ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
-              {copied ? "Copiado!" : "Copiar link"}
-            </button>
-            <WhatsAppShareButton
-              text={`Nosso site de casamento já está no ar! Acesse: ${publicUrl}`}
-              label="Enviar no WhatsApp"
-            />
-          </div>
+          <p className="text-sm text-stone-600 mt-1">
+            {formatWeddingDate(wedding.data)}
+            {wedding.hora ? ` às ${wedding.hora}` : ""} •{" "}
+            {wedding.publicado ? "Site publicado" : "Rascunho privado"}
+          </p>
         </div>
 
-        <Countdown date={wedding.data} time={wedding.hora} accentColor={wedding.cores.primaria} />
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => void handleCopy()}
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-stone-300 bg-white text-stone-700 text-xs font-medium hover:bg-stone-50"
+          >
+            {copied ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
+            {copied ? "Link copiado!" : "Copiar link"}
+          </button>
+          <a
+            href={buildWhatsAppShareUrl(
+              `Oi! Nosso site de casamento já está no ar 💕 Confira os detalhes e confirme sua presença: ${publicUrl}`
+            )}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-emerald-600 text-white text-xs font-medium hover:bg-emerald-700"
+          >
+            <Share2 className="w-3.5 h-3.5" />
+            WhatsApp
+          </a>
+        </div>
       </div>
 
-      {/* KPIs */}
+      {/* KPIs principais */}
       <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="rounded-3xl bg-white border border-stone-200 p-5">
+          <div className="flex items-center justify-between text-stone-500 text-xs">
+            <span>Visitas ao site</span>
+            <Eye className="w-4 h-4 text-[#B08D57]" />
+          </div>
+          <p className="text-3xl font-semibold text-stone-900 mt-2">{totalVisits}</p>
+          <p className="text-xs text-stone-500 mt-1">
+            {votes.length} voto(s) em {polls.length} enquete(s)
+          </p>
+        </div>
+
         <Link
           to="/painel/confirmacoes"
-          className="rounded-3xl bg-white border border-stone-200 p-5 hover:border-[#B08D57]/60 transition space-y-2"
+          className="rounded-3xl bg-white border border-stone-200 p-5 hover:border-[#B08D57] transition"
         >
           <div className="flex items-center justify-between text-stone-500 text-xs">
-            <span>Confirmados</span>
+            <span>Presenças confirmadas</span>
             <CalendarCheck2 className="w-4 h-4 text-[#B08D57]" />
           </div>
-          <p className="text-3xl font-bold text-stone-900">{totalPeople}</p>
-          <p className="text-xs text-stone-500">
-            {confirmedGuests.length} confirmações • {guests.length} na lista
+          <p className="text-3xl font-semibold text-stone-900 mt-2">{confirmedPeople}</p>
+          <p className="text-xs text-stone-500 mt-1">
+            {rsvps.length} respostas ({declinedCount} recusas)
           </p>
         </Link>
 
         <Link
           to="/painel/presentes"
-          className="rounded-3xl bg-white border border-stone-200 p-5 hover:border-[#B08D57]/60 transition space-y-2"
+          className="rounded-3xl bg-white border border-stone-200 p-5 hover:border-[#B08D57] transition"
         >
           <div className="flex items-center justify-between text-stone-500 text-xs">
-            <span>Presentes PIX</span>
+            <span>Presentes via PIX</span>
             <Gift className="w-4 h-4 text-[#B08D57]" />
           </div>
-          <p className="text-2xl font-bold text-stone-900">{formatCurrency(totalConfirmedGifts)}</p>
-          <p className="text-xs text-stone-500">
-            + {formatCurrency(totalPendingGifts)} aguardando conferência
+          <p className="text-3xl font-semibold text-stone-900 mt-2">
+            {formatCurrency(totalGiftsValue)}
+          </p>
+          <p className="text-xs text-stone-500 mt-1">
+            {contributions.length} contribuição(ões)
           </p>
         </Link>
 
         <Link
           to="/painel/recados"
-          className="rounded-3xl bg-white border border-stone-200 p-5 hover:border-[#B08D57]/60 transition space-y-2"
+          className="rounded-3xl bg-white border border-stone-200 p-5 hover:border-[#B08D57] transition"
         >
           <div className="flex items-center justify-between text-stone-500 text-xs">
-            <span>Recados</span>
+            <span>Recados dos convidados</span>
             <MessageSquareHeart className="w-4 h-4 text-[#B08D57]" />
           </div>
-          <p className="text-3xl font-bold text-stone-900">{messages.length}</p>
-          <p className="text-xs text-stone-500">{pendingMessages} aguardando aprovação</p>
-        </Link>
-
-        <Link
-          to="/painel/fotos"
-          className="rounded-3xl bg-white border border-stone-200 p-5 hover:border-[#B08D57]/60 transition space-y-2"
-        >
-          <div className="flex items-center justify-between text-stone-500 text-xs">
-            <span>Fotos &amp; Vídeos</span>
-            <Camera className="w-4 h-4 text-[#B08D57]" />
-          </div>
-          <p className="text-3xl font-bold text-stone-900">{photos.length}</p>
-          <p className="text-xs text-stone-500">{wedding.videos.length} vídeo(s) publicados</p>
+          <p className="text-3xl font-semibold text-stone-900 mt-2">{messages.length}</p>
+          <p className="text-xs text-stone-500 mt-1">
+            {pendingMessages > 0 ? `${pendingMessages} aguardando aprovação` : "Tudo moderado"}
+          </p>
         </Link>
       </div>
 
-      {/* QR Code & Quick Actions */}
-      <div className="grid lg:grid-cols-3 gap-5">
-        <div className="lg:col-span-2">
-          <SiteQrCodeCard slug={wedding.slug} coupleNames={`${wedding.nome_1} & ${wedding.nome_2}`} />
-        </div>
-        <div className="rounded-3xl bg-white border border-stone-200 p-6 flex flex-col justify-between gap-4">
-          <div className="space-y-2">
-            <div className="w-10 h-10 rounded-2xl bg-[#B08D57]/15 text-[#B08D57] flex items-center justify-center">
-              <QrCode className="w-5 h-5" />
+      {/* Progresso de Planejamento (Checklist & Orçamento) */}
+      <div className="grid md:grid-cols-2 gap-4">
+        <Link
+          to="/painel/checklist"
+          className="rounded-3xl bg-white border border-stone-200 p-6 space-y-3 hover:border-[#B08D57] transition"
+        >
+          <div className="flex items-center justify-between">
+            <span className="inline-flex items-center gap-2 font-semibold text-stone-900 text-sm">
+              <ListChecks className="w-4 h-4 text-[#B08D57]" />
+              Checklist de tarefas
+            </span>
+            <span className="text-xs font-semibold text-[#8A6C3D]">{checklistPct}%</span>
+          </div>
+          <div className="h-2.5 rounded-full bg-stone-100 overflow-hidden">
+            <div className="h-full rounded-full bg-[#B08D57]" style={{ width: `${checklistPct}%` }} />
+          </div>
+          <p className="text-xs text-stone-500">
+            {checklist.filter((t) => t.status === "concluida").length} de {checklist.length} tarefas concluídas
+          </p>
+        </Link>
+
+        <Link
+          to="/painel/orcamento"
+          className="rounded-3xl bg-white border border-stone-200 p-6 space-y-3 hover:border-[#B08D57] transition"
+        >
+          <div className="flex items-center justify-between">
+            <span className="inline-flex items-center gap-2 font-semibold text-stone-900 text-sm">
+              <Wallet className="w-4 h-4 text-[#B08D57]" />
+              Orçamento & Reserva
+            </span>
+            <span className="text-xs font-semibold text-emerald-700">
+              Pago: {formatCurrency(budgetSummary.pago)}
+            </span>
+          </div>
+          <p className="text-xs text-stone-600">
+            Previsto: <strong>{formatCurrency(budgetSummary.previsto)}</strong> • Contratado:{" "}
+            <strong>{formatCurrency(budgetSummary.contratado)}</strong> • Guardar/mês:{" "}
+            <strong>{formatCurrency(budgetSummary.guardarPorMes)}</strong>
+          </p>
+        </Link>
+      </div>
+
+      {/* Notificações + Estatísticas de páginas */}
+      <div className="grid lg:grid-cols-3 gap-6">
+        <div className="lg:col-span-2 rounded-3xl bg-white border border-stone-200 p-6 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <Bell className="w-5 h-5 text-[#B08D57]" />
+              <h2 className="font-semibold text-stone-900">Notificações do painel</h2>
+              {notifications.unreadCount > 0 && (
+                <span className="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 text-xs font-semibold">
+                  {notifications.unreadCount} nova(s)
+                </span>
+              )}
             </div>
-            <h3 className="font-serif-display text-xl font-semibold text-stone-900">
-              Save the Date &amp; Convite Digital
-            </h3>
-            <p className="text-xs text-stone-600 leading-relaxed">
-              Gere artes prontas para WhatsApp e Instagram Stories com as cores do seu tema e QR Code.
+            {notifications.unreadCount > 0 && (
+              <button
+                type="button"
+                onClick={() => void handleMarkAllRead()}
+                className="inline-flex items-center gap-1.5 text-xs text-[#8A6C3D] font-medium hover:underline"
+              >
+                <CheckCheck className="w-3.5 h-3.5" />
+                Marcar tudo como lido
+              </button>
+            )}
+          </div>
+
+          {notifications.items.length === 0 ? (
+            <p className="text-sm text-stone-500 py-4">
+              Nenhuma atividade recente ainda. Quando convidados confirmarem presença, enviarem recados ou presentes, tudo aparece aqui.
             </p>
-          </div>
-          <div className="flex flex-col gap-2">
-            <Link
-              to="/painel/convites"
-              className="w-full py-2.5 px-4 rounded-full bg-[#B08D57] text-white text-xs font-semibold text-center hover:bg-[#997845] transition"
+          ) : (
+            <div className="divide-y divide-stone-100 max-h-80 overflow-y-auto">
+              {notifications.items.slice(0, 10).map((n) => (
+                <Link
+                  key={n.id}
+                  to={n.link}
+                  className="py-3 flex items-start justify-between gap-3 hover:bg-stone-50 px-2 rounded-xl transition"
+                >
+                  <div>
+                    <p className="text-sm font-medium text-stone-900 flex items-center gap-2">
+                      {!n.lida && <span className="w-2 h-2 rounded-full bg-[#B08D57] shrink-0" />}
+                      {n.titulo}
+                    </p>
+                    <p className="text-xs text-stone-500 mt-0.5">{n.descricao}</p>
+                  </div>
+                  <span className="text-[11px] text-stone-400 shrink-0">
+                    {new Date(n.criado_em).toLocaleDateString("pt-BR")}
+                  </span>
+                </Link>
+              ))}
+            </div>
+          )}
+
+          {/* E-mail da assessoria / resumo */}
+          <div className="pt-3 border-t border-stone-100 flex flex-wrap items-center gap-2">
+            <input
+              type="email"
+              value={notifEmail}
+              onChange={(e) => setNotifEmail(e.target.value)}
+              placeholder="E-mail da assessoria ou casal para envio de resumo"
+              className="flex-1 min-w-[200px] rounded-xl border border-stone-300 px-3 py-1.5 text-xs"
+            />
+            <button
+              type="button"
+              onClick={() => void handleSaveNotifEmail()}
+              disabled={savingEmail}
+              className="px-3.5 py-1.5 rounded-full bg-stone-900 text-white text-xs font-medium"
             >
-              Criar convite digital
-            </Link>
-            <Link
-              to="/painel/padrinhos"
-              className="w-full py-2.5 px-4 rounded-full border border-stone-300 text-stone-700 text-xs font-medium text-center hover:bg-stone-50 transition inline-flex items-center justify-center gap-1.5"
+              {savingEmail ? "Salvando..." : "Salvar"}
+            </button>
+            <a
+              href={mailtoSummaryHref}
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-stone-300 text-stone-700 text-xs font-medium hover:bg-stone-50"
             >
-              <Users className="w-3.5 h-3.5" />
-              Gerenciar padrinhos
-            </Link>
+              <Mail className="w-3.5 h-3.5" />
+              Enviar resumo por e-mail
+            </a>
           </div>
+        </div>
+
+        {/* Páginas mais visitadas + QR Code */}
+        <div className="space-y-6">
+          <div className="rounded-3xl bg-white border border-stone-200 p-6 space-y-3">
+            <div className="flex items-center gap-2">
+              <BarChart3 className="w-4 h-4 text-[#B08D57]" />
+              <h2 className="font-semibold text-stone-900 text-sm">Páginas mais acessadas</h2>
+            </div>
+            {visitsByPage.length === 0 ? (
+              <p className="text-xs text-stone-500">Ainda sem acessos registrados.</p>
+            ) : (
+              <div className="space-y-2">
+                {visitsByPage.map(([page, count]) => (
+                  <div key={page} className="flex items-center justify-between text-xs">
+                    <span className="capitalize text-stone-700">{page}</span>
+                    <span className="font-semibold text-stone-900">{count} visitas</span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <SiteQrCodeCard
+            slug={wedding.slug}
+            coupleNames={`${wedding.nome_1} & ${wedding.nome_2}`}
+          />
         </div>
       </div>
     </div>

@@ -1,3 +1,4 @@
+import { READY_TEXTS } from "../../data/readyTexts";
 import {
   ArrowDown,
   ArrowUp,
@@ -52,6 +53,11 @@ export function DashboardSitePage() {
   const [dressTexto, setDressTexto] = useState(wedding.dress_code_texto);
   const [dicasTexto, setDicasTexto] = useState(wedding.dicas_texto);
   const [hospTexto, setHospTexto] = useState(wedding.hospedagem_texto);
+  const [transmissaoAtiva, setTransmissaoAtiva] = useState(Boolean(wedding.transmissao_ativa));
+  const [transmissaoTitulo, setTransmissaoTitulo] = useState(wedding.transmissao_titulo || "");
+  const [transmissaoUrl, setTransmissaoUrl] = useState(wedding.transmissao_url || "");
+  const [climaAtivo, setClimaAtivo] = useState(wedding.clima_ativo ?? true);
+  const [climaCidade, setClimaCidade] = useState(wedding.clima_cidade || "");
 
   // Theme & media
   const [tema, setTema] = useState<ThemeId>(wedding.tema);
@@ -155,7 +161,12 @@ export function DashboardSitePage() {
         dress_code_titulo: dressTitulo,
         dress_code_texto: dressTexto,
         dicas_texto: dicasTexto,
-        hospedagem_texto: hospTexto
+        hospedagem_texto: hospTexto,
+        transmissao_ativa: transmissaoAtiva,
+        transmissao_titulo: transmissaoTitulo.trim(),
+        transmissao_url: transmissaoUrl.trim(),
+        clima_ativo: climaAtivo,
+        clima_cidade: climaCidade.trim()
       });
       await refreshWedding();
       flashSaved();
@@ -594,6 +605,18 @@ export function DashboardSitePage() {
           <div>
             <label className="block text-xs font-medium text-stone-700 mb-1">Mensagem de boas-vindas</label>
             <textarea rows={3} value={boasVindas} onChange={(e) => setBoasVindas(e.target.value)} className="w-full rounded-xl border border-stone-300 px-3.5 py-2 text-sm" />
+            <div className="flex flex-wrap gap-1.5 mt-2">
+              {READY_TEXTS.filter((t) => t.categoria === "boas_vindas").map((tpl) => (
+                <button
+                  key={tpl.id}
+                  type="button"
+                  onClick={() => setBoasVindas(tpl.texto)}
+                  className="px-2.5 py-1 rounded-full bg-stone-100 hover:bg-[#B08D57]/15 text-[11px] text-stone-700"
+                >
+                  Modelo: {tpl.titulo}
+                </button>
+              ))}
+            </div>
           </div>
 
           <div>
@@ -604,6 +627,69 @@ export function DashboardSitePage() {
           <div>
             <label className="block text-xs font-medium text-stone-700 mb-1">Texto da História</label>
             <textarea rows={5} value={historiaTexto} onChange={(e) => setHistoriaTexto(e.target.value)} className="w-full rounded-xl border border-stone-300 px-3.5 py-2 text-sm" />
+            <div className="flex flex-wrap gap-1.5 mt-2">
+              {READY_TEXTS.filter((t) => t.categoria === "historia").map((tpl) => (
+                <button
+                  key={tpl.id}
+                  type="button"
+                  onClick={() => setHistoriaTexto(tpl.texto)}
+                  className="px-2.5 py-1 rounded-full bg-stone-100 hover:bg-[#B08D57]/15 text-[11px] text-stone-700"
+                >
+                  Modelo: {tpl.titulo}
+                </button>
+              ))}
+            </div>
+
+            {/* Transmissão ao vivo & Previsão do tempo */}
+            <div className="mt-6 pt-6 border-t border-stone-200 grid sm:grid-cols-2 gap-4">
+              <div className="rounded-2xl bg-stone-50 border border-stone-200 p-4 space-y-3">
+                <label className="flex items-center gap-2 text-xs font-semibold text-stone-800 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={transmissaoAtiva}
+                    onChange={(e) => setTransmissaoAtiva(e.target.checked)}
+                    className="rounded accent-[#B08D57]"
+                  />
+                  Ativar Transmissão ao Vivo (YouTube)
+                </label>
+                <input
+                  type="text"
+                  value={transmissaoTitulo}
+                  onChange={(e) => setTransmissaoTitulo(e.target.value)}
+                  placeholder="Título (ex.: Assista nossa cerimônia ao vivo)"
+                  className="w-full rounded-xl border border-stone-300 bg-white px-3 py-1.5 text-xs"
+                />
+                <input
+                  type="url"
+                  value={transmissaoUrl}
+                  onChange={(e) => setTransmissaoUrl(e.target.value)}
+                  placeholder="Link da live no YouTube ou Vimeo"
+                  className="w-full rounded-xl border border-stone-300 bg-white px-3 py-1.5 text-xs"
+                />
+              </div>
+
+              <div className="rounded-2xl bg-stone-50 border border-stone-200 p-4 space-y-3">
+                <label className="flex items-center gap-2 text-xs font-semibold text-stone-800 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={climaAtivo}
+                    onChange={(e) => setClimaAtivo(e.target.checked)}
+                    className="rounded accent-[#B08D57]"
+                  />
+                  Exibir Previsão do Tempo (Open-Meteo grátis)
+                </label>
+                <input
+                  type="text"
+                  value={climaCidade}
+                  onChange={(e) => setClimaCidade(e.target.value)}
+                  placeholder="Cidade do casamento (ex.: Fortaleza, São Paulo)"
+                  className="w-full rounded-xl border border-stone-300 bg-white px-3 py-1.5 text-xs"
+                />
+                <p className="text-[11px] text-stone-500">
+                  Mostra previsão exata até 15 dias antes e média climática histórica para datas mais distantes.
+                </p>
+              </div>
+            </div>
           </div>
 
           <div className="grid sm:grid-cols-2 gap-4">

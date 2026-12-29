@@ -1,6 +1,6 @@
 import { Heart, Lock, Menu, X } from "lucide-react";
 import { createContext, useContext, useEffect, useState } from "react";
-import { Link, NavLink, Outlet, useParams } from "react-router-dom";
+import { Link, NavLink, Outlet, useLocation, useParams } from "react-router-dom";
 import { MusicPlayer } from "../../components/MusicPlayer";
 import { WhatsAppShareButton } from "../../components/WhatsAppShareButton";
 import { dataService } from "../../services";
@@ -42,6 +42,7 @@ function saveSessionPassword(slug: string, password: string): void {
 
 export function CoupleLayout() {
   const { slug } = useParams<{ slug: string }>();
+  const location = useLocation();
   const [bundle, setBundle] = useState<UnlockedWeddingBundle | null>(null);
   const [accessStatus, setAccessStatus] = useState<WeddingAccessStatus | null>(null);
   const [sitePassword, setSitePassword] = useState<string>("");
@@ -96,6 +97,13 @@ export function CoupleLayout() {
     load();
     setMenuOpen(false);
   }, [slug]);
+
+  useEffect(() => {
+    if (!bundle?.casamento?.id || !bundle.casamento.publicado) return;
+    const parts = location.pathname.split("/").filter(Boolean);
+    const pageKey = parts[2] || "inicio";
+    void dataService.recordVisit(bundle.casamento.id, pageKey);
+  }, [bundle?.casamento?.id, bundle?.casamento?.publicado, location.pathname]);
 
   async function handleUnlockSubmit(e: React.FormEvent) {
     e.preventDefault();

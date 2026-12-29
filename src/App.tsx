@@ -11,6 +11,9 @@ import { CoupleMessagesPage } from "./pages/couple/CoupleMessagesPage";
 import { CouplePadrinhosPage } from "./pages/couple/CouplePadrinhosPage";
 import { CoupleRsvpPage } from "./pages/couple/CoupleRsvpPage";
 import { CoupleStoryPage } from "./pages/couple/CoupleStoryPage";
+import { DashboardBudgetPage } from "./pages/dashboard/DashboardBudgetPage";
+import { DashboardCalculatorsPage } from "./pages/dashboard/DashboardCalculatorsPage";
+import { DashboardChecklistPage } from "./pages/dashboard/DashboardChecklistPage";
 import { DashboardGiftsPage } from "./pages/dashboard/DashboardGiftsPage";
 import { DashboardInvitesPage } from "./pages/dashboard/DashboardInvitesPage";
 import { DashboardLayout } from "./pages/dashboard/DashboardLayout";
@@ -18,8 +21,10 @@ import { DashboardMessagesPage } from "./pages/dashboard/DashboardMessagesPage";
 import { DashboardOverviewPage } from "./pages/dashboard/DashboardOverviewPage";
 import { DashboardPadrinhosPage } from "./pages/dashboard/DashboardPadrinhosPage";
 import { DashboardPhotosPage } from "./pages/dashboard/DashboardPhotosPage";
+import { DashboardPollsPage } from "./pages/dashboard/DashboardPollsPage";
 import { DashboardRsvpPage } from "./pages/dashboard/DashboardRsvpPage";
 import { DashboardSitePage } from "./pages/dashboard/DashboardSitePage";
+import { DashboardTeamPage } from "./pages/dashboard/DashboardTeamPage";
 import { HelpPage } from "./pages/platform/HelpPage";
 import { LandingPage } from "./pages/platform/LandingPage";
 import { LoginPage } from "./pages/platform/LoginPage";
@@ -56,12 +61,17 @@ export function App() {
           <Route path="/painel" element={<DashboardLayout />}>
             <Route index element={<DashboardOverviewPage />} />
             <Route path="site" element={<DashboardSitePage />} />
+            <Route path="checklist" element={<DashboardChecklistPage />} />
+            <Route path="orcamento" element={<DashboardBudgetPage />} />
+            <Route path="calculadoras" element={<DashboardCalculatorsPage />} />
+            <Route path="enquetes" element={<DashboardPollsPage />} />
             <Route path="padrinhos" element={<DashboardPadrinhosPage />} />
             <Route path="fotos" element={<DashboardPhotosPage />} />
             <Route path="confirmacoes" element={<DashboardRsvpPage />} />
             <Route path="presentes" element={<DashboardGiftsPage />} />
             <Route path="recados" element={<DashboardMessagesPage />} />
             <Route path="convites" element={<DashboardInvitesPage />} />
+            <Route path="equipe" element={<DashboardTeamPage />} />
           </Route>
 
           <Route path="*" element={<Navigate to="/" replace />} />

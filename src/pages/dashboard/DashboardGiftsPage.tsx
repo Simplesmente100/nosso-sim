@@ -1,3 +1,4 @@
+import type { GiftType } from "../../types/wedding";
 import { CheckCircle2, ExternalLink, Mail, MessageCircle, Plus, QrCode, ShoppingBag, Sparkles, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { PRESET_GIFT_LISTS } from "../../data/presetGifts";
@@ -27,6 +28,7 @@ export function DashboardGiftsPage() {
   const [gDesc, setGDesc] = useState("");
   const [gValor, setGValor] = useState("150");
   const [gCotas, setGCotas] = useState("1");
+  const [gTipo, setGTipo] = useState<GiftType>("padrao");
   const [gImagem, setGImagem] = useState("");
 
   // Manual contribution
@@ -84,11 +86,14 @@ export function DashboardGiftsPage() {
       valor: Math.max(1, Number(gValor) || 100),
       cotas_total: Math.max(1, Number(gCotas) || 1),
       cotas_vendidas: 0,
-      ordem: gifts.length + 1
+      ordem: gifts.length + 1,
+      tipo_presente: gTipo,
+      permite_valor_extra: true
     });
     setGNome("");
     setGDesc("");
     setGImagem("");
+    setGTipo("padrao");
     await loadAll();
   }
 
@@ -253,6 +258,18 @@ export function DashboardGiftsPage() {
                 <input type="number" min={1} value={gValor} onChange={(e) => setGValor(e.target.value)} placeholder="Valor (R$)" className="rounded-xl border border-stone-300 px-3 py-2 text-sm" />
                 <input type="number" min={1} value={gCotas} onChange={(e) => setGCotas(e.target.value)} placeholder="Cotas" className="rounded-xl border border-stone-300 px-3 py-2 text-sm" />
               </div>
+            <div>
+              <label className="block text-xs font-medium text-stone-600 mb-1">Tipo de presente</label>
+              <select
+                value={gTipo}
+                onChange={(e) => setGTipo(e.target.value as GiftType)}
+                className="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm bg-white"
+              >
+                <option value="padrao">Presente / Cota padrão</option>
+                <option value="livre">Contribuição com valor livre</option>
+                <option value="doacao">Doação solidária</option>
+              </select>
+            </div>
             </div>
             <div className="grid sm:grid-cols-2 gap-3">
               <input type="text" value={gDesc} onChange={(e) => setGDesc(e.target.value)} placeholder="Descrição" className="rounded-xl border border-stone-300 px-3 py-2 text-sm" />

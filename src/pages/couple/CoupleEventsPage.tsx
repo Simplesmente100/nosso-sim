@@ -6,6 +6,7 @@ import {
   buildWazeLink,
   formatWeddingDate
 } from "../../utils/format";
+import { WeatherWidget } from "../../components/WeatherWidget";
 import { useCouple } from "./CoupleLayout";
 
 export const EVENT_TYPE_LABELS: Record<EventType, string> = {
@@ -73,6 +74,19 @@ export function CoupleEventsPage() {
                 </p>
               )}
             </div>
+
+            {wedding.clima_ativo && (wedding.clima_cidade || wedding.cidade_pix || ev.local) && (
+              <div className="pt-1">
+                <WeatherWidget
+                  city={wedding.clima_cidade || wedding.cidade_pix || ev.local}
+                  lat={ev.lat}
+                  lng={ev.lng}
+                  date={ev.data}
+                  accentColor={wedding.cores.primaria}
+                  compact
+                />
+              </div>
+            )}
 
             {(ev.endereco || ev.local || ev.mapa_url) && (
               <div className="flex flex-wrap gap-2 pt-2">

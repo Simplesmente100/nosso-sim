@@ -16,7 +16,11 @@ interface PixModalProps {
 
 export function PixModal({ wedding, gift, sitePassword, onClose, onSubmitted }: PixModalProps) {
   const remaining = Math.max(0, gift.cotas_total - gift.cotas_vendidas);
+  const isFree = gift.tipo_presente === "livre";
+  const allowExtra = gift.permite_valor_extra !== false && !isFree;
   const [cotas, setCotas] = useState(1);
+  const [customValue, setCustomValue] = useState(String(gift.valor || 100));
+  const [extraValue, setExtraValue] = useState("0");
   const [guestName, setGuestName] = useState("");
   const [guestContact, setGuestContact] = useState("");
   const [message, setMessage] = useState("");
@@ -26,7 +30,9 @@ export function PixModal({ wedding, gift, sitePassword, onClose, onSubmitted }: 
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState("");
 
-  const totalValue = gift.valor * cotas;
+  const baseValue = isFree ? Math.max(1, Number(customValue) || 0) : gift.valor * cotas;
+  const extraAmount = allowExtra ? Math.max(0, Number(extraValue) || 0) : 0;
+  const totalValue = baseValue + extraAmount;
   const hasPixKey = Boolean(wedding.chave_pix && wedding.chave_pix.trim());
 
   const pixPayload = useMemo(() => {
@@ -80,8 +86,9 @@ export function PixModal({ wedding, gift, sitePassword, onClose, onSubmitted }: 
           presente_id: gift.id,
           nome_presente: gift.nome,
           nome_convidado: guestName,
-          valor: totalValue,
-          cotas,
+          valor: baseValue,
+          valor_extra: extraAmount,
+          cotas: isFree ? 1 : cotas,
           mensagem: message,
           contato_convidado: guestContact
         },
@@ -150,7 +157,40 @@ export function PixModal({ wedding, gift, sitePassword, onClose, onSubmitted }: 
                   <p className="text-2xl font-bold text-stone-900">{formatCurrency(totalValue)}</p>
                 </div>
 
-                {gift.cotas_total > 1 && remaining > 1 && (
+                {isFree && (
+              <div className="space-y-1">
+                <label className="block text-xs font-medium text-stone-700">
+                  Escolha o valor da sua contribuição (R$)
+                </label>
+                <input
+                  type="number"
+                  min={1}
+                  step="1"
+                  value={customValue}
+                  onChange={(e) => setCustomValue(e.target.value)}
+                  className="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm"
+                />
+              </div>
+            )}
+
+            {allowExtra && (
+              <div className="space-y-1">
+                <label className="block text-xs font-medium text-stone-700">
+                  Quer acrescentar um valor extra opcional? (R$)
+                </label>
+                <input
+                  type="number"
+                  min={0}
+                  step="5"
+                  value={extraValue}
+                  onChange={(e) => setExtraValue(e.target.value)}
+                  placeholder="0"
+                  className="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm"
+                />
+              </div>
+            )}
+
+            {!isFree && gift.cotas_total > 1 && remaining > 1 && (
                   <div className="flex items-center gap-2">
                     <label htmlFor="pix-cotas" className="text-xs text-stone-600">
                       Cotas:

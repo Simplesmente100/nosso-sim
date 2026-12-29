@@ -1,13 +1,19 @@
 import { ArrowRight, CalendarCheck2, ChevronLeft, ChevronRight, Gift, MapPin, MessageSquareHeart, Pause, Play } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { Radio } from "lucide-react";
 import { Countdown } from "../../components/Countdown";
+import { PollsSection } from "../../components/PollsSection";
+import { WeatherWidget } from "../../components/WeatherWidget";
 import { formatWeddingDate } from "../../utils/format";
 import { parseVideoEmbed } from "../../utils/media";
 import { useCouple } from "./CoupleLayout";
 
 export function CoupleHomePage() {
-  const { wedding, bundle } = useCouple();
+  const { wedding, bundle, sitePassword, reloadWedding } = useCouple();
+  const liveEmbed = wedding.transmissao_ativa ? parseVideoEmbed(wedding.transmissao_url) : null;
+  const cerimonia = bundle.eventos.find((e) => e.tipo === "cerimonia") ?? bundle.eventos[0];
+  const weatherCity = wedding.clima_cidade || wedding.cidade_pix || cerimonia?.local || "";
   const base = `/casal/${wedding.slug}`;
 
   const slides = bundle.fotos.length > 0 ? bundle.fotos.map((f) => f.url) : [wedding.capa_url];
@@ -183,6 +189,69 @@ export function CoupleHomePage() {
             {wedding.mensagem_boas_vindas}
           </p>
         </section>
+      )}
+
+      {/* Transmissão ao vivo */}
+      {wedding.transmissao_ativa && wedding.transmissao_url && (
+        <section className="max-w-4xl mx-auto px-4 sm:px-6 space-y-4">
+          <div className="rounded-3xl bg-white/95 text-stone-900 border border-stone-200/80 p-6 space-y-4 shadow-sm">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-rose-100 text-rose-700 text-xs font-semibold">
+                  <Radio className="w-3.5 h-3.5" />
+                  Ao Vivo
+                </span>
+                <h2 className="wedding-heading text-xl sm:text-2xl font-semibold">
+                  {wedding.transmissao_titulo || "Transmissão ao vivo da cerimônia"}
+                </h2>
+              </div>
+              <a
+                href={wedding.transmissao_url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-xs font-semibold underline"
+                style={{ color: wedding.cores.primaria }}
+              >
+                Abrir em nova aba
+              </a>
+            </div>
+            {liveEmbed?.embedUrl && (
+              <div className="aspect-video rounded-2xl overflow-hidden bg-black">
+                <iframe
+                  src={liveEmbed.embedUrl}
+                  title={wedding.transmissao_titulo || "Transmissão ao vivo"}
+                  className="w-full h-full border-0"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowFullScreen
+                />
+              </div>
+            )}
+          </div>
+        </section>
+      )}
+
+      {/* Previsão do tempo */}
+      {wedding.clima_ativo && weatherCity && (
+        <section className="max-w-4xl mx-auto px-4 sm:px-6">
+          <WeatherWidget
+            city={weatherCity}
+            lat={cerimonia?.lat}
+            lng={cerimonia?.lng}
+            date={wedding.data}
+            accentColor={wedding.cores.primaria}
+          />
+        </section>
+      )}
+
+      {/* Enquetes */}
+      {bundle.enquetes && bundle.enquetes.length > 0 && (
+        <PollsSection
+          wedding={wedding}
+          polls={bundle.enquetes}
+          votes={bundle.enquete_votos ?? []}
+          sitePassword={sitePassword}
+          onVoted={reloadWedding}
+        />
       )}
 
       {/* Atalhos */}

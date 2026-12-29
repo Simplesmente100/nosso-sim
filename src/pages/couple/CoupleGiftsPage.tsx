@@ -127,6 +127,16 @@ export function CoupleGiftsPage() {
                   <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-white/90 backdrop-blur text-[11px] font-medium text-stone-700">
                     {gift.lista}
                   </span>
+                  {gift.tipo_presente === "doacao" && (
+                    <span className="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-emerald-600 text-white text-[11px] font-semibold">
+                      Doação solidária
+                    </span>
+                  )}
+                  {gift.tipo_presente === "livre" && (
+                    <span className="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-amber-600 text-white text-[11px] font-semibold">
+                      Valor livre
+                    </span>
+                  )}
                 </div>
 
                 <div className="p-5 flex-1 flex flex-col justify-between gap-4">
