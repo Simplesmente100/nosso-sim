@@ -1,32 +1,41 @@
-import { Calendar, Heart, Search } from "lucide-react";
-import { useEffect, useState } from "react";
+import { Calendar, Heart, Lock, Search } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { PlatformHeader } from "../../components/PlatformHeader";
 import { dataService } from "../../services";
-import type { Wedding } from "../../types/wedding";
+import type { PublicWeddingSummary } from "../../types/wedding";
 import { formatWeddingDate } from "../../utils/format";
 
 export function SearchPage() {
-  const [weddings, setWeddings] = useState<Wedding[]>([]);
+  const [weddings, setWeddings] = useState<PublicWeddingSummary[]>([]);
   const [query, setQuery] = useState("");
+  const [yearFilter, setYearFilter] = useState("todos");
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     dataService
-      .listPublishedWeddings()
+      .searchPublishedWeddings("")
       .then(setWeddings)
       .finally(() => setLoading(false));
   }, []);
 
-  const filtered = weddings.filter((w) => {
+  const years = useMemo(() => {
+    const set = new Set(weddings.map((w) => w.data?.slice(0, 4)).filter(Boolean));
+    return Array.from(set).sort();
+  }, [weddings]);
+
+  const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return true;
-    return (
-      w.nome_1.toLowerCase().includes(q) ||
-      w.nome_2.toLowerCase().includes(q) ||
-      w.slug.toLowerCase().includes(q)
-    );
-  });
+    return weddings.filter((w) => {
+      if (yearFilter !== "todos" && !w.data?.startsWith(yearFilter)) return false;
+      if (!q) return true;
+      return (
+        w.nome_1.toLowerCase().includes(q) ||
+        w.nome_2.toLowerCase().includes(q) ||
+        w.slug.toLowerCase().includes(q)
+      );
+    });
+  }, [weddings, query, yearFilter]);
 
   return (
     <div className="min-h-screen flex flex-col bg-[#FAF8F5]">
@@ -41,22 +50,42 @@ export function SearchPage() {
           </p>
         </div>
 
-        <div className="relative max-w-xl mx-auto">
-          <Search className="w-4 h-4 text-stone-400 absolute left-4 top-1/2 -translate-y-1/2" />
-          <input
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Ex.: Ana Clara, Bruno, ana-e-bruno..."
-            className="w-full rounded-full bg-white border border-stone-300 pl-11 pr-4 py-3 text-sm shadow-xs focus:outline-none focus:ring-2 focus:ring-[#B08D57]/40"
-          />
+        <div className="flex flex-col sm:flex-row gap-3 max-w-2xl mx-auto">
+          <div className="relative flex-1">
+            <Search className="w-4 h-4 text-stone-400 absolute left-4 top-1/2 -translate-y-1/2" />
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Ex.: Ana Clara, Bruno, ana-e-bruno..."
+              className="w-full rounded-full bg-white border border-stone-300 pl-11 pr-4 py-3 text-sm shadow-xs focus:outline-none focus:ring-2 focus:ring-[#B08D57]/40"
+            />
+          </div>
+          {years.length > 1 && (
+            <select
+              value={yearFilter}
+              onChange={(e) => setYearFilter(e.target.value)}
+              aria-label="Filtrar por ano"
+              className="rounded-full bg-white border border-stone-300 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#B08D57]/40"
+            >
+              <option value="todos">Todos os anos</option>
+              {years.map((y) => (
+                <option key={y} value={y}>
+                  {y}
+                </option>
+              ))}
+            </select>
+          )}
         </div>
 
         {loading ? (
           <p className="text-center text-sm text-stone-500">Carregando sites...</p>
         ) : filtered.length === 0 ? (
-          <div className="text-center py-10 bg-white rounded-3xl border border-stone-200">
-            <p className="text-stone-600 text-sm">Nenhum casal encontrado para "{query}".</p>
+          <div className="text-center py-12 bg-white rounded-3xl border border-stone-200 space-y-3">
+            <Heart className="w-8 h-8 text-stone-300 mx-auto" />
+            <p className="text-sm text-stone-600">
+              Nenhum site encontrado para &ldquo;{query}&rdquo;.
+            </p>
           </div>
         ) : (
           <div className="grid sm:grid-cols-2 gap-5">
@@ -64,31 +93,42 @@ export function SearchPage() {
               <Link
                 key={w.id}
                 to={`/casal/${w.slug}`}
-                className="group rounded-3xl overflow-hidden bg-white border border-stone-200/80 shadow-xs hover:shadow-md transition flex flex-col"
+                className="group rounded-3xl overflow-hidden bg-white border border-stone-200/90 hover:border-[#B08D57]/60 hover:shadow-md transition flex flex-col"
               >
                 <div className="h-44 overflow-hidden bg-stone-100 relative">
-                  {w.capa_url && (
+                  {w.protegido_senha ? (
+                    <div
+                      className="w-full h-full flex flex-col items-center justify-center gap-2 text-stone-600"
+                      style={{ backgroundColor: w.cores?.fundo || "#FAF7F2" }}
+                    >
+                      <Lock className="w-7 h-7" style={{ color: w.cores?.primaria || "#B08D57" }} />
+                      <span className="text-xs font-medium">Site protegido por senha</span>
+                    </div>
+                  ) : (
                     <img
                       src={w.capa_url}
                       alt={`${w.nome_1} e ${w.nome_2}`}
                       className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
                     />
                   )}
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/55 to-transparent" />
-                  <div className="absolute bottom-3 left-4 right-4 text-white">
-                    <h2 className="font-serif-display text-2xl font-semibold">
+                </div>
+                <div className="p-5 space-y-1.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <h2 className="font-serif-display text-2xl font-semibold text-stone-900">
                       {w.nome_1} &amp; {w.nome_2}
                     </h2>
+                    {w.protegido_senha && (
+                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-stone-100 text-stone-600 text-[11px] font-medium">
+                        <Lock className="w-3 h-3" />
+                        Privado
+                      </span>
+                    )}
                   </div>
-                </div>
-                <div className="p-4 flex items-center justify-between text-xs text-stone-600">
-                  <span className="inline-flex items-center gap-1.5">
+                  <p className="text-xs text-stone-500 inline-flex items-center gap-1.5">
                     <Calendar className="w-3.5 h-3.5 text-[#B08D57]" />
                     {formatWeddingDate(w.data)}
-                  </span>
-                  <span className="inline-flex items-center gap-1 font-medium text-[#9A7843]">
-                    <Heart className="w-3.5 h-3.5" /> Visitar site
-                  </span>
+                  </p>
+                  <p className="text-xs text-stone-400 pt-1">/casal/{w.slug}</p>
                 </div>
               </Link>
             ))}

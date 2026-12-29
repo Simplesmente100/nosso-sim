@@ -1,8 +1,8 @@
-import { CheckCircle2, Plus, QrCode, Sparkles, Trash2 } from "lucide-react";
+import { CheckCircle2, ExternalLink, Mail, MessageCircle, Plus, QrCode, ShoppingBag, Sparkles, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { PRESET_GIFT_LISTS } from "../../data/presetGifts";
 import { dataService } from "../../services";
-import type { GiftContribution, GiftItem } from "../../types/wedding";
+import type { ExternalStore, GiftContribution, GiftItem } from "../../types/wedding";
 import { formatCurrency } from "../../utils/format";
 import { useDashboard } from "./DashboardLayout";
 
@@ -15,10 +15,11 @@ export function DashboardGiftsPage() {
   const [cidadePix, setCidadePix] = useState(wedding.cidade_pix);
   const [pixSaved, setPixSaved] = useState(false);
 
-  // Gifts & contributions
+  // Gifts, contributions & external stores
   const [gifts, setGifts] = useState<GiftItem[]>([]);
   const [contributions, setContributions] = useState<GiftContribution[]>([]);
-  const [tab, setTab] = useState<"lista" | "contribuicoes">("lista");
+  const [stores, setStores] = useState<ExternalStore[]>([]);
+  const [tab, setTab] = useState<"lista" | "contribuicoes" | "lojas">("lista");
 
   // New custom gift
   const [gLista, setGLista] = useState("Personalizada");
@@ -28,13 +29,27 @@ export function DashboardGiftsPage() {
   const [gCotas, setGCotas] = useState("1");
   const [gImagem, setGImagem] = useState("");
 
+  // Manual contribution
+  const [mConvidado, setMConvidado] = useState("");
+  const [mPresente, setMPresente] = useState("Presente em PIX");
+  const [mValor, setMValor] = useState("200");
+  const [mContato, setMContato] = useState("");
+  const [mMensagem, setMMensagem] = useState("");
+
+  // New external store
+  const [sNome, setSNome] = useState("");
+  const [sUrl, setSUrl] = useState("");
+  const [sDesc, setSDesc] = useState("");
+
   async function loadAll() {
-    const [g, c] = await Promise.all([
+    const [g, c, s] = await Promise.all([
       dataService.getGifts(wedding.id),
-      dataService.getContributions(wedding.id)
+      dataService.getContributions(wedding.id),
+      dataService.getExternalStores(wedding.id)
     ]);
     setGifts(g);
     setContributions(c);
+    setStores(s);
   }
 
   useEffect(() => {
@@ -61,329 +76,329 @@ export function DashboardGiftsPage() {
   async function handleAddGift(e: React.FormEvent) {
     e.preventDefault();
     if (!gNome.trim()) return;
-    await dataService.saveGift({
-      casamento_id: wedding.id,
-      lista: gLista,
-      nome: gNome,
-      descricao: gDesc,
-      valor: Number(gValor) || 100,
+    await dataService.saveGift(wedding.id, {
+      lista: gLista.trim() || "Personalizada",
+      nome: gNome.trim(),
+      descricao: gDesc.trim(),
+      imagem: gImagem.trim(),
+      valor: Math.max(1, Number(gValor) || 100),
       cotas_total: Math.max(1, Number(gCotas) || 1),
-      imagem: gImagem
+      cotas_vendidas: 0,
+      ordem: gifts.length + 1
     });
     setGNome("");
     setGDesc("");
-    setGValor("150");
-    setGCotas("1");
     setGImagem("");
     await loadAll();
   }
 
   async function handleDeleteGift(id: string) {
+    if (!window.confirm("Remover este presente da lista?")) return;
     await dataService.deleteGift(id);
-    setGifts((prev) => prev.filter((g) => g.id !== id));
+    await loadAll();
+  }
+
+  async function handleAddManualContribution(e: React.FormEvent) {
+    e.preventDefault();
+    if (!mConvidado.trim()) return;
+    await dataService.addManualContribution({
+      casamento_id: wedding.id,
+      presente_id: null,
+      nome_presente: mPresente.trim() || "Presente em PIX",
+      nome_convidado: mConvidado.trim(),
+      valor: Math.max(0, Number(mValor) || 0),
+      cotas: 1,
+      mensagem: mMensagem.trim(),
+      contato_convidado: mContato.trim(),
+      status: "confirmado"
+    });
+    setMConvidado("");
+    setMContato("");
+    setMMensagem("");
+    await loadAll();
   }
 
   async function handleToggleContribution(c: GiftContribution) {
     const next = c.status === "confirmado" ? "informado" : "confirmado";
-    const updated = await dataService.updateContributionStatus(c.id, next);
-    setContributions((prev) => prev.map((item) => (item.id === c.id ? updated : item)));
+    await dataService.updateContributionStatus(c.id, next);
+    await loadAll();
   }
 
-  const pendingCount = contributions.filter((c) => c.status === "informado").length;
+  async function handleToggleThanked(c: GiftContribution) {
+    await dataService.markContributionThanked(c.id, !c.agradecido_em);
+    await loadAll();
+  }
+
+  async function handleAddStore(e: React.FormEvent) {
+    e.preventDefault();
+    if (!sNome.trim() || !sUrl.trim()) return;
+    await dataService.saveExternalStore(wedding.id, {
+      nome_loja: sNome.trim(),
+      url: sUrl.trim(),
+      descricao: sDesc.trim(),
+      ordem: stores.length + 1
+    });
+    setSNome("");
+    setSUrl("");
+    setSDesc("");
+    await loadAll();
+  }
+
+  async function handleDeleteStore(id: string) {
+    if (!window.confirm("Remover esta loja externa?")) return;
+    await dataService.deleteExternalStore(id);
+    await loadAll();
+  }
+
+  function buildThankYouWhatsApp(c: GiftContribution): string {
+    const text = `Olá, ${c.nome_convidado}! Muito obrigado pelo carinho e pelo presente ("${c.nome_presente}" — ${formatCurrency(c.valor)}). Estamos muito felizes em compartilhar esse momento especial com você! Com carinho, ${wedding.nome_1} & ${wedding.nome_2}.`;
+    const digits = c.contato_convidado.replace(/\D/g, "");
+    const phone = digits.length >= 10 ? (digits.startsWith("55") ? digits : `55${digits}`) : "";
+    return `https://wa.me/${phone}?text=${encodeURIComponent(text)}`;
+  }
+
+  function buildThankYouEmail(c: GiftContribution): string {
+    const subject = `Muito obrigado pelo presente! — ${wedding.nome_1} & ${wedding.nome_2}`;
+    const body = `Olá, ${c.nome_convidado}!\n\nMuito obrigado pelo carinho e pelo presente ("${c.nome_presente}" — ${formatCurrency(c.valor)}). Estamos contando os dias para celebrar com você!\n\nCom carinho,\n${wedding.nome_1} & ${wedding.nome_2}`;
+    const to = c.contato_convidado.includes("@") ? c.contato_convidado.trim() : "";
+    return `mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  }
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       <div>
         <h1 className="font-serif-display text-3xl font-semibold text-stone-900">
-          Lista de Presentes &amp; PIX
+          Presentes, PIX &amp; Lojas Externas
         </h1>
-        <p className="text-sm text-stone-600 mt-1">
-          Configure sua chave PIX, importe listas prontas ou crie presentes e cotas personalizadas.
+        <p className="text-sm text-stone-600">
+          Receba 100% do valor direto na sua chave PIX, adicione lojas externas e agradeça cada convidado.
         </p>
       </div>
 
-      {/* PIX Config */}
-      <form
-        onSubmit={handleSavePix}
-        className="rounded-3xl bg-white border border-stone-200/80 p-6 space-y-4"
-      >
-        <div className="flex items-center gap-2">
-          <QrCode className="w-5 h-5 text-[#B08D57]" />
-          <h2 className="font-serif-display text-xl font-semibold">Sua Chave PIX (taxa zero)</h2>
-        </div>
-        <div className="grid sm:grid-cols-3 gap-4">
-          <div>
-            <label className="block text-xs font-medium text-stone-600 mb-1">
-              Chave PIX (e-mail, CPF, telefone ou aleatória)
-            </label>
-            <input
-              type="text"
-              value={chavePix}
-              onChange={(e) => setChavePix(e.target.value)}
-              placeholder="ex.: casal@email.com"
-              className="w-full rounded-xl border border-stone-300 px-3.5 py-2 text-sm"
-            />
-          </div>
-          <div>
-            <label className="block text-xs font-medium text-stone-600 mb-1">
-              Nome do recebedor (até 25 letras)
-            </label>
-            <input
-              type="text"
-              maxLength={25}
-              value={nomeRecebedor}
-              onChange={(e) => setNomeRecebedor(e.target.value)}
-              placeholder="Ana Clara e Bruno"
-              className="w-full rounded-xl border border-stone-300 px-3.5 py-2 text-sm"
-            />
-          </div>
-          <div>
-            <label className="block text-xs font-medium text-stone-600 mb-1">
-              Cidade (até 15 letras)
-            </label>
-            <input
-              type="text"
-              maxLength={15}
-              value={cidadePix}
-              onChange={(e) => setCidadePix(e.target.value)}
-              placeholder="Fortaleza"
-              className="w-full rounded-xl border border-stone-300 px-3.5 py-2 text-sm"
-            />
-          </div>
+      {/* Configuração PIX */}
+      <form onSubmit={handleSavePix} className="rounded-3xl bg-white border border-stone-200 p-5 space-y-3">
+        <h2 className="font-semibold text-sm text-stone-900 flex items-center gap-2">
+          <QrCode className="w-4 h-4 text-[#B08D57]" />
+          Sua chave PIX (0% de taxa)
+        </h2>
+        <div className="grid sm:grid-cols-3 gap-3">
+          <input type="text" value={chavePix} onChange={(e) => setChavePix(e.target.value)} placeholder="Chave PIX (CPF, e-mail, celular ou aleatória)" className="rounded-xl border border-stone-300 px-3.5 py-2 text-sm" />
+          <input type="text" value={nomeRecebedor} onChange={(e) => setNomeRecebedor(e.target.value)} placeholder="Nome do recebedor" className="rounded-xl border border-stone-300 px-3.5 py-2 text-sm" />
+          <input type="text" value={cidadePix} onChange={(e) => setCidadePix(e.target.value)} placeholder="Cidade" className="rounded-xl border border-stone-300 px-3.5 py-2 text-sm" />
         </div>
         <div className="flex items-center gap-3">
-          <button
-            type="submit"
-            className="px-5 py-2 rounded-full bg-[#B08D57] hover:bg-[#997845] text-white text-sm font-medium cursor-pointer"
-          >
-            Salvar dados do PIX
+          <button type="submit" className="px-5 py-2 rounded-full bg-[#B08D57] text-white text-xs font-semibold">
+            Salvar chave PIX
           </button>
-          {pixSaved && (
-            <span className="inline-flex items-center gap-1 text-xs font-medium text-emerald-700">
-              <CheckCircle2 className="w-4 h-4" /> Chave PIX salva!
-            </span>
-          )}
+          {pixSaved && <span className="text-xs text-emerald-700 font-semibold">Chave PIX salva!</span>}
         </div>
       </form>
 
       {/* Tabs */}
-      <div className="flex gap-2">
+      <div className="flex flex-wrap gap-2 border-b border-stone-200 pb-3">
         <button
           type="button"
           onClick={() => setTab("lista")}
-          className={`px-5 py-2 rounded-full text-sm font-medium cursor-pointer ${
-            tab === "lista"
-              ? "bg-stone-900 text-white"
-              : "bg-white border border-stone-200 text-stone-700"
-          }`}
+          className={`px-4 py-2 rounded-full text-xs font-semibold ${tab === "lista" ? "bg-[#B08D57] text-white" : "bg-white border border-stone-200 text-stone-700"}`}
         >
-          Meus presentes ({gifts.length})
+          Presentes PIX ({gifts.length})
         </button>
         <button
           type="button"
           onClick={() => setTab("contribuicoes")}
-          className={`px-5 py-2 rounded-full text-sm font-medium cursor-pointer ${
-            tab === "contribuicoes"
-              ? "bg-stone-900 text-white"
-              : "bg-white border border-stone-200 text-stone-700"
-          }`}
+          className={`px-4 py-2 rounded-full text-xs font-semibold ${tab === "contribuicoes" ? "bg-[#B08D57] text-white" : "bg-white border border-stone-200 text-stone-700"}`}
         >
-          Presentes recebidos ({contributions.length})
-          {pendingCount > 0 && (
-            <span className="ml-2 px-2 py-0.5 rounded-full bg-amber-500 text-white text-xs">
-              {pendingCount}
-            </span>
-          )}
+          Contribuições &amp; Agradecimentos ({contributions.length})
+        </button>
+        <button
+          type="button"
+          onClick={() => setTab("lojas")}
+          className={`px-4 py-2 rounded-full text-xs font-semibold ${tab === "lojas" ? "bg-[#B08D57] text-white" : "bg-white border border-stone-200 text-stone-700"}`}
+        >
+          Lojas Externas ({stores.length})
         </button>
       </div>
 
-      {tab === "lista" ? (
+      {/* TAB 1: LISTA DE PRESENTES */}
+      {tab === "lista" && (
         <div className="space-y-6">
-          {/* Preset lists */}
-          <div className="rounded-3xl bg-white border border-stone-200/80 p-6 space-y-4">
-            <div className="flex items-center gap-2">
+          <div className="rounded-3xl bg-white border border-stone-200 p-5 space-y-3">
+            <h2 className="font-semibold text-sm text-stone-900 flex items-center gap-2">
               <Sparkles className="w-4 h-4 text-[#B08D57]" />
-              <h2 className="font-serif-display text-lg font-semibold">
-                Importar listas prontas com 1 clique
-              </h2>
-            </div>
-            <div className="grid sm:grid-cols-3 gap-3">
-              {PRESET_GIFT_LISTS.map((preset) => (
-                <div
-                  key={preset.key}
-                  className="rounded-2xl border border-stone-200 p-4 flex flex-col justify-between gap-3 bg-[#FAF8F5]"
+              Importar listas prontas com 1 clique
+            </h2>
+            <div className="flex flex-wrap gap-2">
+              {PRESET_GIFT_LISTS.map((p) => (
+                <button
+                  key={p.key}
+                  type="button"
+                  onClick={() => handleImportPreset(p.key)}
+                  className="px-4 py-2 rounded-full border border-stone-300 bg-stone-50 hover:bg-stone-100 text-xs font-medium text-stone-800"
                 >
-                  <div>
-                    <p className="font-semibold text-sm text-stone-900">{preset.titulo}</p>
-                    <p className="text-xs text-stone-600 mt-1">{preset.descricao}</p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => handleImportPreset(preset.key)}
-                    className="w-full py-2 rounded-full bg-white border border-stone-300 hover:bg-stone-100 text-xs font-medium text-stone-800 cursor-pointer"
-                  >
-                    + Adicionar {preset.itens.length} itens
-                  </button>
-                </div>
+                  + {p.titulo} ({p.itens.length})
+                </button>
               ))}
             </div>
           </div>
 
-          {/* Add custom gift */}
-          <form
-            onSubmit={handleAddGift}
-            className="rounded-3xl bg-white border border-stone-200/80 p-6 space-y-4"
-          >
-            <h2 className="font-serif-display text-lg font-semibold">
+          <form onSubmit={handleAddGift} className="rounded-3xl bg-white border border-stone-200 p-5 space-y-3">
+            <h2 className="font-semibold text-sm text-stone-900 flex items-center gap-2">
+              <Plus className="w-4 h-4 text-[#B08D57]" />
               Adicionar presente ou cota personalizada
             </h2>
             <div className="grid sm:grid-cols-3 gap-3">
-              <input
-                type="text"
-                required
-                value={gNome}
-                onChange={(e) => setGNome(e.target.value)}
-                placeholder="Nome do presente *"
-                className="rounded-xl border border-stone-300 px-3.5 py-2 text-sm"
-              />
-              <input
-                type="text"
-                value={gLista}
-                onChange={(e) => setGLista(e.target.value)}
-                placeholder="Categoria (ex.: Lua de Mel)"
-                className="rounded-xl border border-stone-300 px-3.5 py-2 text-sm"
-              />
+              <input type="text" required value={gNome} onChange={(e) => setGNome(e.target.value)} placeholder="Nome do presente *" className="rounded-xl border border-stone-300 px-3 py-2 text-sm" />
+              <input type="text" value={gLista} onChange={(e) => setGLista(e.target.value)} placeholder="Categoria (ex.: Lua de Mel)" className="rounded-xl border border-stone-300 px-3 py-2 text-sm" />
               <div className="grid grid-cols-2 gap-2">
-                <input
-                  type="number"
-                  min={1}
-                  step="0.01"
-                  required
-                  value={gValor}
-                  onChange={(e) => setGValor(e.target.value)}
-                  placeholder="Valor (R$)"
-                  className="rounded-xl border border-stone-300 px-3 py-2 text-sm"
-                />
-                <input
-                  type="number"
-                  min={1}
-                  value={gCotas}
-                  onChange={(e) => setGCotas(e.target.value)}
-                  placeholder="Cotas"
-                  title="Quantidade de cotas (1 para presente inteiro)"
-                  className="rounded-xl border border-stone-300 px-3 py-2 text-sm"
-                />
+                <input type="number" min={1} value={gValor} onChange={(e) => setGValor(e.target.value)} placeholder="Valor (R$)" className="rounded-xl border border-stone-300 px-3 py-2 text-sm" />
+                <input type="number" min={1} value={gCotas} onChange={(e) => setGCotas(e.target.value)} placeholder="Cotas" className="rounded-xl border border-stone-300 px-3 py-2 text-sm" />
               </div>
             </div>
             <div className="grid sm:grid-cols-2 gap-3">
-              <input
-                type="text"
-                value={gDesc}
-                onChange={(e) => setGDesc(e.target.value)}
-                placeholder="Descrição curta (opcional)"
-                className="rounded-xl border border-stone-300 px-3.5 py-2 text-sm"
-              />
-              <input
-                type="url"
-                value={gImagem}
-                onChange={(e) => setGImagem(e.target.value)}
-                placeholder="URL da foto (opcional)"
-                className="rounded-xl border border-stone-300 px-3.5 py-2 text-sm"
-              />
+              <input type="text" value={gDesc} onChange={(e) => setGDesc(e.target.value)} placeholder="Descrição" className="rounded-xl border border-stone-300 px-3 py-2 text-sm" />
+              <input type="url" value={gImagem} onChange={(e) => setGImagem(e.target.value)} placeholder="URL da imagem (opcional)" className="rounded-xl border border-stone-300 px-3 py-2 text-sm" />
             </div>
-            <button
-              type="submit"
-              className="inline-flex items-center gap-1.5 px-5 py-2 rounded-full bg-stone-900 text-white text-sm font-medium cursor-pointer"
-            >
-              <Plus className="w-4 h-4" /> Adicionar presente
+            <button type="submit" className="px-5 py-2 rounded-full bg-[#B08D57] text-white text-xs font-semibold">
+              Adicionar presente
             </button>
           </form>
 
-          {/* Gift list */}
-          <div className="grid sm:grid-cols-2 gap-4">
+          <div className="grid sm:grid-cols-2 gap-3">
             {gifts.map((g) => (
-              <div
-                key={g.id}
-                className="rounded-2xl bg-white border border-stone-200 p-4 flex items-center justify-between gap-3"
-              >
-                <div className="flex items-center gap-3 min-w-0">
-                  {g.imagem && (
-                    <img
-                      src={g.imagem}
-                      alt={g.nome}
-                      className="w-14 h-14 rounded-xl object-cover shrink-0"
-                    />
-                  )}
-                  <div className="min-w-0">
-                    <p className="text-[11px] uppercase tracking-wider text-stone-400">{g.lista}</p>
-                    <p className="font-semibold text-sm text-stone-900 truncate">{g.nome}</p>
-                    <p className="text-xs text-stone-600">
-                      {formatCurrency(g.valor)} • {g.cotas_vendidas}/{g.cotas_total}{" "}
-                      {g.cotas_total > 1 ? "cotas" : "unidade"}
-                    </p>
-                  </div>
+              <div key={g.id} className="rounded-2xl bg-white border border-stone-200 p-4 flex items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <span className="text-[11px] text-[#B08D57] font-semibold">{g.lista}</span>
+                  <p className="font-semibold text-sm text-stone-900 truncate">{g.nome}</p>
+                  <p className="text-xs text-stone-500">
+                    {formatCurrency(g.valor)} • {g.cotas_vendidas}/{g.cotas_total} cota(s)
+                  </p>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => handleDeleteGift(g.id)}
-                  className="p-2 rounded-lg text-stone-400 hover:text-red-600 hover:bg-red-50 cursor-pointer shrink-0"
-                  aria-label="Excluir presente"
-                >
+                <button type="button" onClick={() => handleDeleteGift(g.id)} className="text-red-600 p-1">
                   <Trash2 className="w-4 h-4" />
                 </button>
               </div>
             ))}
           </div>
         </div>
-      ) : (
-        <div className="space-y-3">
-          {contributions.length === 0 ? (
-            <div className="rounded-3xl bg-white border border-stone-200 p-10 text-center text-sm text-stone-500">
-              Nenhum presente informado ainda.
+      )}
+
+      {/* TAB 2: CONTRIBUIÇÕES & AGRADECIMENTOS */}
+      {tab === "contribuicoes" && (
+        <div className="space-y-6">
+          <form onSubmit={handleAddManualContribution} className="rounded-3xl bg-white border border-stone-200 p-5 space-y-3">
+            <h2 className="font-semibold text-sm text-stone-900 flex items-center gap-2">
+              <Plus className="w-4 h-4 text-[#B08D57]" />
+              Registrar contribuição manual (PIX direto ou envelope)
+            </h2>
+            <div className="grid sm:grid-cols-4 gap-3">
+              <input type="text" required value={mConvidado} onChange={(e) => setMConvidado(e.target.value)} placeholder="Nome do convidado *" className="rounded-xl border border-stone-300 px-3 py-2 text-sm" />
+              <input type="text" value={mPresente} onChange={(e) => setMPresente(e.target.value)} placeholder="Presente" className="rounded-xl border border-stone-300 px-3 py-2 text-sm" />
+              <input type="number" min={0} value={mValor} onChange={(e) => setMValor(e.target.value)} placeholder="Valor (R$)" className="rounded-xl border border-stone-300 px-3 py-2 text-sm" />
+              <input type="text" value={mContato} onChange={(e) => setMContato(e.target.value)} placeholder="WhatsApp ou e-mail" className="rounded-xl border border-stone-300 px-3 py-2 text-sm" />
             </div>
-          ) : (
-            contributions.map((c) => (
-              <div
-                key={c.id}
-                className="rounded-2xl bg-white border border-stone-200 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
-              >
-                <div className="space-y-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-semibold text-stone-900">{c.nome_convidado}</span>
-                    <span className="text-xs text-stone-500">presenteou</span>
-                    <span className="font-medium text-stone-800">{c.nome_presente}</span>
-                    <span
-                      className={`text-xs px-2.5 py-0.5 rounded-full font-medium ${
-                        c.status === "confirmado"
-                          ? "bg-emerald-50 text-emerald-700"
-                          : "bg-amber-50 text-amber-800"
-                      }`}
-                    >
-                      {c.status === "confirmado" ? "Recebido (confirmado)" : "PIX informado"}
-                    </span>
+            <div className="flex flex-col sm:flex-row gap-3">
+              <input type="text" value={mMensagem} onChange={(e) => setMMensagem(e.target.value)} placeholder="Observação ou mensagem (opcional)" className="flex-1 rounded-xl border border-stone-300 px-3 py-2 text-sm" />
+              <button type="submit" className="px-5 py-2 rounded-full bg-stone-900 text-white text-xs font-semibold">
+                Registrar presente
+              </button>
+            </div>
+          </form>
+
+          <div className="space-y-3">
+            {contributions.map((c) => (
+              <div key={c.id} className="rounded-2xl bg-white border border-stone-200 p-4 space-y-3">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div>
+                    <p className="font-semibold text-sm text-stone-900">
+                      {c.nome_convidado} — <span className="text-[#B08D57]">{formatCurrency(c.valor)}</span>
+                    </p>
+                    <p className="text-xs text-stone-500">
+                      {c.nome_presente} ({c.cotas} cota{c.cotas > 1 ? "s" : ""})
+                      {c.contato_convidado ? ` • ${c.contato_convidado}` : ""}
+                    </p>
+                    {c.mensagem && <p className="text-xs text-stone-600 mt-1 italic">&ldquo;{c.mensagem}&rdquo;</p>}
                   </div>
-                  <p className="text-sm font-semibold text-[#9A7843]">
-                    {formatCurrency(c.valor)} ({c.cotas} {c.cotas > 1 ? "cotas" : "cota"})
-                  </p>
-                  {c.mensagem && (
-                    <p className="text-xs text-stone-600 italic">“{c.mensagem}”</p>
-                  )}
+                  <button
+                    type="button"
+                    onClick={() => handleToggleContribution(c)}
+                    className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-semibold ${
+                      c.status === "confirmado"
+                        ? "bg-emerald-50 text-emerald-700"
+                        : "bg-amber-50 text-amber-800 border border-amber-200"
+                    }`}
+                  >
+                    <CheckCircle2 className="w-3.5 h-3.5" />
+                    {c.status === "confirmado" ? "PIX confirmado" : "Confirmar PIX"}
+                  </button>
                 </div>
 
-                <button
-                  type="button"
-                  onClick={() => handleToggleContribution(c)}
-                  className={`px-4 py-2 rounded-full text-xs font-medium shrink-0 cursor-pointer transition ${
-                    c.status === "confirmado"
-                      ? "bg-stone-100 text-stone-700 hover:bg-stone-200"
-                      : "bg-emerald-600 text-white hover:bg-emerald-700"
-                  }`}
-                >
-                  {c.status === "confirmado" ? "Marcar como pendente" : "Confirmar recebimento"}
+                <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-stone-100">
+                  <a
+                    href={buildThankYouWhatsApp(c)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-emerald-600 text-white text-[11px] font-medium hover:bg-emerald-700"
+                  >
+                    <MessageCircle className="w-3.5 h-3.5" />
+                    Agradecer no WhatsApp
+                  </a>
+                  <a
+                    href={buildThankYouEmail(c)}
+                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full border border-stone-300 text-stone-700 text-[11px] font-medium hover:bg-stone-50"
+                  >
+                    <Mail className="w-3.5 h-3.5" />
+                    Agradecer por e-mail
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() => handleToggleThanked(c)}
+                    className={`ml-auto text-[11px] font-medium px-2.5 py-1 rounded-full ${
+                      c.agradecido_em ? "bg-emerald-50 text-emerald-700" : "text-stone-500 hover:bg-stone-100"
+                    }`}
+                  >
+                    {c.agradecido_em ? "✓ Agradecido" : "Marcar como agradecido"}
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* TAB 3: LOJAS EXTERNAS */}
+      {tab === "lojas" && (
+        <div className="space-y-5">
+          <form onSubmit={handleAddStore} className="rounded-3xl bg-white border border-stone-200 p-5 space-y-3">
+            <h2 className="font-semibold text-sm text-stone-900 flex items-center gap-2">
+              <ShoppingBag className="w-4 h-4 text-[#B08D57]" />
+              Adicionar lista de loja externa
+            </h2>
+            <div className="grid sm:grid-cols-2 gap-3">
+              <input type="text" required value={sNome} onChange={(e) => setSNome(e.target.value)} placeholder="Nome da loja (ex.: Amazon, Camicado, Magalu) *" className="rounded-xl border border-stone-300 px-3.5 py-2 text-sm" />
+              <input type="url" required value={sUrl} onChange={(e) => setSUrl(e.target.value)} placeholder="Link da sua lista na loja *" className="rounded-xl border border-stone-300 px-3.5 py-2 text-sm" />
+            </div>
+            <input type="text" value={sDesc} onChange={(e) => setSDesc(e.target.value)} placeholder="Descrição curta (opcional)" className="w-full rounded-xl border border-stone-300 px-3.5 py-2 text-sm" />
+            <button type="submit" className="px-5 py-2 rounded-full bg-[#B08D57] text-white text-xs font-semibold">
+              Adicionar loja
+            </button>
+          </form>
+
+          <div className="space-y-2">
+            {stores.map((s) => (
+              <div key={s.id} className="rounded-2xl bg-white border border-stone-200 p-4 flex items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <a href={s.url} target="_blank" rel="noopener noreferrer" className="font-semibold text-sm text-stone-900 hover:underline inline-flex items-center gap-1">
+                    {s.nome_loja}
+                    <ExternalLink className="w-3.5 h-3.5 text-[#B08D57]" />
+                  </a>
+                  {s.descricao && <p className="text-xs text-stone-500">{s.descricao}</p>}
+                </div>
+                <button type="button" onClick={() => handleDeleteStore(s.id)} className="text-red-600 p-1">
+                  <Trash2 className="w-4 h-4" />
                 </button>
               </div>
-            ))
-          )}
+            ))}
+          </div>
         </div>
       )}
     </div>

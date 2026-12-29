@@ -1,26 +1,17 @@
 import { CheckCircle2, Heart, MessageSquareHeart } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { dataService } from "../../services";
-import type { GuestMessage } from "../../types/wedding";
 import { useCouple } from "./CoupleLayout";
 
 export function CoupleMessagesPage() {
-  const { wedding } = useCouple();
-  const [messages, setMessages] = useState<GuestMessage[]>([]);
-  const [loading, setLoading] = useState(true);
+  const { wedding, bundle, sitePassword } = useCouple();
+  const messages = bundle.recados;
   const [nome, setNome] = useState("");
   const [mensagem, setMensagem] = useState("");
   const [honeypot, setHoneypot] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [sentNotice, setSentNotice] = useState(false);
   const [error, setError] = useState("");
-
-  useEffect(() => {
-    dataService
-      .getApprovedMessages(wedding.id)
-      .then(setMessages)
-      .finally(() => setLoading(false));
-  }, [wedding.id]);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -32,135 +23,121 @@ export function CoupleMessagesPage() {
     setError("");
     setSubmitting(true);
     try {
-      await dataService.submitMessage(wedding.id, { nome, mensagem });
+      await dataService.submitMessage(wedding.id, { nome, mensagem }, sitePassword);
       setNome("");
       setMensagem("");
       setSentNotice(true);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Erro ao enviar recado.");
+      setError(err instanceof Error ? err.message : "Não foi possível enviar seu recado.");
     } finally {
       setSubmitting(false);
     }
   }
 
   return (
-    <div className="max-w-4xl mx-auto px-4 sm:px-6 py-14 space-y-10">
+    <div className="max-w-4xl mx-auto px-4 sm:px-6 py-14 space-y-12">
       <div className="text-center space-y-2">
         <p
           className="text-xs uppercase tracking-[0.24em] font-semibold"
           style={{ color: wedding.cores.primaria }}
         >
-          Carinho dos convidados
+          Mural de Carinho
         </p>
-        <h1 className="wedding-heading text-4xl sm:text-5xl font-semibold">Mural de Recados</h1>
-        <p className="text-sm sm:text-base opacity-80">
+        <h1 className="wedding-heading text-4xl sm:text-5xl font-semibold">Recados para o Casal</h1>
+        <p className="text-sm opacity-75">
           Deixe uma mensagem especial para {wedding.nome_1} &amp; {wedding.nome_2}.
         </p>
       </div>
 
-      {/* Form */}
-      <div className="rounded-3xl bg-white/95 border border-stone-200/80 p-6 sm:p-8 shadow-xs">
-        {sentNotice ? (
-          <div className="text-center py-4 space-y-3">
-            <CheckCircle2 className="w-10 h-10 mx-auto text-emerald-600" />
-            <p className="font-semibold text-stone-900">Recado enviado com sucesso!</p>
-            <p className="text-sm opacity-75">
-              Sua mensagem foi enviada para os noivos e aparecerá no mural assim que for aprovada.
-            </p>
-            <button
-              type="button"
-              onClick={() => setSentNotice(false)}
-              className="text-xs font-medium underline cursor-pointer"
-              style={{ color: wedding.cores.primaria }}
-            >
-              Escrever outro recado
-            </button>
-          </div>
-        ) : (
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <input
-              type="text"
-              tabIndex={-1}
-              autoComplete="off"
-              value={honeypot}
-              onChange={(e) => setHoneypot(e.target.value)}
-              className="hidden"
-              aria-hidden="true"
-            />
-            <div>
-              <label className="block text-sm font-medium mb-1">Seu nome *</label>
-              <input
-                type="text"
-                required
-                value={nome}
-                onChange={(e) => setNome(e.target.value)}
-                placeholder="Ex.: Amigos da faculdade"
-                className="w-full rounded-xl border border-stone-300 px-3.5 py-2.5 text-sm bg-white"
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium mb-1">Sua mensagem *</label>
-              <textarea
-                rows={3}
-                required
-                value={mensagem}
-                onChange={(e) => setMensagem(e.target.value)}
-                placeholder="Escreva votos de felicidade para o casal..."
-                className="w-full rounded-xl border border-stone-300 px-3.5 py-2.5 text-sm bg-white"
-              />
-            </div>
-            {error && <p className="text-sm text-red-600">{error}</p>}
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <span className="text-xs opacity-65">
-                Os recados passam pela moderação dos noivos antes de aparecer no mural.
-              </span>
-              <button
-                type="submit"
-                disabled={submitting}
-                className="px-6 py-2.5 rounded-full text-white text-sm font-medium shadow-xs cursor-pointer disabled:opacity-60"
-                style={{ backgroundColor: wedding.cores.primaria }}
-              >
-                {submitting ? "Enviando..." : "Enviar recado"}
-              </button>
-            </div>
-          </form>
-        )}
-      </div>
+      <form
+        onSubmit={handleSubmit}
+        className="rounded-3xl bg-white text-stone-900 border border-stone-200 p-6 sm:p-8 shadow-xs space-y-4"
+      >
+        <input
+          type="text"
+          tabIndex={-1}
+          autoComplete="off"
+          value={honeypot}
+          onChange={(e) => setHoneypot(e.target.value)}
+          className="hidden"
+          aria-hidden="true"
+        />
 
-      {/* Approved Messages */}
-      {loading ? (
-        <p className="text-center text-sm opacity-60">Carregando recados...</p>
-      ) : messages.length === 0 ? (
-        <div className="rounded-3xl bg-white/90 border border-stone-200 p-10 text-center space-y-2">
+        <div>
+          <label htmlFor="msg-nome" className="block text-xs font-medium text-stone-700 mb-1">
+            Seu nome *
+          </label>
+          <input
+            id="msg-nome"
+            type="text"
+            required
+            value={nome}
+            onChange={(e) => setNome(e.target.value)}
+            placeholder="Ex.: Tia Helena"
+            className="w-full rounded-xl border border-stone-300 px-3.5 py-2.5 text-sm"
+          />
+        </div>
+
+        <div>
+          <label htmlFor="msg-texto" className="block text-xs font-medium text-stone-700 mb-1">
+            Sua mensagem *
+          </label>
+          <textarea
+            id="msg-texto"
+            rows={3}
+            required
+            value={mensagem}
+            onChange={(e) => setMensagem(e.target.value)}
+            placeholder="Escreva seus votos para o casal..."
+            className="w-full rounded-xl border border-stone-300 px-3.5 py-2.5 text-sm"
+          />
+        </div>
+
+        {error && <p className="text-xs text-red-600">{error}</p>}
+
+        {sentNotice && (
+          <div className="rounded-xl bg-emerald-50 border border-emerald-200 px-4 py-3 text-xs text-emerald-800 flex items-center gap-2">
+            <CheckCircle2 className="w-4 h-4 shrink-0" />
+            Recado enviado! Ele aparecerá no mural assim que os noivos aprovarem.
+          </div>
+        )}
+
+        <button
+          type="submit"
+          disabled={submitting}
+          className="px-6 py-2.5 rounded-full text-white text-sm font-semibold hover:opacity-95 transition disabled:opacity-60"
+          style={{ backgroundColor: wedding.cores.primaria }}
+        >
+          {submitting ? "Enviando..." : "Enviar recado"}
+        </button>
+      </form>
+
+      {messages.length === 0 ? (
+        <div className="rounded-3xl bg-white/95 text-stone-700 border border-stone-200 p-10 text-center space-y-2">
           <MessageSquareHeart className="w-8 h-8 mx-auto opacity-40" />
-          <p className="text-sm opacity-75">Ainda não há recados publicados. Seja o primeiro!</p>
+          <p className="text-sm opacity-70">Seja o primeiro a deixar um recado para o casal!</p>
         </div>
       ) : (
-        <div className="grid md:grid-cols-2 gap-5">
-          {messages.map((msg) => (
-            <div
-              key={msg.id}
-              className="rounded-3xl bg-white/95 border border-stone-200/80 p-6 shadow-xs flex flex-col justify-between gap-4"
+        <div className="grid sm:grid-cols-2 gap-5">
+          {messages.map((m) => (
+            <article
+              key={m.id}
+              className="rounded-3xl bg-white/95 text-stone-900 border border-stone-200/80 p-6 space-y-3 shadow-xs"
             >
-              <div className="space-y-3">
-                <p className="text-sm sm:text-base leading-relaxed opacity-90 whitespace-pre-line">
-                  “{msg.mensagem}”
-                </p>
-                {msg.resposta && (
-                  <div className="rounded-2xl bg-stone-50 border border-stone-200/80 p-3.5 text-xs space-y-1">
-                    <p
-                      className="font-semibold flex items-center gap-1"
-                      style={{ color: wedding.cores.primaria }}
-                    >
-                      <Heart className="w-3 h-3 fill-current" />
-                      Resposta de {wedding.nome_1} &amp; {wedding.nome_2}:
-                    </p>
-                    <p className="opacity-85">{msg.resposta}</p>
-                  </div>
-                )}
+              <div className="flex items-center justify-between gap-2">
+                <p className="font-semibold text-sm">{m.nome}</p>
+                <Heart className="w-4 h-4" style={{ color: wedding.cores.primaria }} />
               </div>
-              <p className="text-xs font-semibold opacity-70">— {msg.nome}</p>
-            </div>
+              <p className="text-sm text-stone-600 leading-relaxed whitespace-pre-line">{m.mensagem}</p>
+              {m.resposta && (
+                <div className="rounded-2xl bg-stone-50 border border-stone-100 p-3 text-xs text-stone-700">
+                  <span className="font-semibold" style={{ color: wedding.cores.primaria }}>
+                    Resposta dos noivos:
+                  </span>{" "}
+                  {m.resposta}
+                </div>
+              )}
+            </article>
           ))}
         </div>
       )}

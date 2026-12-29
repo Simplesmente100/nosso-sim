@@ -1,7 +1,5 @@
-import { Calendar, Clock, ExternalLink, Hotel, Info, MapPin, Shirt } from "lucide-react";
-import { useEffect, useState } from "react";
-import { dataService } from "../../services";
-import type { WeddingEvent } from "../../types/wedding";
+import { Calendar, Clock, ExternalLink, Hotel, Info, MapPin, Shirt, Sparkles } from "lucide-react";
+import type { EventType, WeddingEvent } from "../../types/wedding";
 import {
   buildGoogleMapsLink,
   buildOsmEmbedUrl,
@@ -10,17 +8,111 @@ import {
 } from "../../utils/format";
 import { useCouple } from "./CoupleLayout";
 
-export function CoupleEventsPage() {
-  const { wedding } = useCouple();
-  const [events, setEvents] = useState<WeddingEvent[]>([]);
-  const [loading, setLoading] = useState(true);
+export const EVENT_TYPE_LABELS: Record<EventType, string> = {
+  cerimonia: "Cerimônia",
+  festa: "Recepção & Festa",
+  cha_panela: "Chá de Panela",
+  cha_bar: "Chá Bar",
+  cha_lingerie: "Chá de Lingerie",
+  despedida: "Despedida",
+  jantar: "Jantar de Boas-Vindas",
+  outro: "Evento Especial"
+};
 
-  useEffect(() => {
-    dataService
-      .getEvents(wedding.id)
-      .then(setEvents)
-      .finally(() => setLoading(false));
-  }, [wedding.id]);
+export function CoupleEventsPage() {
+  const { wedding, bundle } = useCouple();
+  const events = bundle.eventos;
+
+  const mainEvents = events.filter((e) => e.tipo === "cerimonia" || e.tipo === "festa");
+  const preEvents = events.filter((e) => e.tipo !== "cerimonia" && e.tipo !== "festa");
+
+  const renderEventCard = (ev: WeddingEvent) => {
+    const mapHref = ev.mapa_url || buildGoogleMapsLink(ev.endereco || ev.local);
+    const wazeHref = buildWazeLink(ev.endereco || ev.local);
+    const embedUrl =
+      typeof ev.lat === "number" && typeof ev.lng === "number"
+        ? buildOsmEmbedUrl(ev.lat, ev.lng)
+        : null;
+
+    return (
+      <article
+        key={ev.id}
+        className="rounded-3xl bg-white/95 text-stone-900 border border-stone-200/80 overflow-hidden shadow-xs"
+      >
+        <div className="p-6 sm:p-8 grid md:grid-cols-2 gap-6 items-center">
+          <div className="space-y-4">
+            <span
+              className="inline-block px-3 py-1 rounded-full text-xs font-semibold text-white"
+              style={{ backgroundColor: wedding.cores.primaria }}
+            >
+              {EVENT_TYPE_LABELS[ev.tipo] ?? ev.tipo}
+            </span>
+            <h2 className="wedding-heading text-3xl font-semibold">{ev.nome}</h2>
+            <div className="space-y-2 text-sm text-stone-700">
+              <p className="flex items-center gap-2">
+                <Calendar className="w-4 h-4 shrink-0" style={{ color: wedding.cores.primaria }} />
+                {formatWeddingDate(ev.data)}
+              </p>
+              {ev.hora && (
+                <p className="flex items-center gap-2">
+                  <Clock className="w-4 h-4 shrink-0" style={{ color: wedding.cores.primaria }} />
+                  {ev.hora}
+                </p>
+              )}
+              <p className="flex items-start gap-2">
+                <MapPin className="w-4 h-4 shrink-0 mt-0.5" style={{ color: wedding.cores.primaria }} />
+                <span>
+                  <strong>{ev.local}</strong>
+                  {ev.endereco && <span className="block text-xs opacity-75">{ev.endereco}</span>}
+                </span>
+              </p>
+              {ev.dress_code && (
+                <p className="flex items-center gap-2">
+                  <Shirt className="w-4 h-4 shrink-0" style={{ color: wedding.cores.primaria }} />
+                  Traje: {ev.dress_code}
+                </p>
+              )}
+            </div>
+
+            {(ev.endereco || ev.local || ev.mapa_url) && (
+              <div className="flex flex-wrap gap-2 pt-2">
+                <a
+                  href={mapHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-white text-xs font-medium hover:opacity-95 transition"
+                  style={{ backgroundColor: wedding.cores.primaria }}
+                >
+                  Abrir no Google Maps
+                  <ExternalLink className="w-3.5 h-3.5" />
+                </a>
+                <a
+                  href={wazeHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-stone-300 text-stone-700 text-xs font-medium hover:bg-stone-50 transition"
+                >
+                  Abrir no Waze
+                  <ExternalLink className="w-3.5 h-3.5" />
+                </a>
+              </div>
+            )}
+          </div>
+
+          {embedUrl && (
+            <div className="rounded-2xl overflow-hidden border border-stone-200 h-60">
+              <iframe
+                src={embedUrl}
+                title={`Mapa de ${ev.local}`}
+                className="w-full h-full border-0"
+                loading="lazy"
+              />
+            </div>
+          )}
+        </div>
+      </article>
+    );
+  };
 
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 py-14 space-y-12">
@@ -32,128 +124,67 @@ export function CoupleEventsPage() {
           O Grande Dia
         </p>
         <h1 className="wedding-heading text-4xl sm:text-5xl font-semibold">
-          Cerimônia, Festa &amp; Dicas
+          Cerimônia, Festa &amp; Eventos
         </h1>
-        <p className="text-sm sm:text-base opacity-75">
-          Tudo o que você precisa saber sobre horários, locais, traje e hospedagem.
+        <p className="text-sm opacity-75">
+          Confira todos os detalhes de horário, endereço, trajeto e dicas para aproveitar cada momento.
         </p>
       </div>
 
-      {/* Events */}
-      {loading ? (
-        <p className="text-center text-sm opacity-60">Carregando eventos...</p>
-      ) : events.length === 0 ? (
-        <div className="rounded-3xl bg-white/90 border border-stone-200 p-8 text-center text-sm opacity-75">
-          Os detalhes de cerimônia e festa serão publicados em breve.
-        </div>
+      {mainEvents.length === 0 && preEvents.length === 0 ? (
+        <p className="text-center text-sm opacity-60">Nenhum evento cadastrado ainda.</p>
       ) : (
-        <div className="grid lg:grid-cols-2 gap-6">
-          {events.map((ev) => (
-            <div
-              key={ev.id}
-              className="rounded-3xl bg-white/95 border border-stone-200/80 overflow-hidden shadow-xs flex flex-col"
-            >
-              <div className="p-6 sm:p-7 space-y-4 flex-1">
-                <span
-                  className="inline-block text-xs uppercase tracking-widest font-semibold px-3 py-1 rounded-full text-white"
-                  style={{ backgroundColor: wedding.cores.primaria }}
-                >
-                  {ev.tipo === "cerimonia" ? "Cerimônia" : "Festa"}
-                </span>
-                <h2 className="wedding-heading text-2xl sm:text-3xl font-semibold">{ev.nome}</h2>
-
-                <div className="space-y-2 text-sm opacity-85">
-                  <p className="flex items-center gap-2">
-                    <Calendar className="w-4 h-4 shrink-0" style={{ color: wedding.cores.primaria }} />
-                    {formatWeddingDate(ev.data || wedding.data)}
-                  </p>
-                  <p className="flex items-center gap-2">
-                    <Clock className="w-4 h-4 shrink-0" style={{ color: wedding.cores.primaria }} />
-                    Às {ev.hora || wedding.hora}
-                  </p>
-                  <p className="flex items-start gap-2">
-                    <MapPin className="w-4 h-4 shrink-0 mt-0.5" style={{ color: wedding.cores.primaria }} />
-                    <span>
-                      <strong>{ev.local}</strong>
-                      <br />
-                      {ev.endereco}
-                    </span>
-                  </p>
-                </div>
-
-                <div className="flex flex-wrap gap-2 pt-2">
-                  <a
-                    href={buildGoogleMapsLink(ev.endereco || ev.local, ev.mapa_url)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-medium text-white"
-                    style={{ backgroundColor: wedding.cores.primaria }}
-                  >
-                    Abrir no Google Maps <ExternalLink className="w-3.5 h-3.5" />
-                  </a>
-                  <a
-                    href={buildWazeLink(ev.endereco || ev.local)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-medium bg-stone-100 hover:bg-stone-200 text-stone-800"
-                  >
-                    Ir com Waze <ExternalLink className="w-3.5 h-3.5" />
-                  </a>
-                </div>
-              </div>
-
-              {typeof ev.lat === "number" && typeof ev.lng === "number" && (
-                <div className="h-56 border-t border-stone-200">
-                  <iframe
-                    title={`Mapa de ${ev.local}`}
-                    src={buildOsmEmbedUrl(ev.lat, ev.lng)}
-                    className="w-full h-full border-0"
-                    loading="lazy"
-                  />
-                </div>
-              )}
-            </div>
-          ))}
-        </div>
+        <div className="space-y-6">{mainEvents.map(renderEventCard)}</div>
       )}
 
-      {/* Dress code, Tips & Accommodation */}
-      <div className="grid md:grid-cols-3 gap-6">
-        <div className="rounded-3xl bg-white/95 border border-stone-200/80 p-6 space-y-3 shadow-xs">
-          <div className="flex items-center gap-2 font-semibold">
-            <Shirt className="w-5 h-5" style={{ color: wedding.cores.primaria }} />
-            <h3 className="wedding-heading text-xl">Dress Code</h3>
+      {preEvents.length > 0 && (
+        <section className="space-y-5">
+          <div className="flex items-center gap-2 justify-center">
+            <Sparkles className="w-5 h-5" style={{ color: wedding.cores.primaria }} />
+            <h2 className="wedding-heading text-3xl font-semibold">Eventos Pré-Casamento</h2>
           </div>
-          {wedding.dress_code_titulo && (
-            <p className="text-sm font-semibold" style={{ color: wedding.cores.primaria }}>
-              {wedding.dress_code_titulo}
-            </p>
+          <div className="space-y-6">{preEvents.map(renderEventCard)}</div>
+        </section>
+      )}
+
+      {/* Dress code, dicas e hospedagem */}
+      {(wedding.dress_code_texto || wedding.dicas_texto || wedding.hospedagem_texto) && (
+        <div className="grid md:grid-cols-3 gap-5">
+          {wedding.dress_code_texto && (
+            <div className="rounded-3xl bg-white/95 text-stone-900 border border-stone-200/80 p-6 space-y-2">
+              <div className="flex items-center gap-2 font-semibold">
+                <Shirt className="w-4 h-4" style={{ color: wedding.cores.primaria }} />
+                <span>Traje: {wedding.dress_code_titulo || "Dress Code"}</span>
+              </div>
+              <p className="text-sm text-stone-600 leading-relaxed whitespace-pre-line">
+                {wedding.dress_code_texto}
+              </p>
+            </div>
           )}
-          <p className="text-sm opacity-80 leading-relaxed whitespace-pre-line">
-            {wedding.dress_code_texto || "Traje esporte fino."}
-          </p>
+          {wedding.dicas_texto && (
+            <div className="rounded-3xl bg-white/95 text-stone-900 border border-stone-200/80 p-6 space-y-2">
+              <div className="flex items-center gap-2 font-semibold">
+                <Info className="w-4 h-4" style={{ color: wedding.cores.primaria }} />
+                <span>Dicas aos Convidados</span>
+              </div>
+              <p className="text-sm text-stone-600 leading-relaxed whitespace-pre-line">
+                {wedding.dicas_texto}
+              </p>
+            </div>
+          )}
+          {wedding.hospedagem_texto && (
+            <div className="rounded-3xl bg-white/95 text-stone-900 border border-stone-200/80 p-6 space-y-2">
+              <div className="flex items-center gap-2 font-semibold">
+                <Hotel className="w-4 h-4" style={{ color: wedding.cores.primaria }} />
+                <span>Hospedagem</span>
+              </div>
+              <p className="text-sm text-stone-600 leading-relaxed whitespace-pre-line">
+                {wedding.hospedagem_texto}
+              </p>
+            </div>
+          )}
         </div>
-
-        <div className="rounded-3xl bg-white/95 border border-stone-200/80 p-6 space-y-3 shadow-xs">
-          <div className="flex items-center gap-2 font-semibold">
-            <Info className="w-5 h-5" style={{ color: wedding.cores.primaria }} />
-            <h3 className="wedding-heading text-xl">Dicas Importantes</h3>
-          </div>
-          <p className="text-sm opacity-80 leading-relaxed whitespace-pre-line">
-            {wedding.dicas_texto || "Em breve publicaremos dicas para o grande dia."}
-          </p>
-        </div>
-
-        <div className="rounded-3xl bg-white/95 border border-stone-200/80 p-6 space-y-3 shadow-xs">
-          <div className="flex items-center gap-2 font-semibold">
-            <Hotel className="w-5 h-5" style={{ color: wedding.cores.primaria }} />
-            <h3 className="wedding-heading text-xl">Hospedagem</h3>
-          </div>
-          <p className="text-sm opacity-80 leading-relaxed whitespace-pre-line">
-            {wedding.hospedagem_texto || "Sugestões de hotéis próximos serão adicionadas em breve."}
-          </p>
-        </div>
-      </div>
+      )}
     </div>
   );
 }

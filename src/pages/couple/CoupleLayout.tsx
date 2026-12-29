@@ -1,13 +1,17 @@
-import { Heart, Menu, X } from "lucide-react";
+import { Heart, Lock, Menu, X } from "lucide-react";
 import { createContext, useContext, useEffect, useState } from "react";
 import { Link, NavLink, Outlet, useParams } from "react-router-dom";
+import { MusicPlayer } from "../../components/MusicPlayer";
 import { WhatsAppShareButton } from "../../components/WhatsAppShareButton";
 import { dataService } from "../../services";
-import type { Wedding } from "../../types/wedding";
+import type { UnlockedWeddingBundle, Wedding, WeddingAccessStatus } from "../../types/wedding";
 import { formatWeddingDate, getPublicCoupleUrl } from "../../utils/format";
+import { BUILT_IN_PAGE_PATHS, getNormalizedPagesConfig } from "../../utils/pagesConfig";
 
 interface CoupleContextValue {
   wedding: Wedding;
+  bundle: UnlockedWeddingBundle;
+  sitePassword?: string;
   reloadWedding: () => Promise<void>;
 }
 
@@ -19,31 +23,103 @@ export function useCouple() {
   return ctx;
 }
 
+function getSessionPassword(slug: string): string {
+  try {
+    return window.sessionStorage.getItem(`nosso_sim_pw_${slug}`) ?? "";
+  } catch {
+    return "";
+  }
+}
+
+function saveSessionPassword(slug: string, password: string): void {
+  try {
+    if (password) window.sessionStorage.setItem(`nosso_sim_pw_${slug}`, password);
+    else window.sessionStorage.removeItem(`nosso_sim_pw_${slug}`);
+  } catch {
+    // ignore
+  }
+}
+
 export function CoupleLayout() {
   const { slug } = useParams<{ slug: string }>();
-  const [wedding, setWedding] = useState<Wedding | null>(null);
+  const [bundle, setBundle] = useState<UnlockedWeddingBundle | null>(null);
+  const [accessStatus, setAccessStatus] = useState<WeddingAccessStatus | null>(null);
+  const [sitePassword, setSitePassword] = useState<string>("");
+  const [passwordInput, setPasswordInput] = useState("");
+  const [passwordError, setPasswordError] = useState("");
+  const [unlocking, setUnlocking] = useState(false);
   const [loading, setLoading] = useState(true);
   const [menuOpen, setMenuOpen] = useState(false);
 
-  async function load() {
+  async function load(explicitPassword?: string) {
     if (!slug) {
-      setWedding(null);
+      setBundle(null);
+      setAccessStatus({ existe: false, protegido_senha: false });
       setLoading(false);
       return;
     }
     setLoading(true);
+    setPasswordError("");
     try {
-      const found = await dataService.getWeddingBySlug(slug);
-      setWedding(found);
+      const status = await dataService.getWeddingAccessStatus(slug);
+      setAccessStatus(status);
+      if (!status.existe) {
+        setBundle(null);
+        return;
+      }
+
+      const pw = explicitPassword !== undefined ? explicitPassword : getSessionPassword(slug);
+      if (!status.protegido_senha) {
+        const unlocked = await dataService.unlockWedding(slug, "");
+        setBundle(unlocked);
+        setSitePassword("");
+      } else if (pw) {
+        const unlocked = await dataService.unlockWedding(slug, pw);
+        if (unlocked) {
+          setBundle(unlocked);
+          setSitePassword(pw);
+        } else {
+          saveSessionPassword(slug, "");
+          setBundle(null);
+          setSitePassword("");
+        }
+      } else {
+        setBundle(null);
+      }
     } finally {
       setLoading(false);
     }
   }
 
   useEffect(() => {
+    setPasswordInput("");
     load();
     setMenuOpen(false);
   }, [slug]);
+
+  async function handleUnlockSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!slug || !passwordInput.trim()) {
+      setPasswordError("Digite a senha informada pelos noivos.");
+      return;
+    }
+    setUnlocking(true);
+    setPasswordError("");
+    try {
+      const unlocked = await dataService.unlockWedding(slug, passwordInput.trim());
+      if (!unlocked) {
+        setPasswordError("Senha incorreta. Tente novamente.");
+        return;
+      }
+      saveSessionPassword(slug, passwordInput.trim());
+      setSitePassword(passwordInput.trim());
+      setBundle(unlocked);
+    } catch {
+      setPasswordError("Não foi possível verificar a senha. Tente novamente.");
+    } finally {
+      setUnlocking(false);
+    }
+  }
 
   if (loading) {
     return (
@@ -53,7 +129,7 @@ export function CoupleLayout() {
     );
   }
 
-  if (!wedding) {
+  if (!accessStatus?.existe) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center bg-[#FAF8F5] px-4 text-center space-y-4">
         <Heart className="w-10 h-10 text-[#B08D57]" />
@@ -82,16 +158,96 @@ export function CoupleLayout() {
     );
   }
 
+  if (accessStatus.protegido_senha && !bundle) {
+    const primary = accessStatus.cores?.primaria ?? "#B08D57";
+    const bg = accessStatus.cores?.fundo ?? "#FAF7F2";
+    const text = accessStatus.cores?.texto ?? "#2C2621";
+    return (
+      <div
+        className="min-h-screen flex flex-col items-center justify-center px-4 py-12"
+        style={{ backgroundColor: bg, color: text }}
+      >
+        <div className="max-w-md w-full rounded-3xl bg-white/95 border border-stone-200 p-8 shadow-sm text-center space-y-5 text-stone-900">
+          <div
+            className="w-14 h-14 rounded-full mx-auto flex items-center justify-center text-white"
+            style={{ backgroundColor: primary }}
+          >
+            <Lock className="w-6 h-6" />
+          </div>
+          <div className="space-y-1.5">
+            <p className="text-xs uppercase tracking-[0.22em] font-semibold" style={{ color: primary }}>
+              Site Privado
+            </p>
+            <h1 className="font-serif-display text-3xl font-semibold">
+              {accessStatus.nome_1} <span style={{ color: primary }}>&amp;</span> {accessStatus.nome_2}
+            </h1>
+            <p className="text-sm text-stone-600">
+              Este site de casamento é protegido por senha. Digite a senha enviada pelos noivos para
+              continuar.
+            </p>
+          </div>
+
+          <form onSubmit={handleUnlockSubmit} className="space-y-3 text-left">
+            <div>
+              <label htmlFor="site-password" className="block text-xs font-medium text-stone-600 mb-1">
+                Senha do site
+              </label>
+              <input
+                id="site-password"
+                type="password"
+                autoFocus
+                required
+                value={passwordInput}
+                onChange={(e) => setPasswordInput(e.target.value)}
+                placeholder="Digite a senha..."
+                className="w-full rounded-xl border border-stone-300 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#B08D57]/40"
+              />
+            </div>
+            {passwordError && <p className="text-xs text-red-600">{passwordError}</p>}
+            <button
+              type="submit"
+              disabled={unlocking}
+              className="w-full py-3 rounded-full text-white text-sm font-semibold hover:opacity-95 transition disabled:opacity-60"
+              style={{ backgroundColor: primary }}
+            >
+              {unlocking ? "Verificando..." : "Entrar no site"}
+            </button>
+          </form>
+
+          <Link to="/buscar" className="inline-block text-xs text-stone-500 hover:underline">
+            Voltar para a busca de casais
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  if (!bundle) return null;
+
+  const wedding = bundle.casamento;
   const base = `/casal/${wedding.slug}`;
-  const navItems = [
-    { to: base, label: "Início", end: true },
-    { to: `${base}/historia`, label: "História" },
-    { to: `${base}/evento`, label: "Cerimônia & Festa" },
-    { to: `${base}/fotos`, label: "Fotos" },
-    { to: `${base}/presentes`, label: "Presentes" },
-    { to: `${base}/confirmar`, label: "Confirmar Presença" },
-    { to: `${base}/recados`, label: "Recados" }
-  ];
+  const pagesConfig = getNormalizedPagesConfig(wedding.paginas_config);
+
+  const builtInNavItems = pagesConfig
+    .filter((p) => p.visivel)
+    .map((p) => {
+      const sub = BUILT_IN_PAGE_PATHS[p.key];
+      return {
+        to: sub ? `${base}/${sub}` : base,
+        label: p.label,
+        end: p.key === "inicio"
+      };
+    });
+
+  const extraNavItems = bundle.paginas_extras
+    .filter((p) => p.visivel)
+    .map((p) => ({
+      to: `${base}/pagina/${p.slug}`,
+      label: p.titulo,
+      end: false
+    }));
+
+  const navItems = [...builtInNavItems, ...extraNavItems];
 
   const shareText = `Você está convidado para o casamento de ${wedding.nome_1} & ${wedding.nome_2} em ${formatWeddingDate(wedding.data)}! Acesse o site para detalhes, presentes e confirmação de presença: ${getPublicCoupleUrl(wedding.slug)}`;
 
@@ -104,9 +260,16 @@ export function CoupleLayout() {
   } as React.CSSProperties;
 
   return (
-    <CoupleContext.Provider value={{ wedding, reloadWedding: load }}>
+    <CoupleContext.Provider
+      value={{
+        wedding,
+        bundle,
+        sitePassword: sitePassword || undefined,
+        reloadWedding: () => load(sitePassword)
+      }}
+    >
       <div className="min-h-screen flex flex-col wedding-surface" style={themeStyle}>
-        <header className="sticky top-0 z-30 bg-white/90 backdrop-blur border-b border-stone-200/70">
+        <header className="sticky top-0 z-30 bg-white/90 backdrop-blur border-b border-stone-200/70 text-stone-900">
           <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
             <Link to={base} className="wedding-heading text-xl sm:text-2xl font-semibold tracking-tight truncate">
               {wedding.nome_1}{" "}
@@ -114,14 +277,14 @@ export function CoupleLayout() {
               {wedding.nome_2}
             </Link>
 
-            <nav className="hidden lg:flex items-center gap-5 text-sm" aria-label="Navegação do casamento">
+            <nav className="hidden lg:flex items-center gap-4 text-sm overflow-x-auto" aria-label="Navegação do casamento">
               {navItems.map((item) => (
                 <NavLink
                   key={item.to}
                   to={item.to}
                   end={item.end}
                   className={({ isActive }) =>
-                    `py-1 transition border-b-2 ${
+                    `py-1 whitespace-nowrap transition border-b-2 ${
                       isActive ? "font-semibold" : "border-transparent opacity-75 hover:opacity-100"
                     }`
                   }
@@ -172,7 +335,15 @@ export function CoupleLayout() {
           <Outlet />
         </main>
 
-        <footer className="mt-16 border-t border-stone-200/80 bg-white/70 py-10 px-4 text-center space-y-4">
+        {wedding.musica_url && (
+          <MusicPlayer
+            url={wedding.musica_url}
+            title={wedding.musica_titulo}
+            primaryColor={wedding.cores.primaria}
+          />
+        )}
+
+        <footer className="mt-16 border-t border-stone-200/80 bg-white/70 text-stone-800 py-10 px-4 text-center space-y-4">
           <p className="wedding-heading text-2xl font-semibold">
             {wedding.nome_1} <span style={{ color: wedding.cores.primaria }}>&amp;</span> {wedding.nome_2}
           </p>

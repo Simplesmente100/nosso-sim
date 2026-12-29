@@ -1,4 +1,4 @@
-import { Heart, LayoutDashboard, LogOut, Menu, Search, X } from "lucide-react";
+import { Heart, HelpCircle, LayoutDashboard, LogOut, Menu, Search, X } from "lucide-react";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../contexts/AuthContext";
@@ -35,6 +35,10 @@ export function PlatformHeader() {
             <Search className="w-3.5 h-3.5" aria-hidden="true" />
             Buscar casal
           </Link>
+          <Link to="/ajuda" className="inline-flex items-center gap-1.5 hover:text-stone-950 transition">
+            <HelpCircle className="w-3.5 h-3.5" aria-hidden="true" />
+            Ajuda
+          </Link>
           {user ? (
             <>
               <Link
@@ -47,8 +51,7 @@ export function PlatformHeader() {
               <button
                 type="button"
                 onClick={handleLogout}
-                className="inline-flex items-center gap-1 text-stone-500 hover:text-stone-900 cursor-pointer"
-                title="Sair"
+                className="inline-flex items-center gap-1 text-stone-500 hover:text-stone-900 transition"
               >
                 <LogOut className="w-4 h-4" aria-hidden="true" />
                 Sair
@@ -56,12 +59,12 @@ export function PlatformHeader() {
             </>
           ) : (
             <>
-              <Link to="/entrar" className="font-medium hover:text-stone-950 transition">
+              <Link to="/entrar" className="hover:text-stone-950 transition">
                 Entrar
               </Link>
               <Link
                 to="/criar"
-                className="px-4 py-2 rounded-full bg-[#B08D57] text-white font-medium hover:bg-[#997845] transition shadow-sm"
+                className="px-4 py-2 rounded-full bg-[#B08D57] text-white font-medium hover:bg-[#997845] transition shadow-xs"
               >
                 Criar site grátis
               </Link>
@@ -71,8 +74,8 @@ export function PlatformHeader() {
 
         <button
           type="button"
+          className="md:hidden p-2 rounded-lg text-stone-700 hover:bg-stone-100"
           onClick={() => setMenuOpen((v) => !v)}
-          className="md:hidden p-2 rounded-lg text-stone-700 hover:bg-stone-200/60"
           aria-label="Abrir menu"
         >
           {menuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
@@ -81,11 +84,14 @@ export function PlatformHeader() {
 
       {menuOpen && (
         <div className="md:hidden border-t border-stone-200 bg-[#FAF8F5] px-4 py-4 flex flex-col gap-3 text-sm">
-          <Link to={`/casal/${DEMO_WEDDING_SLUG}`} onClick={() => setMenuOpen(false)} className="py-1.5 text-stone-700">
-            Site exemplo (Ana &amp; Bruno)
+          <Link to={`/casal/${DEMO_WEDDING_SLUG}`} onClick={() => setMenuOpen(false)} className="py-1 text-stone-700">
+            Ver site exemplo
           </Link>
-          <Link to="/buscar" onClick={() => setMenuOpen(false)} className="py-1.5 text-stone-700">
+          <Link to="/buscar" onClick={() => setMenuOpen(false)} className="py-1 text-stone-700">
             Buscar casal
+          </Link>
+          <Link to="/ajuda" onClick={() => setMenuOpen(false)} className="py-1 text-stone-700">
+            Central de Ajuda
           </Link>
           {user ? (
             <>
@@ -96,17 +102,13 @@ export function PlatformHeader() {
               >
                 Meu painel
               </Link>
-              <button
-                type="button"
-                onClick={handleLogout}
-                className="py-1.5 text-left text-stone-500"
-              >
+              <button type="button" onClick={handleLogout} className="py-1 text-left text-stone-500">
                 Sair
               </button>
             </>
           ) : (
             <>
-              <Link to="/entrar" onClick={() => setMenuOpen(false)} className="py-1.5 text-stone-700 font-medium">
+              <Link to="/entrar" onClick={() => setMenuOpen(false)} className="py-1 text-stone-700">
                 Entrar
               </Link>
               <Link
