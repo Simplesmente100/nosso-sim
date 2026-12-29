@@ -51,7 +51,8 @@ O deploy no Netlify é feito manualmente; envios para o GitHub não publicam aut
 
 - [Como configurar o Supabase](docs/configurar-supabase.md)
 - [Levantamento de recursos do iCasei e do Casar.com](docs/levantamento-de-recursos.md)
-- [Plano do projeto e roadmap](docs/plano-do-projeto.md)
+- [Roadmap dos próximos passos (Fases 5 a 8)](docs/roadmap.md)
+- [Plano do projeto](docs/plano-do-projeto.md)
 
 ## Recursos da Fase 2 (entregues)
 
