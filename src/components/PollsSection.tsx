@@ -3,6 +3,7 @@ import { useState } from "react";
 import { dataService } from "../services";
 import type { Poll, PollVote, Wedding } from "../types/wedding";
 import { calculatePollResults } from "../utils/planning";
+import { isReadOnlySample } from "../utils/sampleSite";
 
 interface PollsSectionProps {
   wedding: Wedding;
@@ -72,7 +73,7 @@ export function PollsSection({
       <div className="grid md:grid-cols-2 gap-5">
         {polls.map((poll) => {
           const results = calculatePollResults(poll, votes);
-          const hasVoted = Boolean(votedIds[poll.id]) || !poll.ativa;
+          const hasVoted = Boolean(votedIds[poll.id]) || !poll.ativa || isReadOnlySample(wedding);
           return (
             <div
               key={poll.id}

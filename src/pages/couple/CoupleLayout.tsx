@@ -2,6 +2,8 @@ import { Heart, Lock, Menu, X } from "lucide-react";
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { Link, NavLink, Outlet, useLocation, useParams } from "react-router-dom";
 import { MonogramBadge } from "../../components/MonogramBadge";
+import { CoupleDesktopNav } from "../../components/CoupleDesktopNav";
+import { isReadOnlySample } from "../../utils/sampleSite";
 import { MusicPlayer } from "../../components/MusicPlayer";
 import { WeddingIntroOverlay } from "../../components/WeddingIntroOverlay";
 import { WhatsAppShareButton } from "../../components/WhatsAppShareButton";
@@ -348,10 +350,22 @@ export function CoupleLayout() {
         />
       )}
       <div className="min-h-screen flex flex-col wedding-surface" style={themeStyle}>
+        {!isLiveWallRoute && isReadOnlySample(wedding) && (
+          <div role="note" data-testid="sample-banner" className="bg-amber-50 border-b border-amber-200 text-amber-900 text-xs sm:text-sm text-center px-4 py-2">
+            <strong>Site de exemplo</strong> — casal fictício Ana Clara &amp; Bruno, só para você conhecer o Nosso Sim. Os envios de convidados ficam desativados aqui.{" "}
+            <Link to="/criar" className="underline font-medium">Crie o seu grátis</Link>.
+          </div>
+        )}
+        {!isLiveWallRoute && !wedding.publicado && (
+          <div role="note" data-testid="draft-banner" className="bg-stone-900 text-white text-xs sm:text-sm text-center px-4 py-2">
+            <strong>Rascunho:</strong> só você e sua equipe veem este site. Publique quando estiver pronto em{" "}
+            <Link to="/painel/site" className="underline font-medium">Site</Link>.
+          </div>
+        )}
         {!isLiveWallRoute && (
         <header className="sticky top-0 z-30 bg-white/90 backdrop-blur border-b border-stone-200/70 text-stone-900">
           <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-            <Link to={base} className="flex items-center gap-2 wedding-heading text-lg sm:text-xl font-semibold tracking-tight truncate">
+            <Link to={base} className="flex items-center gap-2 wedding-heading text-lg sm:text-xl font-semibold tracking-tight shrink-0 max-w-[70%] lg:max-w-[40%]">
               {wedding.monograma_ativo !== false && (
                 <MonogramBadge
                   nome1={wedding.nome_1}
@@ -369,27 +383,7 @@ export function CoupleLayout() {
               </span>
             </Link>
 
-            <nav className="hidden lg:flex items-center gap-4 text-sm overflow-x-auto" aria-label="Navegação do casamento">
-              {navItems.map((item) => (
-                <NavLink
-                  key={item.to}
-                  to={item.to}
-                  end={item.end}
-                  className={({ isActive }) =>
-                    `py-1 whitespace-nowrap transition border-b-2 ${
-                      isActive ? "font-semibold" : "border-transparent opacity-75 hover:opacity-100"
-                    }`
-                  }
-                  style={({ isActive }) =>
-                    isActive
-                      ? { borderColor: wedding.cores.primaria, color: wedding.cores.primaria }
-                      : undefined
-                  }
-                >
-                  {item.label}
-                </NavLink>
-              ))}
-            </nav>
+            <CoupleDesktopNav items={navItems} primaryColor={wedding.cores.primaria} className="hidden lg:block" />
 
             <div className="flex items-center gap-2 shrink-0">
               {enabledLangs.length > 1 && (

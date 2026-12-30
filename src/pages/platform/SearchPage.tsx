@@ -1,4 +1,4 @@
-import { Calendar, Heart, Lock, Search } from "lucide-react";
+import { Calendar, Heart, Lock, Search, Sparkles } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { PlatformHeader } from "../../components/PlatformHeader";
@@ -11,11 +11,13 @@ export function SearchPage() {
   const [query, setQuery] = useState("");
   const [yearFilter, setYearFilter] = useState("todos");
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
 
   useEffect(() => {
     dataService
       .searchPublishedWeddings("")
       .then(setWeddings)
+      .catch(() => setLoadError(true))
       .finally(() => setLoading(false));
   }, []);
 
@@ -23,6 +25,8 @@ export function SearchPage() {
     const set = new Set(weddings.map((w) => w.data?.slice(0, 4)).filter(Boolean));
     return Array.from(set).sort();
   }, [weddings]);
+
+  const hasQuery = query.trim().length > 0;
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -57,6 +61,7 @@ export function SearchPage() {
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
+              aria-label="Buscar pelo nome dos noivos ou endereço do site"
               placeholder="Ex.: Ana Clara, Bruno, ana-e-bruno..."
               className="w-full rounded-full bg-white border border-stone-300 pl-11 pr-4 py-3 text-sm shadow-xs focus:outline-none focus:ring-2 focus:ring-[#B08D57]/40"
             />
@@ -78,17 +83,37 @@ export function SearchPage() {
           )}
         </div>
 
+        {!loading && !loadError && filtered.length > 0 && (
+          <h2 className="text-sm font-semibold text-stone-700" data-testid="search-heading">
+            {hasQuery
+              ? `${filtered.length} ${filtered.length === 1 ? "site encontrado" : "sites encontrados"}`
+              : "Sites publicados recentemente"}
+          </h2>
+        )}
+
         {loading ? (
           <p className="text-center text-sm text-stone-500">Carregando sites...</p>
+        ) : loadError ? (
+          <div role="alert" className="text-center py-12 bg-white rounded-3xl border border-stone-200 space-y-3">
+            <Heart className="w-8 h-8 text-stone-300 mx-auto" />
+            <p className="text-sm text-stone-600">Não foi possível carregar os sites agora. Tente novamente em instantes.</p>
+          </div>
         ) : filtered.length === 0 ? (
-          <div className="text-center py-12 bg-white rounded-3xl border border-stone-200 space-y-3">
+          <div className="text-center py-12 bg-white rounded-3xl border border-stone-200 space-y-3" data-testid="search-empty">
             <Heart className="w-8 h-8 text-stone-300 mx-auto" />
             <p className="text-sm text-stone-600">
-              Nenhum site encontrado para &ldquo;{query}&rdquo;.
+              {hasQuery
+                ? `Nenhum site encontrado para “${query.trim()}”. Confira a grafia ou peça o link diretamente aos noivos.`
+                : yearFilter !== "todos"
+                  ? "Nenhum site publicado para o ano selecionado."
+                  : "Ainda não há sites publicados por aqui."}
             </p>
+            <Link to="/criar" className="inline-block text-sm font-medium text-[#9A7843] underline">
+              Criar o site do meu casamento
+            </Link>
           </div>
         ) : (
-          <div className="grid sm:grid-cols-2 gap-5">
+          <div className="grid sm:grid-cols-2 gap-5" data-testid="search-results">
             {filtered.map((w) => (
               <Link
                 key={w.id}
@@ -110,6 +135,12 @@ export function SearchPage() {
                       alt={`${w.nome_1} e ${w.nome_2}`}
                       className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
                     />
+                  )}
+                  {w.eh_exemplo && (
+                    <span className="absolute top-3 left-3 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/95 text-[#7D6136] text-[11px] font-semibold shadow-sm">
+                      <Sparkles className="w-3 h-3" aria-hidden="true" />
+                      Site de exemplo
+                    </span>
                   )}
                 </div>
                 <div className="p-5 space-y-1.5">

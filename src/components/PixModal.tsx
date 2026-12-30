@@ -7,6 +7,7 @@ import { dataService } from "../services";
 import type { GiftItem, Wedding } from "../types/wedding";
 import { formatCurrency } from "../utils/format";
 import { generatePixPayload } from "../utils/pix";
+import { isReadOnlySample } from "../utils/sampleSite";
 
 interface PixModalProps {
   wedding: Wedding;
@@ -263,6 +264,11 @@ export function PixModal({ wedding, gift, sitePassword, onClose, onSubmitted }: 
                 </div>
               )}
 
+              {isReadOnlySample(wedding) ? (
+                <div role="note" data-testid="sample-site-notice" className="rounded-2xl bg-amber-50 border border-amber-200 p-4 text-sm text-amber-900">
+                  Este é um site de exemplo: nenhum pagamento é necessário e o presente não é registrado. No site do seu casamento, o convidado paga por PIX direto para os noivos, sem taxa.
+                </div>
+              ) : (
               <form onSubmit={handleConfirmGift} className="space-y-3">
                 <p className="text-sm font-medium text-stone-800">
                   2. Deixe seu nome e recado para os noivos
@@ -322,6 +328,7 @@ export function PixModal({ wedding, gift, sitePassword, onClose, onSubmitted }: 
                   {submitting ? "Registrando presente..." : "Já fiz o PIX — avisar os noivos"}
                 </button>
               </form>
+              )}
             </>
           )}
         </div>

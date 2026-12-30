@@ -242,7 +242,11 @@ export class LocalDataService implements DataService {
           w.slug.toLowerCase().includes(q)
         );
       })
-      .sort((a, b) => a.data.localeCompare(b.data))
+      .sort(
+        (a, b) =>
+          Number(Boolean(b.eh_exemplo)) - Number(Boolean(a.eh_exemplo)) ||
+          (b.criado_em ?? "").localeCompare(a.criado_em ?? "")
+      )
       .map((w) => ({
         id: w.id,
         slug: w.slug,
@@ -252,7 +256,8 @@ export class LocalDataService implements DataService {
         tema: w.tema,
         cores: w.cores,
         capa_url: w.protegido_senha ? "" : w.capa_url,
-        protegido_senha: w.protegido_senha
+        protegido_senha: w.protegido_senha,
+        eh_exemplo: Boolean(w.eh_exemplo)
       }));
   }
 
@@ -380,7 +385,7 @@ export class LocalDataService implements DataService {
       tema: theme.id,
       cores: { ...theme.cores },
       fontes: { ...theme.fontes },
-      publicado: true,
+      publicado: false, // M03: site novo nasce como rascunho
       chave_pix: input.chave_pix?.trim() ?? "",
       nome_recebedor_pix: input.nome_recebedor_pix?.trim() || `${input.nome_1.trim()} e ${input.nome_2.trim()}`,
       cidade_pix: input.cidade_pix?.trim() || "Brasil",

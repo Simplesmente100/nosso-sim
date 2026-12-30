@@ -7,6 +7,7 @@ import {
   formatWeddingDate
 } from "../../utils/format";
 import { WeatherWidget } from "../../components/WeatherWidget";
+import { canShowWeather, hasEventLocation, publicEventLocal, resolveWeatherCity } from "../../utils/eventLocation";
 import { TimelineSection } from "../../components/TimelineSection";
 import { useCouple } from "./CoupleLayout";
 
@@ -29,8 +30,11 @@ export function CoupleEventsPage() {
   const preEvents = events.filter((e) => e.tipo !== "cerimonia" && e.tipo !== "festa");
 
   const renderEventCard = (ev: WeddingEvent) => {
-    const mapHref = ev.mapa_url || buildGoogleMapsLink(ev.endereco || ev.local);
-    const wazeHref = buildWazeLink(ev.endereco || ev.local);
+    const localLabel = publicEventLocal(ev);
+    const hasLocation = hasEventLocation(ev);
+    const mapQuery = ev.endereco || localLabel;
+    const mapHref = ev.mapa_url || buildGoogleMapsLink(mapQuery);
+    const wazeHref = buildWazeLink(mapQuery);
     const embedUrl =
       typeof ev.lat === "number" && typeof ev.lng === "number"
         ? buildOsmEmbedUrl(ev.lat, ev.lng)
@@ -61,13 +65,15 @@ export function CoupleEventsPage() {
                   {ev.hora}
                 </p>
               )}
-              <p className="flex items-start gap-2">
-                <MapPin className="w-4 h-4 shrink-0 mt-0.5" style={{ color: wedding.cores.primaria }} />
-                <span>
-                  <strong>{ev.local}</strong>
-                  {ev.endereco && <span className="block text-xs opacity-75">{ev.endereco}</span>}
-                </span>
-              </p>
+              {hasLocation && (
+                <p className="flex items-start gap-2">
+                  <MapPin className="w-4 h-4 shrink-0 mt-0.5" style={{ color: wedding.cores.primaria }} />
+                  <span>
+                    {localLabel && <strong>{localLabel}</strong>}
+                    {ev.endereco && <span className="block text-xs opacity-75">{ev.endereco}</span>}
+                  </span>
+                </p>
+              )}
               {ev.dress_code && (
                 <p className="flex items-center gap-2">
                   <Shirt className="w-4 h-4 shrink-0" style={{ color: wedding.cores.primaria }} />
@@ -76,10 +82,10 @@ export function CoupleEventsPage() {
               )}
             </div>
 
-            {wedding.clima_ativo && (wedding.clima_cidade || wedding.cidade_pix || ev.local) && (
+            {canShowWeather(wedding, ev) && (
               <div className="pt-1">
                 <WeatherWidget
-                  city={wedding.clima_cidade || wedding.cidade_pix || ev.local}
+                  city={resolveWeatherCity(wedding, ev)}
                   lat={ev.lat}
                   lng={ev.lng}
                   date={ev.data}
@@ -89,7 +95,7 @@ export function CoupleEventsPage() {
               </div>
             )}
 
-            {(ev.endereco || ev.local || ev.mapa_url) && (
+            {hasLocation && (ev.mapa_url || mapQuery) && (
               <div className="flex flex-wrap gap-2 pt-2">
                 <a
                   href={mapHref}

@@ -80,6 +80,7 @@ export function createInitialDemoState(): LocalStoreState {
     cores: { ...theme.cores },
     fontes: { ...theme.fontes },
     publicado: true,
+    eh_exemplo: true,
     chave_pix: "ana.bruno@nossossim.demo",
     nome_recebedor_pix: "Ana Clara e Bruno",
     cidade_pix: "Fortaleza",

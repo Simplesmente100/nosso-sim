@@ -8,6 +8,8 @@ import { tCouple } from "../../utils/coupleI18n";
 import { formatCurrency } from "../../utils/format";
 import { generatePixPayload } from "../../utils/pix";
 import { useCouple } from "./CoupleLayout";
+import { SampleSiteNotice } from "../../components/SampleSiteNotice";
+import { isReadOnlySample } from "../../utils/sampleSite";
 
 export function CoupleGravataPage() {
   const { wedding, bundle, sitePassword, reloadWedding, lang } = useCouple();
@@ -152,7 +154,9 @@ export function CoupleGravataPage() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
         {/* Formulário PIX */}
         <div className="bg-white/90 border border-stone-200 rounded-3xl p-6 shadow-sm">
-          {!qrDataUrl ? (
+          {isReadOnlySample(wedding) ? (
+            <SampleSiteNotice action="Na gravata digital, os convidados presenteiam o casal por PIX." />
+          ) : !qrDataUrl ? (
             <form onSubmit={handleGeneratePix} className="space-y-4">
               <HoneypotField value={website} onChange={setWebsite} />
               <h2 className="text-lg font-semibold text-stone-800 flex items-center gap-2">

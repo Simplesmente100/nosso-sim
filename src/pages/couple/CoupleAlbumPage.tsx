@@ -8,6 +8,8 @@ import type { GuestPhoto } from "../../types/wedding";
 import { tCouple } from "../../utils/coupleI18n";
 import { compressImageInBrowser, formatFileSize } from "../../utils/imageCompress";
 import { useCouple } from "./CoupleLayout";
+import { SampleSiteNotice } from "../../components/SampleSiteNotice";
+import { isReadOnlySample } from "../../utils/sampleSite";
 
 export function CoupleAlbumPage() {
   const { wedding, bundle, sitePassword, lang } = useCouple();
@@ -115,6 +117,11 @@ export function CoupleAlbumPage() {
       </div>
 
       {/* Formulário de envio */}
+      {isReadOnlySample(wedding) ? (
+        <div className="max-w-xl mx-auto mb-12">
+          <SampleSiteNotice action="No álbum, os convidados enviam fotos da festa." />
+        </div>
+      ) : (
       <form
         onSubmit={handleSubmit}
         className="max-w-xl mx-auto mb-12 bg-white/90 border border-stone-200 rounded-3xl p-6 shadow-sm space-y-4"
@@ -207,6 +214,7 @@ export function CoupleAlbumPage() {
           {submitting ? tCouple(lang, "album_sending") : tCouple(lang, "album_upload_cta")}
         </button>
       </form>
+      )}
 
       {/* Galeria aprovada */}
       {approvedPhotos.length === 0 ? (

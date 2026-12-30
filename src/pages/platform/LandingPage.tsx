@@ -175,7 +175,7 @@ export function LandingPage() {
                   Identidade visual
                 </p>
                 <h2 className="font-serif-display text-3xl font-semibold mt-1 text-stone-900">
-                  5 temas elegantes prontos para personalizar
+                  {THEME_PRESETS.length} temas elegantes prontos para personalizar
                 </h2>
               </div>
               <Link
@@ -222,6 +222,39 @@ export function LandingPage() {
                 </div>
               ))}
             </div>
+          </div>
+        </section>
+
+        {/* M12: lista de presentes sem taxa */}
+        <section className="py-16 bg-[#FAF8F5]" aria-labelledby="taxa-zero-titulo" data-testid="zero-fee-section">
+          <div className="max-w-5xl mx-auto px-4 sm:px-6">
+            <div className="text-center max-w-2xl mx-auto mb-10">
+              <p className="text-xs uppercase tracking-[0.2em] text-[#B08D57] font-semibold">Por que o Nosso Sim</p>
+              <h2 id="taxa-zero-titulo" className="font-serif-display text-3xl sm:text-4xl font-semibold mt-2 text-stone-900">
+                Lista de presentes com taxa zero
+              </h2>
+              <p className="text-sm sm:text-base text-stone-600 mt-3 leading-relaxed">
+                O convidado paga por PIX direto na chave dos noivos. O Nosso Sim não intermedeia o pagamento e não
+                desconta nada do valor presenteado.
+              </p>
+            </div>
+            <div className="grid md:grid-cols-2 gap-5">
+              <div className="rounded-3xl bg-white border-2 border-[#B08D57] p-6 sm:p-8 text-center space-y-2 shadow-sm">
+                <p className="text-sm font-medium text-stone-600">No Nosso Sim</p>
+                <p className="font-serif-display text-5xl font-semibold text-[#7D6136]">0%</p>
+                <p className="text-sm text-stone-600">de taxa sobre os presentes. O valor cai na hora na conta dos noivos.</p>
+              </div>
+              <div className="rounded-3xl bg-white border border-stone-200 p-6 sm:p-8 text-center space-y-2">
+                <p className="text-sm font-medium text-stone-600">Em outras plataformas de site de casamento</p>
+                <p className="font-serif-display text-5xl font-semibold text-stone-500">~3,7% a 3,9%</p>
+                <p className="text-sm text-stone-600">
+                  de taxa por presente, conforme levantamento feito em 29/12/2026. Confira as condições atuais de cada serviço.
+                </p>
+              </div>
+            </div>
+            <p className="text-center text-xs text-stone-500 mt-6">
+              Como o PIX vai direto para os noivos, a confirmação do presente é informada pelo convidado e conferida pelo casal no painel.
+            </p>
           </div>
         </section>
 

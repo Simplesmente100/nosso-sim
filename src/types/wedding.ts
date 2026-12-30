@@ -129,6 +129,8 @@ export interface Wedding {
   album_colaborativo_ativo?: boolean;
   telao_ativo?: boolean;
   criado_em: string;
+  /** Site exemplo (vitrine somente leitura) da plataforma (M01). */
+  eh_exemplo?: boolean;
   /** Progresso do assistente de primeiros passos (Fase 6). */
   onboarding?: OnboardingState;
 }
@@ -143,6 +145,7 @@ export interface PublicWeddingSummary {
   cores: WeddingColors;
   capa_url: string;
   protegido_senha: boolean;
+  eh_exemplo?: boolean;
 }
 
 export interface WeddingAccessStatus {

@@ -4,6 +4,8 @@ import { GuestDataNotice } from "../../components/GuestDataNotice";
 import { useState } from "react";
 import { dataService } from "../../services";
 import { useCouple } from "./CoupleLayout";
+import { SampleSiteNotice } from "../../components/SampleSiteNotice";
+import { isReadOnlySample } from "../../utils/sampleSite";
 
 export function CoupleMessagesPage() {
   const { wedding, bundle, sitePassword } = useCouple();
@@ -51,6 +53,9 @@ export function CoupleMessagesPage() {
         </p>
       </div>
 
+      {isReadOnlySample(wedding) ? (
+        <SampleSiteNotice action="O mural de recados aparece aqui no site de um casal." />
+      ) : (
       <form
         onSubmit={handleSubmit}
         className="rounded-3xl bg-white text-stone-900 border border-stone-200 p-6 sm:p-8 shadow-xs space-y-4"
@@ -115,6 +120,7 @@ export function CoupleMessagesPage() {
           {submitting ? "Enviando..." : "Enviar recado"}
         </button>
       </form>
+      )}
 
       {messages.length === 0 ? (
         <div className="rounded-3xl bg-white/95 text-stone-700 border border-stone-200 p-10 text-center space-y-2">

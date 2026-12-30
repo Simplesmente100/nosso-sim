@@ -350,7 +350,7 @@ export class SupabaseDataService implements DataService {
         tema: theme.id,
         cores: theme.cores,
         fontes: theme.fontes,
-        publicado: true,
+        publicado: false, // M03: site novo nasce como rascunho
         chave_pix: input.chave_pix?.trim() ?? "",
         nome_recebedor_pix: input.nome_recebedor_pix?.trim() || `${input.nome_1.trim()} e ${input.nome_2.trim()}`,
         cidade_pix: input.cidade_pix?.trim() || "Brasil",

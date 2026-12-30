@@ -3,7 +3,10 @@ import { Link } from "react-router-dom";
 
 const KEY = "nosso_sim_aviso_armazenamento_v1";
 
-/** Aviso sobre armazenamento local essencial (sessão e preferências). Não usamos cookies de publicidade. */
+/**
+ * Aviso sobre armazenamento local essencial (sessão e preferências). Não usamos cookies de publicidade.
+ * M07: faixa compacta no fluxo da página (não fica fixa), então nunca cobre formulários nem botões.
+ */
 export function StorageNotice() {
   const [visible, setVisible] = useState(false);
 
@@ -30,21 +33,21 @@ export function StorageNotice() {
     <div
       role="region"
       aria-label="Aviso sobre armazenamento no navegador"
-      className="fixed bottom-3 left-3 right-3 sm:left-auto sm:right-4 sm:max-w-md z-[60] rounded-2xl border border-stone-200 bg-white/95 shadow-lg p-4 text-xs text-stone-700 space-y-3"
+      data-testid="storage-notice"
+      className="border-b border-stone-200 bg-stone-100 text-stone-700 text-xs"
     >
-      <p>
-        Usamos o armazenamento local do navegador apenas para manter seu login, lembrar preferências e fazer o site
-        funcionar. Não usamos cookies de publicidade. Veja a{" "}
-        <Link to="/privacidade" className="underline font-medium text-[#9A7843]">
-          Política de Privacidade
-        </Link>
-        .
-      </p>
-      <div className="flex justify-end">
+      <div className="max-w-6xl mx-auto px-4 py-2 flex items-center gap-3">
+        <p className="flex-1 leading-snug">
+          Usamos o armazenamento local do navegador só para manter seu login e lembrar preferências. Sem cookies de
+          publicidade.{" "}
+          <Link to="/privacidade" className="underline font-medium text-[#9A7843]">
+            Privacidade
+          </Link>
+        </p>
         <button
           type="button"
           onClick={accept}
-          className="px-4 py-1.5 rounded-full bg-[#B08D57] text-white font-medium cursor-pointer hover:bg-[#997845]"
+          className="shrink-0 px-3 py-1 rounded-full bg-[#B08D57] text-white font-medium cursor-pointer hover:bg-[#997845]"
         >
           Entendi
         </button>

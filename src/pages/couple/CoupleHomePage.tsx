@@ -8,12 +8,14 @@ import { WeatherWidget } from "../../components/WeatherWidget";
 import { formatWeddingDate } from "../../utils/format";
 import { parseVideoEmbed } from "../../utils/media";
 import { useCouple } from "./CoupleLayout";
+import { canShowWeather, resolveWeatherCity } from "../../utils/eventLocation";
 
 export function CoupleHomePage() {
   const { wedding, bundle, sitePassword, reloadWedding } = useCouple();
   const liveEmbed = wedding.transmissao_ativa ? parseVideoEmbed(wedding.transmissao_url) : null;
   const cerimonia = bundle.eventos.find((e) => e.tipo === "cerimonia") ?? bundle.eventos[0];
-  const weatherCity = wedding.clima_cidade || wedding.cidade_pix || cerimonia?.local || "";
+  const weatherCity = resolveWeatherCity(wedding, cerimonia);
+  const showWeather = canShowWeather(wedding, cerimonia);
   const base = `/casal/${wedding.slug}`;
 
   const slides = bundle.fotos.length > 0 ? bundle.fotos.map((f) => f.url) : [wedding.capa_url];
@@ -231,7 +233,7 @@ export function CoupleHomePage() {
       )}
 
       {/* Previsão do tempo */}
-      {wedding.clima_ativo && weatherCity && (
+      {showWeather && (
         <section className="max-w-4xl mx-auto px-4 sm:px-6">
           <WeatherWidget
             city={weatherCity}

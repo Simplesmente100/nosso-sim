@@ -6,6 +6,8 @@ import { dataService } from "../../services";
 import type { GuestLookupMatch } from "../../types/wedding";
 import { getPublicCoupleUrl } from "../../utils/format";
 import { useCouple } from "./CoupleLayout";
+import { SampleSiteNotice } from "../../components/SampleSiteNotice";
+import { isReadOnlySample } from "../../utils/sampleSite";
 
 export function CoupleRsvpPage() {
   const { wedding, sitePassword } = useCouple();
@@ -123,7 +125,9 @@ export function CoupleRsvpPage() {
         </p>
       </div>
 
-      {submitted ? (
+      {isReadOnlySample(wedding) ? (
+        <SampleSiteNotice action="A confirmação de presença aparece aqui no site de um casal." />
+      ) : submitted ? (
         <div className="rounded-3xl bg-white text-stone-900 border border-stone-200 p-8 text-center space-y-4 shadow-xs">
           <CheckCircle2 className="w-14 h-14 text-emerald-600 mx-auto" />
           <h2 className="wedding-heading text-3xl font-semibold">
