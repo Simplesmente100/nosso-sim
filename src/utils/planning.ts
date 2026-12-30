@@ -1,3 +1,4 @@
+import { neutralizeCsvFormula } from "./csvSafe";
 import type {
   BudgetItem,
   ChecklistTask,
@@ -213,7 +214,7 @@ export function calculateBudgetSummary(
 export function exportBudgetToCsv(items: BudgetItem[]): string {
   const header = ["Categoria", "Descrição", "Fornecedor", "Previsto", "Contratado", "Pago", "Saldo", "Vencimento", "Status", "Notas"];
   const esc = (v: string | number | null | undefined) => {
-    const s = String(v ?? "");
+    const s = neutralizeCsvFormula(v);
     return /[",\n;]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
   };
   const rows = items.map((i) => {

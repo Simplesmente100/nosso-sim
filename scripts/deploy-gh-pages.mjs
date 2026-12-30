@@ -70,6 +70,11 @@ try {
     }
   }
 
+  // Publica somente se os testes de unidade passarem.
+  console.log("Rodando testes de unidade antes de publicar...");
+  const vitest = path.join(root, "node_modules", "vitest", "vitest.mjs");
+  run(process.execPath, [vitest, "run"], { stdio: "inherit" });
+
   const tsc = path.join(root, "node_modules", "typescript", "bin", "tsc");
   const vite = path.join(root, "node_modules", "vite", "bin", "vite.js");
   const buildOptions = { env, stdio: "inherit" };

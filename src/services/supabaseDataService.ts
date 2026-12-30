@@ -41,6 +41,8 @@ import type {
 } from "../types/wedding";
 import { buildDefaultChecklistTasks } from "../utils/planning";
 import { slugify } from "../utils/format";
+import { isDataUrl, parseStoragePublicUrl, translateStorageError, type WeddingUsage, type WeddingUsageAdminRow } from "../utils/quotas";
+import type { LiveWallUpdates } from "../types/wedding";
 import type { ParsedGuestRow } from "../utils/guestCsv";
 import { DEFAULT_PAGES_CONFIG } from "../utils/pagesConfig";
 import { createSupabaseFase5, TERMS_VERSION } from "./supabaseFase5";
@@ -407,15 +409,35 @@ export class SupabaseDataService implements DataService {
     delete payload.owner_id;
     delete payload.criado_em;
     if (patch.slug) payload.slug = slugify(patch.slug);
+
+    let previousCover: string | null = null;
+    let uploadedPath: string | null = null;
+    if (typeof patch.capa_url === "string") {
+      const { data: prev } = await this.client.from("casamentos").select("capa_url").eq("id", weddingId).maybeSingle();
+      previousCover = (prev?.capa_url as string | undefined) ?? null;
+      if (isDataUrl(patch.capa_url)) {
+        const up = await this.uploadWeddingImage(weddingId, patch.capa_url, "capa");
+        payload.capa_url = up.url;
+        uploadedPath = up.path;
+      }
+    }
+
     const { data, error } = await this.client
       .from("casamentos")
       .update(payload)
       .eq("id", weddingId)
       .select()
       .single();
-    if (error) throw new Error(error.message);
+    if (error) {
+      if (uploadedPath) await this.client.storage.from("fotos-casamento").remove([uploadedPath]);
+      throw new Error(error.message);
+    }
+    if (previousCover && typeof payload.capa_url === "string" && previousCover !== payload.capa_url) {
+      await this.removeStoredImageIfUnused(weddingId, previousCover);
+    }
     return normalizeWedding(data as Wedding);
   }
+
 
   async getEvents(weddingId: string): Promise<WeddingEvent[]> {
     const { data, error } = await this.client
@@ -464,19 +486,13 @@ export class SupabaseDataService implements DataService {
 
   async addPhoto(weddingId: string, photo: { url: string; legenda: string }): Promise<Photo> {
     const { url, legenda } = photo;
-    let finalUrl = url;
-    if (url.startsWith("data:image/")) {
-      const response = await fetch(url);
-      const blob = await response.blob();
-      const ext = blob.type.includes("png") ? "png" : "jpg";
-      const filePath = `${weddingId}/${Date.now()}.${ext}`;
-      const { error: uploadError } = await this.client.storage
-        .from("fotos-casamento")
-        .upload(filePath, blob, { contentType: blob.type });
-      if (!uploadError) {
-        const { data: pub } = this.client.storage.from("fotos-casamento").getPublicUrl(filePath);
-        finalUrl = pub.publicUrl;
-      }
+    let finalUrl = url.trim();
+    let uploadedPath: string | null = null;
+    if (isDataUrl(finalUrl)) {
+      // Sem fallback em base64: se o envio falhar, o erro é mostrado ao casal.
+      const up = await this.uploadWeddingImage(weddingId, finalUrl, "galeria");
+      finalUrl = up.url;
+      uploadedPath = up.path;
     }
 
     const existing = await this.getPhotos(weddingId);
@@ -490,14 +506,20 @@ export class SupabaseDataService implements DataService {
       })
       .select()
       .single();
-    if (error) throw new Error(error.message);
+    if (error) {
+      if (uploadedPath) await this.client.storage.from("fotos-casamento").remove([uploadedPath]);
+      throw new Error(error.message);
+    }
     return data as Photo;
   }
 
   async deletePhoto(photoId: string): Promise<void> {
+    const { data: photo } = await this.client.from("fotos").select("id, casamento_id, url").eq("id", photoId).maybeSingle();
     const { error } = await this.client.from("fotos").delete().eq("id", photoId);
     if (error) throw new Error(error.message);
+    if (photo) await this.removeStoredImageIfUnused(photo.casamento_id as string, photo.url as string);
   }
+
 
   async getPadrinhos(weddingId: string): Promise<Padrinho[]> {
     const { data, error } = await this.client
@@ -513,7 +535,19 @@ export class SupabaseDataService implements DataService {
     weddingId: string,
     item: Omit<Padrinho, "id" | "casamento_id"> & { id?: string }
   ): Promise<Padrinho> {
-    const payload = { ...item, casamento_id: weddingId };
+    const payload: Record<string, unknown> = { ...item, casamento_id: weddingId };
+    let previousPhoto: string | null = null;
+    let uploadedPath: string | null = null;
+    if (item.id) {
+      const { data: prev } = await this.client.from("padrinhos").select("foto_url").eq("id", item.id).maybeSingle();
+      previousPhoto = (prev?.foto_url as string | undefined) ?? null;
+    }
+    if (typeof item.foto_url === "string" && isDataUrl(item.foto_url)) {
+      const up = await this.uploadWeddingImage(weddingId, item.foto_url, "padrinho");
+      payload.foto_url = up.url;
+      uploadedPath = up.path;
+    }
+    let saved: Padrinho;
     if (item.id) {
       const { data, error } = await this.client
         .from("padrinhos")
@@ -521,18 +555,32 @@ export class SupabaseDataService implements DataService {
         .eq("id", item.id)
         .select()
         .single();
-      if (error) throw new Error(error.message);
-      return data as Padrinho;
+      if (error) {
+        if (uploadedPath) await this.client.storage.from("fotos-casamento").remove([uploadedPath]);
+        throw new Error(error.message);
+      }
+      saved = data as Padrinho;
+    } else {
+      const { data, error } = await this.client.from("padrinhos").insert(payload).select().single();
+      if (error) {
+        if (uploadedPath) await this.client.storage.from("fotos-casamento").remove([uploadedPath]);
+        throw new Error(error.message);
+      }
+      saved = data as Padrinho;
     }
-    const { data, error } = await this.client.from("padrinhos").insert(payload).select().single();
-    if (error) throw new Error(error.message);
-    return data as Padrinho;
+    if (previousPhoto && previousPhoto !== saved.foto_url) {
+      await this.removeStoredImageIfUnused(weddingId, previousPhoto);
+    }
+    return saved;
   }
 
   async deletePadrinho(id: string): Promise<void> {
+    const { data: prev } = await this.client.from("padrinhos").select("casamento_id, foto_url").eq("id", id).maybeSingle();
     const { error } = await this.client.from("padrinhos").delete().eq("id", id);
     if (error) throw new Error(error.message);
+    if (prev) await this.removeStoredImageIfUnused(prev.casamento_id as string, prev.foto_url as string);
   }
+
 
   async getExtraPages(weddingId: string, onlyVisible = false): Promise<ExtraPage[]> {
     let q = this.client
@@ -1368,7 +1416,7 @@ export class SupabaseDataService implements DataService {
           contentType: input.file.type || "image/jpeg",
           upsert: false,
         });
-      if (uploadErr) throw new Error(`Falha no upload da foto: ${uploadErr.message}`);
+      if (uploadErr) throw new Error(await this.explainUploadFailure(weddingId, uploadErr.message));
       const { data: pub } = this.client.storage.from("album-convidados").getPublicUrl(storagePath);
       publicUrl = pub.publicUrl;
     }
@@ -1382,7 +1430,11 @@ export class SupabaseDataService implements DataService {
       p_tamanho_bytes: sizeBytes,
       p_senha: sitePassword ?? null,
     });
-    if (error) throw new Error(error.message);
+    if (error) {
+      // Não deixa arquivo órfão no Storage quando o registro é recusado (ex.: cota atingida).
+      if (storagePath) await this.client.storage.from("album-convidados").remove([storagePath]).catch(() => undefined);
+      throw new Error(error.message);
+    }
     return data as GuestPhoto;
   }
 
@@ -1578,5 +1630,127 @@ export class SupabaseDataService implements DataService {
       enquetes,
       enquete_votos,
     };
+  }
+
+  // -------------------------------------------------------------------------
+  // Otimização de armazenamento: imagens no Storage, sem base64 no banco.
+  // -------------------------------------------------------------------------
+  private async uploadWeddingImage(
+    weddingId: string,
+    dataUrl: string,
+    kind: "capa" | "padrinho" | "galeria"
+  ): Promise<{ url: string; path: string }> {
+    let blob: Blob;
+    try {
+      const response = await fetch(dataUrl);
+      blob = await response.blob();
+    } catch {
+      throw new Error("Não foi possível ler a imagem selecionada. Tente outra foto.");
+    }
+    const type = blob.type || "image/jpeg";
+    const ext = type.includes("png") ? "png" : type.includes("webp") ? "webp" : type.includes("gif") ? "gif" : "jpg";
+    const rand = typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+      ? crypto.randomUUID()
+      : (Date.now() + "-" + Math.random().toString(36).slice(2, 8));
+    const filePath = weddingId + "/" + kind + "-" + rand + "." + ext;
+    const { error: uploadError } = await this.client.storage
+      .from("fotos-casamento")
+      .upload(filePath, blob, { contentType: type, upsert: false, cacheControl: "31536000" });
+    if (uploadError) {
+      throw new Error(await this.explainUploadFailure(weddingId, uploadError.message));
+    }
+    const { data: pub } = this.client.storage.from("fotos-casamento").getPublicUrl(filePath);
+    return { url: pub.publicUrl, path: filePath };
+  }
+
+  /** Remove o arquivo do Storage se nenhum outro registro do casamento ainda usa o mesmo endereço. */
+
+  /** O Storage devolve só "database error" quando um gatilho recusa; confere a cota para explicar o motivo. */
+  private async explainUploadFailure(weddingId: string, message: string): Promise<string> {
+    if (/database error|P0001/i.test(message)) {
+      try {
+        const usage = await this.getWeddingUsage(weddingId);
+        if (!usage.isento && Number(usage.arquivos_bytes) >= Number(usage.arquivos_limite_bytes) * 0.9) {
+          return "Limite de 30 MB de fotos deste casamento atingido ou muito próximo. Apague fotos que não usa mais ou guarde vídeos e álbuns grandes em links externos, como Google Fotos ou YouTube.";
+        }
+      } catch {
+        // convidados não conseguem consultar o uso; cai na mensagem padrão
+      }
+      return "O envio foi recusado pelo servidor. Pode ser o limite de espaço do casamento (30 MB de fotos) ou do álbum. Tente uma foto menor ou apague fotos antigas.";
+    }
+    return translateStorageError(message);
+  }
+
+  private async removeStoredImageIfUnused(weddingId: string, url: string | null | undefined): Promise<void> {
+    const parsed = parseStoragePublicUrl(url);
+    if (!parsed || !url) return;
+    if (!parsed.path.startsWith(weddingId + "/")) return;
+    try {
+      const [w, f, p, e] = await Promise.all([
+        this.client.from("casamentos").select("id").eq("id", weddingId).eq("capa_url", url).limit(1),
+        this.client.from("fotos").select("id").eq("casamento_id", weddingId).eq("url", url).limit(1),
+        this.client.from("padrinhos").select("id").eq("casamento_id", weddingId).eq("foto_url", url).limit(1),
+        this.client.from("paginas_extras").select("id").eq("casamento_id", weddingId).eq("imagem_url", url).limit(1)
+      ]);
+      const stillUsed = [w, f, p, e].some((r) => (r.data ?? []).length > 0);
+      if (stillUsed) return;
+      await this.client.storage.from(parsed.bucket).remove([parsed.path]);
+    } catch {
+      // A exclusão do arquivo é melhor esforço; o registro já foi removido.
+    }
+  }
+
+  /** Move imagens antigas em base64 (capa e padrinhos) para o Storage. */
+  async migrateLegacyImages(weddingId: string): Promise<number> {
+    let moved = 0;
+    const { data: w } = await this.client.from("casamentos").select("capa_url").eq("id", weddingId).maybeSingle();
+    if (w && isDataUrl(w.capa_url as string)) {
+      const up = await this.uploadWeddingImage(weddingId, w.capa_url as string, "capa");
+      const { error } = await this.client.from("casamentos").update({ capa_url: up.url }).eq("id", weddingId);
+      if (error) {
+        await this.client.storage.from("fotos-casamento").remove([up.path]);
+      } else {
+        moved += 1;
+      }
+    }
+    const { data: pads } = await this.client.from("padrinhos").select("id, foto_url").eq("casamento_id", weddingId);
+    for (const pad of (pads ?? []) as Array<{ id: string; foto_url: string }>) {
+      if (!isDataUrl(pad.foto_url)) continue;
+      const up = await this.uploadWeddingImage(weddingId, pad.foto_url, "padrinho");
+      const { error } = await this.client.from("padrinhos").update({ foto_url: up.url }).eq("id", pad.id);
+      if (error) await this.client.storage.from("fotos-casamento").remove([up.path]);
+      else moved += 1;
+    }
+    const { data: fotos } = await this.client.from("fotos").select("id, url").eq("casamento_id", weddingId);
+    for (const foto of (fotos ?? []) as Array<{ id: string; url: string }>) {
+      if (!isDataUrl(foto.url)) continue;
+      const up = await this.uploadWeddingImage(weddingId, foto.url, "galeria");
+      const { error } = await this.client.from("fotos").update({ url: up.url }).eq("id", foto.id);
+      if (error) await this.client.storage.from("fotos-casamento").remove([up.path]);
+      else moved += 1;
+    }
+    return moved;
+  }
+
+  async getWeddingUsage(weddingId: string): Promise<WeddingUsage> {
+    const { data, error } = await this.client.rpc("uso_do_casamento", { p_casamento_id: weddingId });
+    if (error) throw new Error(error.message);
+    return data as WeddingUsage;
+  }
+
+  async adminUsageByWedding(): Promise<WeddingUsageAdminRow[]> {
+    const { data, error } = await this.client.rpc("admin_uso_por_casamento");
+    if (error) throw new Error(error.message);
+    return (data ?? []) as WeddingUsageAdminRow[];
+  }
+
+  async getLiveWallUpdates(slug: string, password?: string, since?: string | null): Promise<LiveWallUpdates | null> {
+    const { data, error } = await this.client.rpc("telao_atualizacoes", {
+      p_slug: slug.trim().toLowerCase(),
+      p_senha: password ?? null,
+      p_desde: since ?? null
+    });
+    if (error) throw new Error(error.message);
+    return (data ?? null) as LiveWallUpdates | null;
   }
 }

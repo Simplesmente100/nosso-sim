@@ -13,7 +13,8 @@
     "test:e2e": "playwright test",
     "analyze": "vite build --mode demo",
     "deploy:gh-pages": "node scripts/deploy-gh-pages.mjs",
-    "smoke:live": "node scripts/smoke-live.mjs"
+    "smoke:live": "node scripts/smoke-live.mjs",
+    "deploy:netlify": "npm test && npm run build"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.49.4",

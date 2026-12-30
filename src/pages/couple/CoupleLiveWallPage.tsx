@@ -10,12 +10,15 @@ import {
   Scissors,
 } from "lucide-react";
 import QRCode from "qrcode";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { MonogramBadge } from "../../components/MonogramBadge";
 import { tCouple } from "../../utils/coupleI18n";
 import { formatCurrency, getPublicCoupleUrl } from "../../utils/format";
 import { useCouple } from "./CoupleLayout";
+import { dataService } from "../../services";
+import { startVisiblePolling } from "../../utils/polling";
+import type { LiveWallUpdates } from "../../types/wedding";
 
 type WallSlide =
   | { kind: "photo"; id: string; url: string; caption: string; author: string }
@@ -23,7 +26,7 @@ type WallSlide =
   | { kind: "gravata"; id: string; author: string; valor: number; text: string };
 
 export function CoupleLiveWallPage() {
-  const { wedding, bundle, reloadWedding, lang } = useCouple();
+  const { wedding, bundle, sitePassword, reloadWedding, lang } = useCouple();
   const primary = wedding.cores.primaria || "#B08D57";
 
   const [paused, setPaused] = useState(false);
@@ -33,9 +36,52 @@ export function CoupleLiveWallPage() {
   const [albumQr, setAlbumQr] = useState("");
   const [gravataQr, setGravataQr] = useState("");
 
+  // Conteúdo do telão: começa com o pacote carregado e depois recebe só o que mudou.
+  const [wall, setWall] = useState<LiveWallUpdates | null>(null);
+  const sinceRef = useRef<string | null>(null);
+  const wallRef = useRef<LiveWallUpdates | null>(null);
+  wallRef.current = wall;
+
+  const refreshWall = useCallback(async () => {
+    const previous = wallRef.current;
+    const since = previous ? sinceRef.current : null;
+    const updates = await dataService.getLiveWallUpdates(wedding.slug, sitePassword, since);
+    if (!updates) throw new Error("Telão não encontrado ou acesso negado.");
+    sinceRef.current = updates.servidor_em;
+    if (!previous || updates.completo) {
+      setWall(updates);
+      return;
+    }
+    const merge = <T extends { id: string }>(prev: T[], changed: T[], ids: string[]): T[] => {
+      const visible = new Set(ids);
+      const byId = new Map<string, T>();
+      for (const item of prev) if (visible.has(item.id)) byId.set(item.id, item);
+      for (const item of changed) if (visible.has(item.id)) byId.set(item.id, item);
+      // Mantém a ordem da lista de ids devolvida pelo servidor.
+      return ids.map((id) => byId.get(id)).filter((x): x is T => Boolean(x));
+    };
+    setWall({
+      ...updates,
+      fotos: merge(previous.fotos, updates.fotos, updates.fotos_ids),
+      fotos_convidados: merge(previous.fotos_convidados, updates.fotos_convidados, updates.fotos_convidados_ids),
+      recados: merge(previous.recados, updates.recados, updates.recados_ids),
+      gravata_contribuicoes: merge(previous.gravata_contribuicoes, updates.gravata_contribuicoes, updates.gravata_ids)
+    });
+  }, [wedding.slug, sitePassword]);
+
+  const content = useMemo(() => {
+    if (wall) return wall;
+    return {
+      fotos_convidados: bundle.fotos_convidados ?? [],
+      fotos: bundle.fotos ?? [],
+      recados: bundle.recados ?? [],
+      gravata_contribuicoes: bundle.gravata_contribuicoes ?? []
+    };
+  }, [wall, bundle]);
+
   const slides = useMemo<WallSlide[]>(() => {
     const list: WallSlide[] = [];
-    for (const gp of bundle.fotos_convidados ?? []) {
+    for (const gp of content.fotos_convidados ?? []) {
       list.push({
         kind: "photo",
         id: `gp-${gp.id}`,
@@ -44,7 +90,7 @@ export function CoupleLiveWallPage() {
         author: `Foto de ${gp.nome_convidado}`,
       });
     }
-    for (const p of bundle.fotos ?? []) {
+    for (const p of content.fotos ?? []) {
       list.push({
         kind: "photo",
         id: `p-${p.id}`,
@@ -53,7 +99,7 @@ export function CoupleLiveWallPage() {
         author: `${wedding.nome_1} & ${wedding.nome_2}`,
       });
     }
-    for (const m of bundle.recados ?? []) {
+    for (const m of content.recados ?? []) {
       list.push({
         kind: "message",
         id: `m-${m.id}`,
@@ -61,7 +107,7 @@ export function CoupleLiveWallPage() {
         text: m.mensagem,
       });
     }
-    for (const g of (bundle.gravata_contribuicoes ?? []).slice(0, 8)) {
+    for (const g of (content.gravata_contribuicoes ?? []).slice(0, 8)) {
       list.push({
         kind: "gravata",
         id: `g-${g.id}`,
@@ -71,7 +117,7 @@ export function CoupleLiveWallPage() {
       });
     }
     return list;
-  }, [bundle, wedding.nome_1, wedding.nome_2]);
+  }, [content, wedding.nome_1, wedding.nome_2]);
 
   useEffect(() => {
     const base = getPublicCoupleUrl(wedding.slug);
@@ -88,11 +134,9 @@ export function CoupleLiveWallPage() {
   }, [paused, slides.length, intervalSec]);
 
   useEffect(() => {
-    const refresh = window.setInterval(() => {
-      void reloadWedding();
-    }, 25000);
-    return () => window.clearInterval(refresh);
-  }, [reloadWedding]);
+    // A cada 30 s, só com a aba visível, busca apenas o que mudou (com espera progressiva em falhas).
+    return startVisiblePolling({ intervalMs: 30_000, task: refreshWall, immediate: true });
+  }, [refreshWall]);
 
   useEffect(() => {
     const onFs = () => setIsFullscreen(Boolean(document.fullscreenElement));
@@ -154,7 +198,12 @@ export function CoupleLiveWallPage() {
           </select>
           <button
             type="button"
-            onClick={() => void reloadWedding()}
+            onClick={() => {
+              sinceRef.current = null;
+              wallRef.current = null;
+              void refreshWall().catch(() => undefined);
+              void reloadWedding();
+            }}
             className="px-3 py-2 rounded-full bg-stone-800 hover:bg-stone-700 flex items-center gap-1.5 cursor-pointer"
           >
             <RefreshCw className="w-3.5 h-3.5" />

@@ -6,6 +6,7 @@ import { AdminErrorsPanel, AdminFeedbackPanel } from "../../components/AdminFase
 import { useAuth } from "../../contexts/AuthContext";
 import { dataService } from "../../services";
 import type { ModerationContentType, ModerationPanelData, PlatformUsage, ReportType } from "../../types/wedding";
+import { quotaLevel, quotaPercent, type WeddingUsageAdminRow } from "../../utils/quotas";
 import { FREE_TIER_LIMITS, formatBytes, usageLevel, usagePercent } from "../../utils/fase5";
 
 const TYPE_LABEL: Record<ReportType, string> = {
@@ -43,6 +44,7 @@ export function AdminModerationPage() {
   const [isAdmin, setIsAdmin] = useState<boolean | null>(null);
   const [data, setData] = useState<ModerationPanelData | null>(null);
   const [usage, setUsage] = useState<PlatformUsage | null>(null);
+  const [usageByWedding, setUsageByWedding] = useState<WeddingUsageAdminRow[]>([]);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState<string | null>(null);
   const [tab, setTab] = useState<"denuncias" | "conteudo" | "uso" | "log" | "erros" | "feedback">("denuncias");
@@ -53,9 +55,14 @@ export function AdminModerationPage() {
       const admin = await dataService.isPlatformAdmin();
       setIsAdmin(admin);
       if (!admin) return;
-      const [panel, uso] = await Promise.all([dataService.getModerationPanel(), dataService.getPlatformUsage()]);
+      const [panel, uso, porCasamento] = await Promise.all([
+        dataService.getModerationPanel(),
+        dataService.getPlatformUsage(),
+        dataService.adminUsageByWedding().catch(() => [] as WeddingUsageAdminRow[])
+      ]);
       setData(panel);
       setUsage(uso);
+      setUsageByWedding(porCasamento);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Não foi possível carregar o painel.");
       setIsAdmin(false);
@@ -241,6 +248,50 @@ export function AdminModerationPage() {
                   <Stat label="Arquivos" value={usage.storage_arquivos} />
                   <Stat label="Fotos de convidados" value={usage.fotos_convidados} />
                   <Stat label="Denúncias pendentes" value={usage.denuncias_pendentes} />
+                </div>
+                <div className="pt-2" data-testid="admin-usage-by-wedding">
+                  <h3 className="font-semibold text-stone-900 text-sm mb-1">Uso por casamento</h3>
+                  <p className="text-xs text-stone-500 mb-2">
+                    Cotas por casamento: 30 MB de fotos e arquivos, 5 MB de dados. Aviso a partir de 70% e alerta a partir de 90%.
+                  </p>
+                  {usageByWedding.length === 0 ? (
+                    <p className="text-xs text-stone-500">Nenhum casamento cadastrado.</p>
+                  ) : (
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-xs">
+                        <thead>
+                          <tr className="text-left text-stone-500 border-b border-stone-200">
+                            <th className="py-1.5 pr-3">Casamento</th>
+                            <th className="py-1.5 pr-3">Fotos e arquivos</th>
+                            <th className="py-1.5 pr-3">Dados</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {usageByWedding.map((row) => {
+                            const cell = (used: number, limit: number) => {
+                              const level = quotaLevel(Number(used), Number(limit));
+                              const cls = row.isento || level === "ok" ? "text-stone-700" : level === "aviso" ? "text-amber-700" : "text-red-700 font-semibold";
+                              return (
+                                <span className={cls}>
+                                  {formatBytes(Number(used))} ({quotaPercent(Number(used), Number(limit))}%)
+                                </span>
+                              );
+                            };
+                            return (
+                              <tr key={row.casamento_id} className="border-b border-stone-100">
+                                <td className="py-1.5 pr-3">
+                                  {row.nome} <span className="text-stone-400">/{row.slug}</span>
+                                  {row.isento && <span className="ml-1 text-stone-400">(exemplo, isento)</span>}
+                                </td>
+                                <td className="py-1.5 pr-3">{cell(row.arquivos_bytes, row.arquivos_limite_bytes)}</td>
+                                <td className="py-1.5 pr-3">{cell(row.dados_bytes, row.dados_limite_bytes)}</td>
+                              </tr>
+                            );
+                          })}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
                 </div>
                 <p className="text-xs text-stone-500">
                   Tráfego mensal (limite de {formatBytes(FREE_TIER_LIMITS.trafego_bytes_mes)}) só aparece no painel do Supabase, em Reports.

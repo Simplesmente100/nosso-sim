@@ -1,3 +1,4 @@
+import { neutralizeCsvFormula } from "./csvSafe";
 import type { Guest, GuestLookupMatch, RsvpCustomField, RsvpResponse } from "../types/wedding";
 
 export interface ParsedGuestRow {
@@ -120,7 +121,7 @@ export function parseGuestsCsv(rawText: string): GuestCsvParseResult {
 }
 
 function escapeCsvCell(val: string): string {
-  return `"${String(val ?? "").replace(/"/g, '""')}"`;
+  return `"${neutralizeCsvFormula(val).replace(/"/g, '""')}"`;
 }
 
 export function exportGuestsCsv(guests: Guest[]): string {

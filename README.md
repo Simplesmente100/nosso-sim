@@ -139,3 +139,13 @@ O deploy no Netlify é feito manualmente; envios para o GitHub não publicam aut
 - **Desempenho (6.6):** páginas carregadas sob demanda, fontes hospedadas no próprio site, imagens com carregamento tardio. Lighthouse no celular ≥ 93. Ver [docs/desempenho.md](docs/desempenho.md). Análise do pacote: `npm run analyze`.
 - **Registro de erros (6.6):** erros do navegador e da interface são gravados no Supabase sem dados pessoais e aparecem em `/admin` → **Erros do site**. Se a tela quebrar, aparece uma mensagem amigável. O Sentry é opcional e fica desligado (ative com `VITE_SENTRY_ENABLED=true` e `VITE_SENTRY_DSN`).
 - **Beta (6.7):** selo **Beta**, botão **Feedback** e aba **Feedback do beta** em `/admin`. Roteiro de testes, rascunho de convite e passos dos itens 6.2 e 6.3 em [docs/beta.md](docs/beta.md).
+
+## Otimização de armazenamento e consultas
+
+- Capa, fotos dos padrinhos e galeria ficam no Supabase Storage (`fotos-casamento`), sem base64 no banco; o arquivo é apagado quando a foto é excluída ou trocada.
+- Cotas por casamento: 30 MB de arquivos e 5 MB de dados, aplicadas no banco, com medidor no painel do casal e uso por casamento em `/#/admin`.
+- Telão atualizado a cada 30 s só com o que mudou; consultas periódicas pausam com a aba escondida e usam espera progressiva em falhas.
+- Exportações CSV protegidas contra injeção de fórmulas.
+- `npm run deploy:gh-pages` e `npm run deploy:netlify` rodam os testes de unidade antes de publicar.
+
+Veja [docs/limites-supabase.md](docs/limites-supabase.md).

@@ -15,6 +15,7 @@ export function DashboardPadrinhosPage() {
   const [fotoUrl, setFotoUrl] = useState("");
   const [mensagem, setMensagem] = useState("");
   const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
 
   async function load() {
     const list = await dataService.getPadrinhos(wedding.id);
@@ -36,6 +37,7 @@ export function DashboardPadrinhosPage() {
     e.preventDefault();
     if (!nome.trim()) return;
     setSaving(true);
+    setError("");
     try {
       await dataService.savePadrinho(wedding.id, {
         nome: nome.trim(),
@@ -49,6 +51,8 @@ export function DashboardPadrinhosPage() {
       setFotoUrl("");
       setMensagem("");
       await load();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Não foi possível salvar. Tente novamente.");
     } finally {
       setSaving(false);
     }
@@ -80,6 +84,11 @@ export function DashboardPadrinhosPage() {
           Adicionar pessoa ou homenagem
         </h2>
 
+        {error && (
+          <p role="alert" className="text-sm text-red-700 bg-red-50 border border-red-200 rounded-xl px-3 py-2">
+            {error}
+          </p>
+        )}
         <div className="grid sm:grid-cols-3 gap-4">
           <div>
             <label htmlFor="DashboardPadrinhosPage-b1" className="block text-xs font-medium text-stone-700 mb-1">Nome *</label>

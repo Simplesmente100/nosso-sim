@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { isDemoMode } from "../services";
+import { startVisiblePolling } from "../utils/polling";
 import { dataService } from "../services";
 
 /** Mostra um aviso claro quando o banco (Supabase) está indisponível ou pausado. */
@@ -20,10 +21,18 @@ export function BackendStatusNotice() {
         });
     };
     check();
-    const timer = window.setInterval(check, 5 * 60 * 1000);
+    // Só verifica com a aba visível; em falhas, espera progressiva.
+    const stop = startVisiblePolling({
+      intervalMs: 5 * 60 * 1000,
+      task: async () => {
+        const ok = await dataService.checkBackendHealth();
+        if (!cancelled) setDown(!ok);
+        if (!ok) throw new Error("servidor indisponível");
+      }
+    });
     return () => {
       cancelled = true;
-      window.clearInterval(timer);
+      stop();
     };
   }, []);
 

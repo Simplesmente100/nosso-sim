@@ -1,3 +1,5 @@
+import type { WeddingUsage, WeddingUsageAdminRow } from "../utils/quotas";
+import type { LiveWallUpdates } from "../types/wedding";
 import type {
   ContributionStatus,
   ExternalStore,
@@ -255,6 +257,12 @@ export interface DataService extends Fase5Service, Fase6Service {
   ): Promise<VendorReview>;
 
   buildFullWeddingExport(weddingId: string): Promise<WeddingFullExport>;
+
+  // Otimização de armazenamento e consultas
+  getWeddingUsage(weddingId: string): Promise<WeddingUsage>;
+  adminUsageByWedding(): Promise<WeddingUsageAdminRow[]>;
+  migrateLegacyImages(weddingId: string): Promise<number>;
+  getLiveWallUpdates(slug: string, password?: string, since?: string | null): Promise<LiveWallUpdates | null>;
 }
 
 import type { ModerationContentType, ModerationPanelData, PlatformUsage } from "../types/wedding";

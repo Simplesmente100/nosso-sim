@@ -16,6 +16,7 @@ import {
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { SiteQrCodeCard } from "../../components/SiteQrCodeCard";
+import { WeddingUsageMeter } from "../../components/WeddingUsageMeter";
 import { dataService } from "../../services";
 import type {
   BudgetItem,
@@ -422,6 +423,8 @@ export function DashboardOverviewPage() {
               </div>
             )}
           </div>
+
+          <WeddingUsageMeter weddingId={wedding.id} />
 
           <SiteQrCodeCard
             slug={wedding.slug}

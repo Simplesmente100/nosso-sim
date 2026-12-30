@@ -232,3 +232,16 @@ Os passos 1 a 5 podem ser feitos antes do beta. Publicar em lotes, depois dos te
 - [Cloudflare R2: preços](https://developers.cloudflare.com/r2/pricing/)
 - [Cloudinary: créditos](https://cloudinary.com/documentation/billing_and_plans)
 - [ImageKit: planos](https://imagekit.io/plans/)
+
+## Status da aplicação (29/12/2026)
+
+O Lucas aprovou as cotas sugeridas (30 MB de arquivos e 5 MB de dados por casamento) e a aplicação dos passos 1 a 5 da ordem sugerida.
+
+| Passo | Status |
+| --- | --- |
+| 1. Tirar imagens do banco, remover fallback base64 e apagar arquivos excluídos | Feito. Sem dados em base64 para migrar; migração automática no painel caso apareçam. |
+| 2. Pausar consultas em abas escondidas, espera progressiva e telão leve | Feito (telão incremental a cada 30 s; aviso do servidor a cada 5 min). |
+| 3. Proteger exportações CSV contra fórmulas | Feito em todas as exportações CSV (convidados, confirmações, recados, presentes/gravata e orçamento). |
+| 4. Testes de unidade antes de publicar | Feito: `deploy:gh-pages` roda `vitest`; Netlify usa `npm test && npm run build`; novo `deploy:netlify`. |
+| 5. Cotas em MB por casamento, teto global e indicador de uso | Feito, com indicador no painel do casal e uso por casamento no `/admin`. |
+| 6. Monitor contra pausa | Fora deste lote. |

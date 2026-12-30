@@ -1,4 +1,14 @@
 import { normalizeOnboarding } from "../utils/onboarding";
+import {
+  WEDDING_DATA_QUOTA_BYTES,
+  WEDDING_FILE_QUOTA_BYTES,
+  dataUrlBytes,
+  isDataUrl,
+  type WeddingUsage,
+  type WeddingUsageAdminRow
+} from "../utils/quotas";
+import type { LiveWallUpdates } from "../types/wedding";
+import { DEMO_WEDDING_SLUG } from "./demoConstants";
 import { PRESET_TIMELINE_ITEMS } from "../data/demoVendors";
 import { PRESET_GIFT_LISTS } from "../data/presetGifts";
 import { getThemePreset } from "../data/themes";
@@ -157,8 +167,88 @@ function loadState(): LocalStoreState {
 
 function saveState(state: LocalStoreState): void {
   if (typeof window !== "undefined" && window.localStorage) {
+    // Cotas por casamento também no modo demonstração (mesmas regras do Supabase).
+    assertLocalQuotas(state);
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   }
+}
+
+function assertLocalQuotas(next: LocalStoreState): void {
+  let prev: LocalStoreState | null = null;
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    prev = raw ? (JSON.parse(raw) as LocalStoreState) : null;
+  } catch {
+    prev = null;
+  }
+  for (const w of next.weddings) {
+    if (w.eh_exemplo || w.slug === DEMO_WEDDING_SLUG) continue;
+    const after = computeLocalWeddingUsage(next, w.id);
+    const before = prev ? computeLocalWeddingUsage(prev, w.id) : null;
+    if (
+      after.arquivos_bytes > WEDDING_FILE_QUOTA_BYTES &&
+      (!before || after.arquivos_bytes > before.arquivos_bytes)
+    ) {
+      throw new Error(
+        "Limite de 30 MB de fotos deste casamento atingido. Apague fotos que não usa mais ou guarde vídeos e álbuns grandes em links externos, como Google Fotos ou YouTube."
+      );
+    }
+    if (after.dados_bytes > WEDDING_DATA_QUOTA_BYTES && (!before || after.dados_bytes > before.dados_bytes)) {
+      throw new Error(
+        "Este casamento atingiu o limite de 5 MB de dados. Apague conteúdos que não precisa mais (depois de exportar) para continuar adicionando."
+      );
+    }
+  }
+}
+
+export function computeLocalWeddingUsage(state: LocalStoreState, weddingId: string): WeddingUsage {
+  const wedding = state.weddings.find((w) => w.id === weddingId);
+  let arquivos = 0;
+  let dados = 0;
+  const addImage = (value: string | undefined | null) => {
+    if (value && isDataUrl(value)) arquivos += dataUrlBytes(value);
+  };
+  if (wedding) {
+    addImage(wedding.capa_url);
+    dados += JSON.stringify({ ...wedding, capa_url: isDataUrl(wedding.capa_url) ? "" : wedding.capa_url }).length;
+  }
+  for (const p of state.photos.filter((x) => x.casamento_id === weddingId)) {
+    addImage(p.url);
+    dados += JSON.stringify({ ...p, url: isDataUrl(p.url) ? "" : p.url }).length;
+  }
+  for (const p of state.padrinhos.filter((x) => x.casamento_id === weddingId)) {
+    addImage(p.foto_url);
+    dados += JSON.stringify({ ...p, foto_url: isDataUrl(p.foto_url) ? "" : p.foto_url }).length;
+  }
+  for (const p of state.guestPhotos.filter((x) => x.casamento_id === weddingId)) {
+    addImage(p.url);
+    dados += JSON.stringify({ ...p, url: isDataUrl(p.url) ? "" : p.url }).length;
+  }
+  const lists: Array<Array<{ casamento_id?: string | null }>> = [
+    state.events, state.extraPages, state.guests, state.externalStores, state.messages, state.rsvps,
+    state.gifts, state.contributions, state.checklist, state.budgetItems, state.polls, state.pollVotes,
+    state.visits, state.members, state.memberInvites, state.timelineItems, state.gravataContributions
+  ];
+  for (const list of lists) {
+    for (const row of list) {
+      if (row.casamento_id === weddingId) dados += JSON.stringify(row).length;
+    }
+  }
+  const arquivosQtd =
+    state.photos.filter((x) => x.casamento_id === weddingId && isDataUrl(x.url)).length +
+    state.guestPhotos.filter((x) => x.casamento_id === weddingId && isDataUrl(x.url)).length +
+    state.padrinhos.filter((x) => x.casamento_id === weddingId && isDataUrl(x.foto_url)).length +
+    (wedding && isDataUrl(wedding.capa_url) ? 1 : 0);
+  return {
+    casamento_id: weddingId,
+    isento: Boolean(wedding && (wedding.eh_exemplo || wedding.slug === DEMO_WEDDING_SLUG)),
+    arquivos_bytes: arquivos,
+    arquivos_limite_bytes: WEDDING_FILE_QUOTA_BYTES,
+    arquivos_quantidade: arquivosQtd,
+    dados_bytes: dados,
+    dados_limite_bytes: WEDDING_DATA_QUOTA_BYTES,
+    medido_em: new Date().toISOString()
+  };
 }
 
 export function resetDemoData(): void {
@@ -1599,6 +1689,10 @@ export class LocalDataService implements DataService {
   declare resolveReport: DataService["resolveReport"];
   declare getPlatformUsage: DataService["getPlatformUsage"];
   declare checkBackendHealth: DataService["checkBackendHealth"];
+  declare getWeddingUsage: DataService["getWeddingUsage"];
+  declare adminUsageByWedding: DataService["adminUsageByWedding"];
+  declare migrateLegacyImages: DataService["migrateLegacyImages"];
+  declare getLiveWallUpdates: DataService["getLiveWallUpdates"];
   // Fase 6 — implementados por installLocalFase6
   declare logClientError: DataService["logClientError"];
   declare adminListClientErrors: DataService["adminListClientErrors"];
@@ -1651,6 +1745,62 @@ function toggle(list: string[], id: string, on: boolean): string[] {
   else set.delete(id);
   return [...set];
 }
+
+
+// ---------------------------------------------------------------------------
+// Otimização de armazenamento e consultas (modo demonstração)
+// ---------------------------------------------------------------------------
+LocalDataService.prototype.getWeddingUsage = async function (weddingId: string): Promise<WeddingUsage> {
+  return computeLocalWeddingUsage(loadState(), weddingId);
+};
+
+LocalDataService.prototype.adminUsageByWedding = async function (): Promise<WeddingUsageAdminRow[]> {
+  const state = loadState();
+  return state.weddings
+    .map((w) => {
+      const u = computeLocalWeddingUsage(state, w.id);
+      return {
+        casamento_id: w.id,
+        slug: w.slug,
+        nome: w.nome_1 + " & " + w.nome_2,
+        isento: u.isento,
+        arquivos_bytes: u.arquivos_bytes,
+        arquivos_limite_bytes: u.arquivos_limite_bytes,
+        dados_bytes: u.dados_bytes,
+        dados_limite_bytes: u.dados_limite_bytes
+      };
+    })
+    .sort((a, b) => b.arquivos_bytes + b.dados_bytes - (a.arquivos_bytes + a.dados_bytes));
+};
+
+LocalDataService.prototype.migrateLegacyImages = async function (): Promise<number> {
+  // No modo demonstração as imagens ficam no próprio navegador (localStorage); nada a migrar.
+  return 0;
+};
+
+LocalDataService.prototype.getLiveWallUpdates = async function (
+  slug: string,
+  password?: string
+): Promise<LiveWallUpdates | null> {
+  const bundle = await this.unlockWedding(slug, password ?? "");
+  if (!bundle) return null;
+  const fotos = bundle.fotos ?? [];
+  const fotosConvidados = bundle.fotos_convidados ?? [];
+  const recados = bundle.recados ?? [];
+  const gravata = (bundle.gravata_contribuicoes ?? []).slice(0, 8);
+  return {
+    servidor_em: new Date().toISOString(),
+    completo: true,
+    fotos: fotos.map((f) => ({ id: f.id, url: f.url, legenda: f.legenda, ordem: f.ordem })),
+    fotos_ids: fotos.map((f) => f.id),
+    fotos_convidados: fotosConvidados.map((f) => ({ id: f.id, url: f.url, legenda: f.legenda, nome_convidado: f.nome_convidado })),
+    fotos_convidados_ids: fotosConvidados.map((f) => f.id),
+    recados: recados.map((r) => ({ id: r.id, nome: r.nome, mensagem: r.mensagem })),
+    recados_ids: recados.map((r) => r.id),
+    gravata_contribuicoes: gravata.map((g) => ({ id: g.id, nome_convidado: g.nome_convidado, valor: g.valor, mensagem: g.mensagem })),
+    gravata_ids: gravata.map((g) => g.id)
+  };
+};
 
 export function installLocalFase5(cls: typeof LocalDataService) {
   const proto = cls.prototype as unknown as Record<string, unknown>;

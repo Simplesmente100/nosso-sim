@@ -117,3 +117,7 @@ Todos os itens P0 (M01, M02) e P1 (M03, M04, M05, M06, M07, M12, M34) foram corr
 - **M02:** a função de busca não estava falhando; o banco real simplesmente não tinha nenhum casamento cadastrado. Com o site exemplo, a busca sem termo passa a listar os sites publicados (exemplo primeiro, depois os mais recentes).
 - **M03:** o padrão de `publicado` passou a ser `false` (migração `20261229210000_melhorias_p0_p1_exemplo_rascunho_busca.sql`). Sites já existentes não mudam. O casal vê a faixa "Rascunho" ao pré-visualizar.
 - **M34:** `npm run smoke:live` abre o site publicado com Playwright headless e confere página inicial, site exemplo e suas páginas, busca, entrar, criar site e os ajustes visuais.
+
+## Otimização de armazenamento e consultas (29/12/2026)
+
+As recomendações de [reaproveitamento-orcaobras.md](reaproveitamento-orcaobras.md) (passos 1 a 5) foram aplicadas: imagens no Storage sem base64 e com exclusão do arquivo, consultas pausadas em abas escondidas, telão incremental, cotas de 30 MB de arquivos e 5 MB de dados por casamento, CSV protegido contra fórmulas e testes de unidade antes de publicar. Detalhes em [limites-supabase.md](limites-supabase.md).

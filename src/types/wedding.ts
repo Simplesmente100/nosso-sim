@@ -646,3 +646,19 @@ export interface BetaFeedback extends Required<Omit<BetaFeedbackInput, "nota">> 
   status: BetaFeedbackStatus;
   criado_em: string;
 }
+
+// ---------------------------------------------------------------------------
+// Otimização de armazenamento e consultas: telão incremental
+// ---------------------------------------------------------------------------
+export interface LiveWallUpdates {
+  servidor_em: string;
+  completo: boolean;
+  fotos: Array<Pick<Photo, "id" | "url" | "legenda" | "ordem">>;
+  fotos_ids: string[];
+  fotos_convidados: Array<Pick<GuestPhoto, "id" | "url" | "legenda" | "nome_convidado">>;
+  fotos_convidados_ids: string[];
+  recados: Array<Pick<GuestMessage, "id" | "nome" | "mensagem">>;
+  recados_ids: string[];
+  gravata_contribuicoes: Array<Pick<GravataContribution, "id" | "nome_convidado" | "valor" | "mensagem">>;
+  gravata_ids: string[];
+}

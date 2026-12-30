@@ -5,10 +5,11 @@ import type {
   WeddingFullExport,
 } from "../types/wedding";
 import { formatCurrency, formatWeddingDate } from "./format";
+import { neutralizeCsvFormula } from "./csvSafe";
 import { buildMonogramSvg, deriveMonogramInitials } from "./monogram";
 
 function csvCell(value: unknown): string {
-  const s = String(value ?? "").replace(/"/g, '""');
+  const s = neutralizeCsvFormula(value).replace(/"/g, '""');
   return `"${s}"`;
 }
 

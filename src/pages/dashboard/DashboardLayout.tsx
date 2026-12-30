@@ -26,7 +26,7 @@ import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-do
 import { normalizeOnboarding, shouldAutoOpenOnboarding } from "../../utils/onboarding";
 import { Sparkles } from "lucide-react";
 import { useAuth } from "../../contexts/AuthContext";
-import { dataService } from "../../services";
+import { dataService, isDemoMode } from "../../services";
 import type { MemberInvite, Wedding } from "../../types/wedding";
 import { ROLE_LABELS } from "../../utils/planning";
 import { BetaBadge } from "../../components/BetaBadge";
@@ -146,6 +146,27 @@ export function DashboardLayout() {
       setSelectedWeddingId(list[0].id);
     }
   }
+
+  // Migra imagens antigas gravadas em base64 (capa, padrinhos, galeria) para o Storage.
+  useEffect(() => {
+    if (!wedding || isDemoMode) return;
+    const legacy =
+      /^\s*data:/i.test(wedding.capa_url || "");
+    const id = wedding.id;
+    void (async () => {
+      try {
+        if (!legacy) {
+          const [fotos, pads] = await Promise.all([dataService.getPhotos(id), dataService.getPadrinhos(id)]);
+          if (!fotos.some((f) => /^\s*data:/i.test(f.url)) && !pads.some((p) => /^\s*data:/i.test(p.foto_url || ""))) return;
+        }
+        const moved = await dataService.migrateLegacyImages(id);
+        if (moved > 0) await refreshWedding();
+      } catch {
+        // Sem bloquear o painel; a próxima visita tenta de novo.
+      }
+    })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [wedding?.id]);
 
   function updateWeddingState(updated: Wedding) {
     setWeddings((prev) => prev.map((w) => (w.id === updated.id ? updated : w)));
