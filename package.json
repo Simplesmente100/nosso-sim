@@ -12,6 +12,7 @@
     "build:demo": "tsc -b && VITE_SUPABASE_URL= VITE_SUPABASE_ANON_KEY= VITE_BASE=/ vite build --mode demo",
     "test:e2e": "playwright test",
     "analyze": "vite build --mode demo",
+    "deploy:gh-pages": "node scripts/deploy-gh-pages.mjs",
     "smoke:live": "node scripts/smoke-live.mjs"
   },
   "dependencies": {

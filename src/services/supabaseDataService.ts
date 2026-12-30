@@ -1,4 +1,5 @@
 import { createClient, type SupabaseClient, type User } from "@supabase/supabase-js";
+import { createSampleAssetFetch } from "../utils/sampleAssets";
 import { PRESET_TIMELINE_ITEMS } from "../data/demoVendors";
 import { PRESET_GIFT_LISTS } from "../data/presetGifts";
 import { getThemePreset } from "../data/themes";
@@ -94,7 +95,10 @@ export class SupabaseDataService implements DataService {
   private fase6: Fase6Service;
 
   constructor(url: string, anonKey: string) {
-    this.client = createClient(url, anonKey);
+    const base = import.meta.env?.BASE_URL ?? "/";
+    this.client = base !== "/"
+      ? createClient(url, anonKey, { global: { fetch: createSampleAssetFetch(base) } })
+      : createClient(url, anonKey);
     this.fase5 = createSupabaseFase5(this.client, url, anonKey);
     this.fase6 = createSupabaseFase6(this.client);
   }

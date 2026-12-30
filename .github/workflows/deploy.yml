@@ -1,8 +1,7 @@
 name: Deploy Nosso Sim para GitHub Pages
 
 on:
-  push:
-    branches: ["main"]
+  # A publicação atual é manual pela branch gh-pages (npm run deploy:gh-pages).
   workflow_dispatch:
 
 permissions:

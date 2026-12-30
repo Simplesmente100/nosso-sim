@@ -3,7 +3,7 @@
 **Nosso Sim** é uma plataforma gratuita de planejamento e sites de casamento, inspirada no [iCasei](https://www.icasei.com.br) e no [Casar.com](https://www.casar.com), construída 100% com recursos gratuitos.
 
 - **Site publicado (Netlify):** https://nosso-sim-casamento.netlify.app/
-- **Endereço alternativo (GitHub Pages):** https://simplesmente100.github.io/nosso-sim/
+- **Site publicado (GitHub Pages):** https://simplesmente100.github.io/nosso-sim/
 - **Site exemplo de casal (Ana Clara & Bruno):** https://nosso-sim-casamento.netlify.app/#/casal/ana-e-bruno
 
 ## O que já está no MVP
@@ -44,6 +44,30 @@ O GitHub Pages usa por padrão o caminho `/nosso-sim/`. No Netlify, o arquivo `n
 ```bash
 VITE_BASE=/ npm run build
 ```
+
+### GitHub Pages
+
+O GitHub Pages publica a raiz da branch `gh-pages`, que contém apenas os arquivos compilados. Para publicar uma nova versão, defina `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY` no ambiente ou no arquivo `.env.local` (ignorado pelo Git). Use somente a chave pública **anon** ou **publishable**, nunca a chave **secret** ou **service_role**.
+
+```bash
+npm ci
+npm test
+npm run deploy:gh-pages -- --dry-run   # gera e verifica o build sem publicar
+npm run deploy:gh-pages
+SMOKE_URL=https://simplesmente100.github.io/nosso-sim npm run smoke:live
+```
+
+O script gera o build com `/nosso-sim/`, cria `.nojekyll` e `404.html` e envia os arquivos para `gh-pages`, sem trocar a branch atual nem alterar a `main`. A publicação exige um diretório de trabalho sem alterações pendentes, acesso de escrita ao repositório e o [GitHub CLI](https://cli.github.com/) autenticado.
+
+Se precisar configurar novamente a origem no GitHub Pages (configuração inicial, feita uma única vez):
+
+```bash
+gh api -X PUT repos/Simplesmente100/nosso-sim/pages -f build_type=legacy -f 'source[branch]=gh-pages' -f 'source[path]=/'
+gh api -X POST repos/Simplesmente100/nosso-sim/pages/builds   # solicita um build inicial, se necessário
+gh api repos/Simplesmente100/nosso-sim/pages/builds/latest --jq '{status,error,commit}'
+```
+
+Os envios seguintes para `gh-pages` atualizam o GitHub Pages automaticamente. O workflow `.github/workflows/deploy.yml` ficou apenas com execução manual e só deve ser usado se a origem do Pages voltar a ser GitHub Actions.
 
 O deploy no Netlify é feito manualmente; envios para o GitHub não publicam automaticamente uma nova versão nesse endereço.
 
