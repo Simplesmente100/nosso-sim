@@ -1,0 +1,254 @@
+# Monetização do Nosso Sim — pesquisa e proposta
+
+**Documento interno de decisão.** Pesquisa feita em 29/12/2026. É apenas uma proposta: nada foi implementado nem publicado no site. As menções à comparação com o concorrente servem só para esta análise interna e não devem aparecer em textos para clientes.
+
+## Resumo
+
+- O iCasei ganha dinheiro principalmente com uma **tarifa sobre cada presente em dinheiro** (3,69% a 3,89%) e com a venda de **planos por período fixo** (Classic a partir de R$ 79,90, Black a partir de R$ 149,90 e Tailor Made por R$ 1.999,90). Além disso, vende domínio, subdomínio, cartões impressos e recordações.
+- A proposta abaixo aplica metade de cada preço e tarifa publicados.
+- **A venda de planos é viável. A tarifa sobre presentes só é viável em Pix de valor percentual**, como Mercado Pago ou Pagar.me (0,99%). Com a tarifa proposta de 1,85% a 1,95%, todo pagamento por cartão dá prejuízo nas tarifas padrão encontradas, e a maioria dos boletos também.
+- O custo de um domínio próprio (R$ 40,00 por ano no Registro.br) também supera o preço proposto para vender esse domínio (R$ 39,90).
+
+## 1. Como o iCasei cobra hoje
+
+As páginas comerciais não mostram data de atualização. Para os artigos da central de ajuda, a data indicada é a da última edição (horário de Fortaleza). Foram consultados os 180 artigos públicos da central de ajuda.
+
+### 1.1 Planos
+
+No site, o plano é contratado por **pagamento único**, para um período escolhido, à vista (Pix ou boleto) ou parcelado no cartão. Não é uma assinatura mensal. A referência de parcelamento é de 6x: o Classic de 3 meses aparece como 6x de R$ 13,32 e o Black de 3 meses como 6x de R$ 24,98.
+
+| Plano | 3 meses | 4 meses | 6 meses | 9 meses | 12 meses |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Basic | — | — | Grátis | — | — |
+| Classic | R$ 79,90 | R$ 89,90 | R$ 109,90 | R$ 129,90 | R$ 149,90 |
+| Black | R$ 149,90 | R$ 159,90 | R$ 179,90 | R$ 199,90 | R$ 209,90 |
+| Tailor Made Design | — | — | — | — | R$ 1.999,90 |
+
+Fontes: [Planos iCasei](https://www.icasei.com.br/planos) (valores de cada duração estão nas opções do seletor da página), [Termos de serviço](https://www.icasei.com.br/termos-e-politicas#termos-de-servico-icasei) e [resumo oficial de planos, preços e taxas](https://www.icasei.com.br/llms/05-planos-precos-taxas.md).
+
+O que cada plano inclui ([diferenças entre planos](https://suporte.icasei.com.br/hc/pt-br/articles/360020817531), editado em 10/07/2026; e página de planos):
+
+| Plano | Principais recursos |
+| --- | --- |
+| Basic | Site, lista de presentes, confirmação de presença online, atendimento por e-mail, Save the Date, álbum de fotos e aplicativo. |
+| Classic | Tudo do Basic, mais confirmação por telefone passiva (o convidado liga para a central), rádio com até 10 músicas, páginas ilimitadas e layouts premium. |
+| Black | Tudo do Classic, mais assessoria para montar o site, telão interativo, atendimento por WhatsApp, domínio ou subdomínio, introdução animada, convite digital interativo, confirmação ativa por WhatsApp e as menores tarifas. |
+| Tailor Made Design | Tudo do Black, mais identidade visual sob medida com a equipe de design: layout, convite, Save the Date, monograma, introdução e acesso a fontes e cores. |
+
+Outras condições dos planos:
+
+| Item | Regra atual do iCasei | Fonte |
+| --- | --- | --- |
+| Teste grátis | 15 dias com os recursos completos. Durante o teste, o casal pode receber até 3 presentes de no máximo R$ 100,00 cada. | [Teste grátis](https://suporte.icasei.com.br/hc/pt-br/articles/6608103809805) (21/01/2025) |
+| Renovação | Por 1, 3, 6 ou 12 meses, dentro do painel. O Basic só é grátis nos primeiros 6 meses; depois, a renovação é paga. **Os preços de renovação não são publicados.** | [Como renovar](https://suporte.icasei.com.br/hc/pt-br/articles/115015878828) (10/12/2025); [Renovação e upgrade](https://suporte.icasei.com.br/hc/pt-br/articles/14952015176205) (13/05/2026) |
+| Upgrade | Cobra a diferença proporcional entre os planos pelos dias restantes. | [Cálculo de upgrade](https://suporte.icasei.com.br/hc/pt-br/articles/6303454828173) (07/05/2026) |
+| Contratação pelo aplicativo | Assinatura **mensal com renovação automática**. No iOS, há 15 dias de teste antes da cobrança. A App Store brasileira lista: Basic **R$ 14,90**, Classic **R$ 39,90** e Black **R$ 79,90** (a lista da loja não repete a periodicidade de cada item). O Tailor Made só é vendido pelo site. Preços do Google Play: não encontrados. | [App Store](https://suporte.icasei.com.br/hc/pt-br/articles/360019798911) e [Google Play](https://suporte.icasei.com.br/hc/pt-br/articles/36197969825293) (27/11/2026); [App Store](https://apps.apple.com/br/app/icasei-site-de-casamento/id6795973432) |
+| Cancelamento | Até 7 dias após o início da vigência. Depois disso, devolução proporcional ao período não usado, descontando domínios e recordações. Sem restituição após o evento. Domínio já registrado não é reembolsado. | [Cancelamento](https://suporte.icasei.com.br/hc/pt-br/articles/24747895256589) (09/02/2026) |
+| Indicação | Quem é indicado ganha 20% de desconto no plano; quem indicou ganha 1 mês extra. | [Indicação](https://suporte.icasei.com.br/hc/pt-br/articles/360007749671) (18/12/2025) |
+
+### 1.2 Lista de presentes
+
+| Valor acumulado | Basic | Classic | Black | Tailor Made Design |
+| --- | ---: | ---: | ---: | --- |
+| Até R$ 4.000,00 | 3,89% | 3,85% | 3,79% | 3,79% a 3,69% (faixas intermediárias não publicadas) |
+| R$ 4.000,01 a R$ 8.000,00 | 3,85% | 3,79% | 3,75% | idem |
+| Acima de R$ 8.000,01 | 3,79% | 3,75% | 3,69% | idem |
+
+A nova tarifa vale somente para os presentes recebidos depois de atingir a faixa. Fontes: [Tarifas e condições](https://www.icasei.com.br/tarifas-e-condicoes), [Contrato iCasei Presentes](https://www.icasei.com.br/contrato-icasei-presentes) (a tabela do contrato traz a observação "Novas condições válidas para presentes ganhos a partir de 08/01/2020") e [planos, tarifas e recursos](https://suporte.icasei.com.br/hc/pt-br/articles/360041910391) (09/12/2026, que informa o intervalo do Tailor Made).
+
+| Tema | Regra atual do iCasei | Fonte |
+| --- | --- | --- |
+| Quem paga a tarifa | O casal escolhe. Se o casal paga, a tarifa é descontada: R$ 100,00 a 3,69% = R$ 96,31. Se o convidado paga, o valor é aumentado pela fórmula `presente / (1 − tarifa)`: R$ 100,00 vira R$ 103,84 a 3,69%, e o casal recebe R$ 100,00. | [Cálculo da tarifa](https://suporte.icasei.com.br/hc/pt-br/articles/360004474992) (08/12/2026) |
+| Diferença entre Pix, boleto e cartão à vista | As páginas aplicam a mesma tarifa da lista; **não publicam uma tarifa adicional diferente para Pix, boleto ou cartão à vista**. | [Tarifas e condições](https://www.icasei.com.br/tarifas-e-condicoes) |
+| Valores mínimos por forma de pagamento | O artigo chama de "valor mínimo" da tarifa: com tarifa paga pelo casal, R$ 10,00 no Pix, no cartão e no boleto; com tarifa paga pelo convidado, R$ 10,00 no Pix e no cartão e R$ 40,00 no boleto. Pelo contexto e pelos mínimos de R$ 10,00 de outros artigos, parece ser o valor mínimo da compra, mas o texto é ambíguo. | [Cálculo da tarifa](https://suporte.icasei.com.br/hc/pt-br/articles/360004474992) |
+| Parcelamento | Cartão Visa ou Mastercard, em até 6x, com **custo extra de 2,99% ao mês**, pago pelo convidado. O casal recebe tudo de uma vez. | [Formas de pagamento e parcelamento](https://suporte.icasei.com.br/hc/pt-br/articles/13182671228941) (07/05/2026) |
+| Cartão internacional | Aceito. A cobrança é em reais. Não há tarifa específica do iCasei publicada para esse caso. | [Formas de pagamento e parcelamento](https://suporte.icasei.com.br/hc/pt-br/articles/13182671228941) |
+| Antecipação | Não foi encontrada uma cobrança separada de antecipação. O iCasei explica que antecipa os pagamentos parcelados e que isso é coberto pelo custo extra do parcelamento. | [Como presentear](https://suporte.icasei.com.br/hc/pt-br/articles/206097098) (25/05/2026) |
+| Liberação do saldo | Pix: imediata. Boleto: até 2 dias úteis após a confirmação (outro artigo diz que libera após a compensação). Cartão: 12 dias corridos. O boleto vence em 2 dias. | [Resgate](https://suporte.icasei.com.br/hc/pt-br/articles/206591497) (09/12/2026); [Status de compra](https://suporte.icasei.com.br/hc/pt-br/articles/360000004268) (24/09/2026) |
+| Saque | **Grátis e ilimitado**, sem valor mínimo ou máximo. Cai na conta em até 2 dias úteis depois do pedido. O casal pode resgatar por até 1 ano após o vencimento do plano. | [Resgate](https://suporte.icasei.com.br/hc/pt-br/articles/206591497) |
+| Gravata digital | Contribuições a partir de R$ 10,00, **somente por cartão**, em até 6x (2,99% ao mês para o convidado). Mesma tarifa regressiva, sempre paga pelo casal. Crédito liberado em 12 dias. | [Gravata iCasei](https://suporte.icasei.com.br/hc/pt-br/articles/115016060587) (18/12/2026) |
+| Outras contribuições | Chá de panela, chá bar, chá de bebê e outros eventos usam a lista em dinheiro. O valor extra que o convidado pode adicionar é opcional. | [Chá de panela](https://suporte.icasei.com.br/hc/pt-br/articles/20175522047373) (09/12/2026); [Valor extra](https://suporte.icasei.com.br/hc/pt-br/articles/20856751342733) (07/05/2026) |
+
+### 1.3 Adicionais e outras fontes de receita
+
+| Item | Valor atual | Fonte |
+| --- | --- | --- |
+| Domínio personalizado | Incluso no Black e no Tailor Made. Avulso no Basic e no Classic: **a partir de R$ 79,90**. Válido por 1 ano. | [Domínio e subdomínio](https://suporte.icasei.com.br/hc/pt-br/articles/360007536552) (10/12/2025); [Validade do endereço](https://suporte.icasei.com.br/hc/pt-br/articles/360028195591) (02/05/2025) |
+| Subdomínio | Incluso no Black e no Tailor Made. Avulso no Basic e no Classic: **a partir de R$ 29,90**. Válido por 1 ano. | Mesmas fontes acima |
+| Cartão de mensagem impresso | **R$ 20,90**, com impressão e envio pelos Correios. Pode ser opcional ou incluído em cada presente. Nos planos gratuitos, fica sempre ativo. Um artigo diz "por pedido" e outro descreve a cobrança por presente; cartões extras do mesmo convidado são convertidos em dinheiro para o casal. | [Cartões de mensagens](https://suporte.icasei.com.br/hc/pt-br/articles/9477847810957) (08/12/2026); [Como receber os cartões](https://suporte.icasei.com.br/hc/pt-br/articles/360021510711) (16/06/2026) |
+| Recordação do site | Download incluso no Black. Pendrive **a partir de R$ 49,90** no Black. Outros valores, como o download nos demais planos, **não são publicados**. | [Recordação do site](https://suporte.icasei.com.br/hc/pt-br/articles/360007536812) (06/05/2026) |
+| Convites, Save the Date e papelaria | Editor de convites e Save the Date gratuitos; papelaria digital gratuita em todos os planos. Convite digital interativo faz parte do Black. Nenhum preço avulso publicado. | [Editor de convites](https://suporte.icasei.com.br/hc/pt-br/articles/44375926529165) (18/03/2026); [Save the Date](https://suporte.icasei.com.br/hc/pt-br/articles/4408878084877) (11/08/2026); [Tags e papelaria](https://suporte.icasei.com.br/hc/pt-br/articles/360007746671) (09/12/2026) |
+| Confirmação automática por WhatsApp | Exclusiva do plano Black. Nenhum preço avulso publicado. | [RSVP por WhatsApp](https://suporte.icasei.com.br/hc/pt-br/articles/27478425705485) (06/05/2026) |
+| Inteligência artificial (AiCasei) | Gratuita em todos os planos. | [AiCasei](https://suporte.icasei.com.br/hc/pt-br/articles/22314602051981) (23/09/2026) |
+| Parcerias com assessorias e empresas | Parceria gratuita para a empresa parceira. Os clientes dela não pagam pelo site, apenas a tarifa da lista, com condição exclusiva. O parceiro recebe comissão; **o percentual não é publicado**. | [Custos da parceria](https://suporte.icasei.com.br/hc/pt-br/articles/32563412101005) (12/05/2026); [Como fazer a parceria funcionar](https://suporte.icasei.com.br/hc/pt-br/articles/32564062448909) (15/01/2025) |
+| Seguros | Ofertas de parceiros (Porto Seguro, Hero Seguros e clubfix). Preços e eventual comissão do iCasei **não são publicados**. | [Seguros iCasei](https://suporte.icasei.com.br/hc/pt-br/articles/45854644147341) (15/05/2026) |
+| Clube de vantagens, listas de lojas e anúncios | Existe o clube iCasei OFF e a inclusão de listas de lojas externas. A política de cookies cita ferramentas de publicidade, como Taboola. Não foi encontrado preço público, comissão de afiliados ou tabela de anúncios. | [iCasei OFF](https://suporte.icasei.com.br/hc/pt-br/articles/9728274178573); [Listas de lojas](https://suporte.icasei.com.br/hc/pt-br/articles/7933415228045); [Política de cookies](https://www.icasei.com.br/termos-e-politicas#politicas-de-cookies) |
+
+### 1.4 Contexto: Casar.com
+
+O Casar.com oferece o site **grátis** e cobra uma **taxa única de 3,89% por presente**, paga pelo casal ou pelo convidado. Os saques via Pix são grátis e ilimitados. O saldo é liberado em 2 dias úteis para Pix e boleto e em até 8 dias úteis para cartão; o convidado pode parcelar em até 6x. O custo do parcelamento não aparece nas páginas consultadas. Vende adicionais: endereço personalizado **a partir de R$ 39,90** e download de recordação por **R$ 39,90**. Também comercializa exposição em seu evento.
+
+Fontes: [Lista de casamento](https://www.casar.com/lista-de-casamento) e [Preços e serviços](https://www.casar.com/precos-e-servicos/).
+
+## 2. Proposta para o Nosso Sim
+
+Os nomes abaixo podem ser trocados. No modelo comercial, os planos têm os mesmos períodos do iCasei.
+
+**Arredondamento:** os preços em reais terminados em ,90 foram arredondados para baixo até o ,90 mais próximo, seguindo o exemplo R$ 199,90 → R$ 99,90 (metade exata: R$ 99,95). Em dois valores pequenos, esse mesmo arredondamento tiraria uma parte maior do preço; por isso eles ficaram na metade exata (R$ 20,90 → R$ 10,45 e R$ 14,90 → R$ 7,45). Os percentuais foram arredondados para duas casas decimais, com 5 arredondando para cima (3,69% → 1,845% → 1,85%). Faixas de arrecadação, prazos e descontos promocionais não são preços e foram mantidos.
+
+### 2.1 Planos — pagamento único por período
+
+| Plano Nosso Sim (equivalente) | 3 meses | 4 meses | 6 meses | 9 meses | 12 meses |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Essencial (Basic) | — | — | Grátis | — | — |
+| Clássico (Classic) | R$ 39,90 | R$ 44,90 | R$ 54,90 | R$ 64,90 | R$ 74,90 |
+| Premium (Black) | R$ 74,90 | R$ 79,90 | R$ 89,90 | R$ 99,90 | R$ 104,90 |
+| Sob medida (Tailor Made) | — | — | — | — | R$ 999,90 |
+
+Distribuição sugerida dos recursos, adaptada ao que o Nosso Sim já tem:
+
+- **Essencial:** site, temas básicos, lista de presentes e cotas, confirmação de presença online, lista de convidados, checklist e orçamento, Save the Date, álbum e mural, dentro dos limites de armazenamento por casamento (30 MB de fotos e 5 MB de dados).
+- **Clássico:** tudo do Essencial, mais todos os 12 temas, música, páginas extras, site com senha e tradução da interface.
+- **Premium:** tudo do Clássico, mais telão, álbum dos convidados, introdução animada, convite com QR Code, estatísticas, vários administradores e subdomínio incluso.
+- **Sob medida:** tudo do Premium, mais design exclusivo feito por uma pessoa. Só oferecer se houver alguém para realizar esse trabalho.
+
+O Nosso Sim não tem central telefônica, equipe de suporte nem assessoria humana. Esses serviços não devem ser prometidos. O envio automático por WhatsApp também não existe hoje; usar o compartilhamento manual, que é gratuito, ou contratar uma API paga.
+
+### 2.2 Tarifas da lista de presentes
+
+| Valor acumulado | Essencial | Clássico | Premium | Sob medida |
+| --- | ---: | ---: | ---: | ---: |
+| Até R$ 4.000,00 | 1,95% | 1,93% | 1,90% | 1,90% |
+| R$ 4.000,01 a R$ 8.000,00 | 1,93% | 1,90% | 1,88% | 1,88% |
+| Acima de R$ 8.000,01 | 1,90% | 1,88% | 1,85% | 1,85% |
+
+As quatro tarifas coincidem nos extremos para Premium e Sob medida no iCasei; a faixa intermediária do Sob medida é uma definição proposta. A faixa muda apenas para os presentes seguintes.
+
+| Condição | Proposta |
+| --- | --- |
+| Quem paga | O casal escolhe: descontar do presente ou repassar ao convidado com a mesma fórmula do iCasei. Exemplo: presente de R$ 100,00 a 1,95% → casal recebe R$ 98,05; ou convidado paga R$ 101,99 e o casal recebe R$ 100,00. |
+| Parcelamento | Até 6x, com custo de **1,50% ao mês** para o convidado (metade de 2,99%). Ver restrição de margem na seção 3. |
+| Gravata digital | Mesma tarifa regressiva, paga pelo casal. Pode aceitar Pix, já que o Nosso Sim atual usa Pix. |
+| Saque | Grátis para o casal. |
+| Valores mínimos | Manter os mínimos de compra existentes ou usar R$ 10,00. Não são preços cobrados pela plataforma. |
+
+### 2.3 Adicionais e app
+
+| Item | iCasei | Nosso Sim proposto | Observação |
+| --- | ---: | ---: | --- |
+| Domínio personalizado, 1 ano | a partir de R$ 79,90 | R$ 39,90 | Dá prejuízo: só o registro .com.br custa R$ 40,00. Alternativa: o casal registra o domínio em seu nome e o Nosso Sim faz a conexão. |
+| Subdomínio, 1 ano | a partir de R$ 29,90 | R$ 14,90 | Requer um domínio próprio da plataforma. Incluso no Premium. |
+| Cartão de mensagem impresso | R$ 20,90 | R$ 10,45 | Só vender após cotar impressão e frete. O livro de recados digital pode continuar grátis. |
+| Recordação em pendrive | a partir de R$ 49,90 | R$ 24,90 | Depende de custo de produto e envio. |
+| Recordação em download | Inclusa no Black; demais valores não publicados | Inclusa no Premium; exportação de dados continua grátis em todos os planos | A exportação dos próprios dados deve continuar disponível. |
+| App: Essencial, Clássico, Premium | R$ 14,90 / R$ 39,90 / R$ 79,90 (App Store) | R$ 7,45 / R$ 19,90 / R$ 39,90 por mês, se houver assinatura mensal | O Nosso Sim é um app instalável pelo navegador. Sugestão: vender somente os períodos fixos pelo site. |
+| Renovação dos planos | Não publicado | Definir com o Lucas | Uma opção concreta: renovar Clássico e Premium repetindo os preços dos períodos acima. Para renovar o Essencial, não há base publicada; ver decisões. |
+| Upgrade | Diferença proporcional | Mesma regra, com os preços do Nosso Sim | |
+| Seguros, anúncios, comissões de parceiros | Não publicado | Não lançar agora | Sem valor publicado, não há como calcular metade. |
+
+### 2.4 O que continua grátis
+
+- Cadastro, criação do site como rascunho, visualização prévia e o plano Essencial por 6 meses.
+- Teste de 15 dias dos recursos Premium, se o Lucas quiser espelhar o iCasei.
+- Para convidados: abrir o site, confirmar presença e deixar recados.
+- Saques, Save the Date, convites básicos, papelaria digital e listas de lojas externas.
+- Exportação dos dados e exclusão da conta.
+- **Recomendação para a transição:** manter também a opção atual de **PIX direto para a chave do casal, sem taxa**, em todos os planos. O pagamento intermediado seria uma opção, que confirma o pagamento automaticamente.
+
+Hoje a página inicial divulga o site como "100% gratuito" e a lista com "taxa zero". Esses textos precisarão mudar se a cobrança for ativada. Os casais atuais e os do beta devem ser avisados antes.
+
+### 2.5 Sugestões de texto para clientes
+
+- "Crie seu site de casamento grátis e escolha um plano completo quando quiser."
+- "Planos a partir de R$ 39,90, em pagamento único."
+- "Lista de presentes com taxa a partir de 1,85%. Vocês escolhem quem paga a taxa."
+- "Saques grátis, quando vocês quiserem."
+
+## 3. Viabilidade da cobrança
+
+Hoje o convidado paga por PIX diretamente na chave do casal. Não há como descontar uma porcentagem desse pagamento. Para cobrar sobre presentes, o dinheiro precisa passar por um provedor que divida o valor entre o casal e o Nosso Sim (split). Cada casal terá de abrir ou vincular uma conta nesse provedor e passar pela verificação dele. A venda de planos, por outro lado, é simples: o casal paga diretamente ao Nosso Sim.
+
+### 3.1 Provedores de pagamento
+
+Tarifas padrão consultadas em 29/12/2026.
+
+| Provedor | Pix recebido | Cartão de crédito à vista | Cartão parcelado | Boleto | Conta, API e split |
+| --- | --- | --- | --- | --- | --- |
+| [Mercado Pago](https://www.mercadopago.com.br/ferramentas-para-vender/check-out) | 0,99%, na hora | 4,98% na hora; 4,48% em 14 dias; 2,95% em 30 dias. O FAQ da mesma página diz que o cartão varia de 3,98% a 4,98% — conferir na conta. | Custos adicionais de parcelamento exibidos na página: 2,53% (2x) a 9,96% (6x) | R$ 3,99, em até 3 dias | Sem mensalidade. Tem [split 1:1 para marketplace](https://www.mercadopago.com.br/developers/pt/docs/split-payments/overview); cada vendedor vincula sua conta. |
+| [Asaas](https://www.asaas.com/precos-e-taxas) | R$ 1,99 (R$ 0,99 nos 3 primeiros meses) | 2,99% + R$ 0,49 (promoção: 1,99% + R$ 0,49) | 3,49% + R$ 0,49 (2 a 6x); promoção 2,49% + R$ 0,49 | R$ 1,99 (promoção: R$ 0,99) | Sem mensalidade ou adesão; [sandbox de testes](https://docs.asaas.com/docs/sandbox) e API. Split precisa ser habilitado. [Criar subcontas](https://docs.asaas.com/docs/criacao-de-subcontas) só é permitido para CNPJ e pode ter cobrança, não publicada. |
+| [Pagar.me / Stone](https://www.pagar.me/ofertas) | 0,99% | 4,19%, em 2 dias | 13,63% em 6x | R$ 1,99 por boleto pago | Oferta Essencial sem mensalidade, com API. Exige CNPJ ou MEI. O split aparece na oferta Flex, de **taxas negociadas**. |
+| [Efí](https://sejaefi.com.br/tarifas) | 1,19% por Pix dinâmico/API | 3,49%, em até 31 dias | 3,99% (2 a 6x), uma parcela a cada 31 dias; ou antecipação | R$ 3,45 | Abertura e manutenção grátis; API grátis. Valores da tabela de empresas. [Split Pix](https://dev.efipay.com.br/docs/api-pix/split-de-pagamento-pix/) apenas entre contas Efí. |
+
+Outros custos:
+
+- **Asaas:** transferência Pix de conta PJ grátis até 30 por mês e depois R$ 2,00 cada; nota fiscal R$ 0,49; antecipação depende de análise de crédito. O split é calculado sobre o valor líquido.
+- **Efí:** transferências Pix grátis. Antes de usar, confirmar as regras de devolução das cobranças divididas.
+
+### 3.2 Margem nos presentes
+
+Simulação com a maior tarifa proposta, **1,95%**, e tarifa paga pelo casal. Valores antes de impostos, saques, estornos e contestações. Nas tarifas menores a margem cai ainda mais.
+
+| Presente | Receita do Nosso Sim | Mercado Pago ou Pagar.me Pix | Efí Pix | Asaas Pix (padrão) | Asaas cartão à vista (padrão) | Mercado Pago cartão em 30 dias | Mercado Pago boleto |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| R$ 10,00 | R$ 0,20 | +R$ 0,10 | +R$ 0,08 | −R$ 1,80 | −R$ 0,59 | −R$ 0,10 | −R$ 3,80 |
+| R$ 50,00 | R$ 0,98 | +R$ 0,48 | +R$ 0,38 | −R$ 1,02 | −R$ 1,01 | −R$ 0,50 | −R$ 3,02 |
+| R$ 100,00 | R$ 1,95 | +R$ 0,96 | +R$ 0,76 | −R$ 0,04 | −R$ 1,53 | −R$ 1,00 | −R$ 2,04 |
+| R$ 300,00 | R$ 5,85 | +R$ 2,88 | +R$ 2,28 | +R$ 3,86 | −R$ 3,61 | −R$ 3,00 | +R$ 1,86 |
+| R$ 1.000,00 | R$ 19,50 | +R$ 9,60 | +R$ 7,60 | +R$ 17,51 | −R$ 10,89 | −R$ 10,00 | +R$ 15,51 |
+
+Com a menor tarifa (1,85%), sobram 0,86% do valor em um Pix pelo Mercado Pago. O Asaas só passa a dar lucro positivo em presentes por Pix acima de cerca de R$ 102 (a 1,95%). O repasse da tarifa ao convidado não resolve a perda no cartão, porque ele apenas muda quem arca com a mesma tarifa.
+
+### 3.3 Margem nos planos
+
+A venda de planos tem margem positiva. Exemplo do plano mais barato, **Clássico de 3 meses por R$ 39,90**:
+
+- Mercado Pago Pix: sobram R$ 39,50.
+- Asaas Pix: sobram R$ 37,91 na tarifa padrão.
+- Asaas cartão à vista: sobram R$ 38,22 na tarifa padrão.
+
+Tudo antes de impostos e de custos de domínio, design ou atendimento.
+
+### 3.4 Recomendação
+
+**Mercado Pago** para as duas cobranças, começando pelos planos e depois oferecendo presentes **somente por Pix**. É o provedor com Pix mais barato entre os consultados, não cobra mensalidade, e o casal pode vincular uma conta que já tenha, sem depender de o Nosso Sim criar subcontas. Antes de implementar, confirmar na conta as condições do split, de quem é descontada a tarifa em cada cenário e se há exigência de CNPJ para marketplace.
+
+**Asaas** continua sendo uma boa alternativa apenas para vender planos, porque o Lucas já tem conta e o site de orçamento já usa essa integração. Não é recomendado para presentes com a tarifa proposta, por causa da taxa fixa do Pix.
+
+Não oferecer cartão nem boleto para presentes no início. Se o Lucas quiser oferecer cartão, será preciso negociar tarifas, cobrar um acréscimo separado e claramente informado do convidado, ou aceitar prejuízo. Não adiantar valores de cartão como o iCasei faz; repassar conforme a liberação do provedor.
+
+A integração exige um servidor (por exemplo, Supabase Edge Functions ou Cloudflare Workers) para criar cobranças e receber webhooks, sem expor chaves secretas no navegador.
+
+### 3.5 Pontos legais e fiscais
+
+Isto não substitui a orientação de um contador e de um advogado.
+
+- **CNPJ/MEI:** receber dinheiro de forma habitual como negócio exige definir o enquadramento. O **MEI só permite as ocupações da lista oficial**; desenvolvimento de software e intermediação por plataforma podem não se enquadrar. Confirmar no [portal do MEI](https://www.gov.br/empresas-e-negocios/pt-br/empreendedor). Se não couber, abrir uma microempresa. O Asaas exige CNPJ para criar subcontas.
+- **Impostos e nota fiscal:** emitir NFS-e sobre planos, adicionais e comissões, conforme as regras do município ou da [NFS-e padrão nacional](https://www.gov.br/nfse/pt-br). Confirmar com o contador se a receita tributável é apenas a comissão dos presentes, e usar split para que o dinheiro dos casais fique separado.
+- **Intermediação:** deixar o provedor regulado guardar e transferir o dinheiro. Definir quem responde por estornos, contestação de cartão (chargeback), fraude e casais falsos.
+- **Consumidor:** o [Código de Defesa do Consumidor](https://www.planalto.gov.br/ccivil_03/leis/l8078compilado.htm) exige informação clara sobre preço total e condições (arts. 6º e 31) e garante arrependimento em 7 dias nas compras pela internet (art. 49). O [Decreto 7.962/2013](https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2013/decreto/d7962.htm) pede identificação do fornecedor no comércio eletrônico. Mostrar ao convidado, antes de pagar, qualquer taxa ou acréscimo.
+- **LGPD:** atualizar os Termos e a Política de Privacidade, hoje em rascunho, incluindo dados de pagamento e prazos de retenção dos registros financeiros ([LGPD](https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm)).
+
+### 3.6 Hospedagem e termos de uso comercial
+
+| Serviço | Situação para uso comercial | Alternativa gratuita ou ação |
+| --- | --- | --- |
+| GitHub Pages | **Não permitido** como hospedagem gratuita para negócio online, e-commerce ou SaaS comercial. O GitHub também diz que não deve ser usado para transações sensíveis, como envio de senhas ou cartões. | Migrar o endereço principal para Cloudflare ou Netlify antes de cobrar. Manter o GitHub apenas para o código; redirecionar ou desativar a versão comercial no Pages. [Fonte](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits). |
+| Netlify grátis | O contrato proíbe revender o serviço, mas permite hospedar sites e aplicações para terceiros; não encontrei proibição geral de uso comercial. A Netlify pode pausar o serviço ao atingir a cota e suspender sites gratuitos, sem garantia de disponibilidade. A cota gratuita é de 300 créditos por mês. | Pode continuar dentro da cota. [Contrato](https://www.netlify.com/legal/self-serve-subscription-agreement/), [preços](https://www.netlify.com/pricing/), [créditos](https://docs.netlify.com/manage/billing/billing-for-credit-based-plans/credit-based-pricing-plans/). |
+| Cloudflare Pages / Workers | Alternativa gratuita: arquivos estáticos sem limite de requisições; Workers grátis com 100.000 requisições por dia. Cloudflare for SaaS inclui 100 domínios personalizados; cada adicional custa US$ 0,10. | [Workers](https://developers.cloudflare.com/workers/platform/pricing/), [limites do Pages](https://developers.cloudflare.com/pages/platform/limits/), [Cloudflare for SaaS](https://developers.cloudflare.com/cloudflare-for-platforms/cloudflare-for-saas/plans/). |
+| Supabase grátis | Não encontrei proibição geral de uso comercial nos termos. Limites: 500 MB de banco, 1 GB de arquivos e 5 GB de tráfego; projeto pausa após 1 semana sem uso; sem backup automático. | Manter com backups próprios e limites por casamento; o Pro custa a partir de US$ 25/mês quando houver receita. [Preços](https://supabase.com/pricing), [termos](https://supabase.com/terms). |
+| Open-Meteo grátis | **Somente uso não comercial.** A própria página cita sites com assinaturas como exemplo de uso comercial. | Usar a API gratuita do [MET Norway](https://api.met.no/doc/License), com crédito à fonte, por meio de um servidor com cache; ou mostrar apenas um link para a previsão de outro serviço. Como alternativa, contratar o plano pago do Open-Meteo. [Termos](https://open-meteo.com/en/terms). |
+| Vercel Hobby | Somente uso pessoal e não comercial; não serve como alternativa gratuita para o site pago. | [Termos da Vercel](https://vercel.com/legal/terms). |
+
+Os custos de domínio próprio: o registro .com.br custa **R$ 40,00 por ano** no [Registro.br](https://registro.br/dominio/). Para oferecer subdomínios aos casais, o próprio Nosso Sim precisará de um domínio.
+
+## 4. Decisões do Lucas
+
+1. **Aprovar a tabela** e os nomes dos planos: espelhar o iCasei ou simplificar para menos planos e períodos.
+2. **Começar só vendendo planos** ou também cobrar sobre presentes. Recomendação: começar com planos pagos opcionais depois do beta e manter o PIX direto sem taxa.
+3. **PIX direto:** manter como opção gratuita permanente ou substituir pelo pagamento intermediado.
+4. **Cartão e boleto nos presentes:** deixar de fora, assumir o prejuízo ou cobrar acréscimo do convidado.
+5. **Domínio e itens físicos:** vender com prejuízo, deixar o casal comprar o próprio domínio ou oferecer apenas subdomínio e itens digitais.
+6. **Plano Essencial após 6 meses:** o iCasei cobra pela renovação, mas não publica o preço. Definir um valor, manter o Essencial grátis sem prazo ou converter o site em modo somente leitura.
+7. **Serviços humanos:** oferecer ou não o plano Sob medida e qualquer atendimento ou montagem assistida.
+8. **Casais atuais e beta:** preservar para eles os recursos gratuitos que já usam.
+9. **Formalização e data de início:** abrir empresa, definir emissão de notas e provedor, e mudar hospedagem e clima antes da primeira cobrança.
