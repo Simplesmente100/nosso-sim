@@ -1,13 +1,15 @@
-# Monetização do Nosso Sim — pesquisa e proposta
+# Monetização do Nosso Sim — pesquisa e preços definidos
 
-**Documento interno de decisão.** Pesquisa feita em 29/12/2026. É apenas uma proposta: nada foi implementado nem publicado no site. As menções à comparação com o concorrente servem só para esta análise interna e não devem aparecer em textos para clientes.
+**Documento interno de decisão.** Pesquisa feita em 29/12/2026. Preços definidos pelo Lucas em 29/12/2026, às 22h (horário de Fortaleza). Nada foi implementado nem publicado no site. O iCasei serve apenas como referência nesta análise interna. **Nenhum texto para clientes pode dizer que o Nosso Sim é 50% mais barato nem mencionar a diferença percentual em relação ao iCasei**, inclusive na taxa dos presentes; os textos para clientes devem informar somente os valores do Nosso Sim.
 
 ## Resumo
 
 - O iCasei ganha dinheiro principalmente com uma **tarifa sobre cada presente em dinheiro** (3,69% a 3,89%) e com a venda de **planos por período fixo** (Classic a partir de R$ 79,90, Black a partir de R$ 149,90 e Tailor Made por R$ 1.999,90). Além disso, vende domínio, subdomínio, cartões impressos e recordações.
-- A proposta abaixo aplica metade de cada preço e tarifa publicados.
-- **A venda de planos é viável. A tarifa sobre presentes só é viável em Pix de valor percentual**, como Mercado Pago ou Pagar.me (0,99%). Com a tarifa proposta de 1,85% a 1,95%, todo pagamento por cartão dá prejuízo nas tarifas padrão encontradas, e a maioria dos boletos também.
-- O custo de um domínio próprio (R$ 40,00 por ano no Registro.br) também supera o preço proposto para vender esse domínio (R$ 39,90).
+- **Decisão final:** planos e adicionais têm os **mesmos preços do iCasei**, com os nomes do Nosso Sim. **Somente a taxa da lista de presentes é reduzida**, entre 1,85% e 1,95%. O parcelamento no cartão usa a taxa usual do provedor de pagamento, repassada ao convidado. O saque é grátis.
+- **A venda de planos é viável e tem boa margem.** A tarifa sobre presentes só é viável em Pix de tarifa percentual, como Mercado Pago ou Pagar.me (0,99%). Com a tarifa de 1,85% a 1,95%, todo pagamento por cartão dá prejuízo nas tarifas padrão encontradas, e a maioria dos boletos também. **Ainda está pendente** decidir se a taxa de presentes será cobrada também no cartão, somente no Pix, ou se o início será apenas com a venda de planos.
+- O domínio próprio vendido por R$ 79,90 passa a cobrir o registro .com.br (R$ 40,00 por ano no Registro.br). Itens físicos ainda dependem de cotação.
+
+- Antes da primeira cobrança, é necessário tirar o site comercial do **GitHub Pages** e substituir o **Open-Meteo** gratuito (seção 3.6).
 
 ## 1. Como o iCasei cobra hoje
 
@@ -90,25 +92,25 @@ O Casar.com oferece o site **grátis** e cobra uma **taxa única de 3,89% por pr
 
 Fontes: [Lista de casamento](https://www.casar.com/lista-de-casamento) e [Preços e serviços](https://www.casar.com/precos-e-servicos/).
 
-## 2. Proposta para o Nosso Sim
+## 2. Preços definidos para o Nosso Sim
 
-Os nomes abaixo podem ser trocados. No modelo comercial, os planos têm os mesmos períodos do iCasei.
+No modelo comercial, os planos têm os mesmos períodos e os mesmos preços do iCasei.
 
-**Arredondamento:** os preços em reais terminados em ,90 foram arredondados para baixo até o ,90 mais próximo, seguindo o exemplo R$ 199,90 → R$ 99,90 (metade exata: R$ 99,95). Em dois valores pequenos, esse mesmo arredondamento tiraria uma parte maior do preço; por isso eles ficaram na metade exata (R$ 20,90 → R$ 10,45 e R$ 14,90 → R$ 7,45). Os percentuais foram arredondados para duas casas decimais, com 5 arredondando para cima (3,69% → 1,845% → 1,85%). Faixas de arrecadação, prazos e descontos promocionais não são preços e foram mantidos.
+**Regra de preços:** somente as tarifas da lista de presentes foram reduzidas em relação à referência interna, o iCasei. Os percentuais foram arredondados para duas casas decimais, com 5 arredondando para cima (3,69% → 1,845% → 1,85%). Os preços dos planos e dos adicionais são os mesmos do iCasei, assim como faixas de arrecadação e prazos.
 
 ### 2.1 Planos — pagamento único por período
 
 | Plano Nosso Sim (equivalente) | 3 meses | 4 meses | 6 meses | 9 meses | 12 meses |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Essencial (Basic) | — | — | Grátis | — | — |
-| Clássico (Classic) | R$ 39,90 | R$ 44,90 | R$ 54,90 | R$ 64,90 | R$ 74,90 |
-| Premium (Black) | R$ 74,90 | R$ 79,90 | R$ 89,90 | R$ 99,90 | R$ 104,90 |
-| Sob medida (Tailor Made) | — | — | — | — | R$ 999,90 |
+| Básico (Basic) | — | — | Grátis | — | — |
+| Clássico (Classic) | R$ 79,90 | R$ 89,90 | R$ 109,90 | R$ 129,90 | R$ 149,90 |
+| Premium (Black) | R$ 149,90 | R$ 159,90 | R$ 179,90 | R$ 199,90 | R$ 209,90 |
+| Sob medida (Tailor Made) | — | — | — | — | R$ 1.999,90 |
 
 Distribuição sugerida dos recursos, adaptada ao que o Nosso Sim já tem:
 
-- **Essencial:** site, temas básicos, lista de presentes e cotas, confirmação de presença online, lista de convidados, checklist e orçamento, Save the Date, álbum e mural, dentro dos limites de armazenamento por casamento (30 MB de fotos e 5 MB de dados).
-- **Clássico:** tudo do Essencial, mais todos os 12 temas, música, páginas extras, site com senha e tradução da interface.
+- **Básico:** site, temas básicos, lista de presentes e cotas, confirmação de presença online, lista de convidados, checklist e orçamento, Save the Date, álbum e mural, dentro dos limites de armazenamento por casamento (30 MB de fotos e 5 MB de dados).
+- **Clássico:** tudo do Básico, mais todos os 12 temas, música, páginas extras, site com senha e tradução da interface.
 - **Premium:** tudo do Clássico, mais telão, álbum dos convidados, introdução animada, convite com QR Code, estatísticas, vários administradores e subdomínio incluso.
 - **Sob medida:** tudo do Premium, mais design exclusivo feito por uma pessoa. Só oferecer se houver alguém para realizar esse trabalho.
 
@@ -116,7 +118,7 @@ O Nosso Sim não tem central telefônica, equipe de suporte nem assessoria human
 
 ### 2.2 Tarifas da lista de presentes
 
-| Valor acumulado | Essencial | Clássico | Premium | Sob medida |
+| Valor acumulado | Básico | Clássico | Premium | Sob medida |
 | --- | ---: | ---: | ---: | ---: |
 | Até R$ 4.000,00 | 1,95% | 1,93% | 1,90% | 1,90% |
 | R$ 4.000,01 a R$ 8.000,00 | 1,93% | 1,90% | 1,88% | 1,88% |
@@ -124,31 +126,31 @@ O Nosso Sim não tem central telefônica, equipe de suporte nem assessoria human
 
 As quatro tarifas coincidem nos extremos para Premium e Sob medida no iCasei; a faixa intermediária do Sob medida é uma definição proposta. A faixa muda apenas para os presentes seguintes.
 
-| Condição | Proposta |
+| Condição | Regra do Nosso Sim |
 | --- | --- |
 | Quem paga | O casal escolhe: descontar do presente ou repassar ao convidado com a mesma fórmula do iCasei. Exemplo: presente de R$ 100,00 a 1,95% → casal recebe R$ 98,05; ou convidado paga R$ 101,99 e o casal recebe R$ 100,00. |
-| Parcelamento | Até 6x, com custo de **1,50% ao mês** para o convidado (metade de 2,99%). Ver restrição de margem na seção 3. |
+| Parcelamento | Até 6x, se houver cartão, com a **taxa usual de parcelamento do provedor de pagamento**, repassada ao convidado. Não há redução dessa taxa. O valor total deve ser mostrado ao convidado antes do pagamento. Ver restrição de margem na seção 3. |
 | Gravata digital | Mesma tarifa regressiva, paga pelo casal. Pode aceitar Pix, já que o Nosso Sim atual usa Pix. |
 | Saque | Grátis para o casal. |
 | Valores mínimos | Manter os mínimos de compra existentes ou usar R$ 10,00. Não são preços cobrados pela plataforma. |
 
 ### 2.3 Adicionais e app
 
-| Item | iCasei | Nosso Sim proposto | Observação |
+| Item | iCasei | Nosso Sim | Observação |
 | --- | ---: | ---: | --- |
-| Domínio personalizado, 1 ano | a partir de R$ 79,90 | R$ 39,90 | Dá prejuízo: só o registro .com.br custa R$ 40,00. Alternativa: o casal registra o domínio em seu nome e o Nosso Sim faz a conexão. |
-| Subdomínio, 1 ano | a partir de R$ 29,90 | R$ 14,90 | Requer um domínio próprio da plataforma. Incluso no Premium. |
-| Cartão de mensagem impresso | R$ 20,90 | R$ 10,45 | Só vender após cotar impressão e frete. O livro de recados digital pode continuar grátis. |
-| Recordação em pendrive | a partir de R$ 49,90 | R$ 24,90 | Depende de custo de produto e envio. |
+| Domínio personalizado, 1 ano | a partir de R$ 79,90 | R$ 79,90 | Cobre o registro .com.br de R$ 40,00; sobram R$ 39,11 no Pix ou R$ 35,92 no cartão à vista na hora, pelo Mercado Pago, antes de trabalho, impostos e taxas da hospedagem. Outros domínios podem custar mais. Alternativa: o casal registra o domínio em seu nome e o Nosso Sim faz a conexão. |
+| Subdomínio, 1 ano | a partir de R$ 29,90 | R$ 29,90 | Requer um domínio próprio da plataforma. Incluso no Premium. |
+| Cartão de mensagem impresso | R$ 20,90 | R$ 20,90 | Só vender após cotar impressão e frete. O livro de recados digital pode continuar grátis. |
+| Recordação em pendrive | a partir de R$ 49,90 | R$ 49,90 | Depende de custo de produto e envio. |
 | Recordação em download | Inclusa no Black; demais valores não publicados | Inclusa no Premium; exportação de dados continua grátis em todos os planos | A exportação dos próprios dados deve continuar disponível. |
-| App: Essencial, Clássico, Premium | R$ 14,90 / R$ 39,90 / R$ 79,90 (App Store) | R$ 7,45 / R$ 19,90 / R$ 39,90 por mês, se houver assinatura mensal | O Nosso Sim é um app instalável pelo navegador. Sugestão: vender somente os períodos fixos pelo site. |
-| Renovação dos planos | Não publicado | Definir com o Lucas | Uma opção concreta: renovar Clássico e Premium repetindo os preços dos períodos acima. Para renovar o Essencial, não há base publicada; ver decisões. |
+| App: Básico, Clássico, Premium | R$ 14,90 / R$ 39,90 / R$ 79,90 (App Store) | R$ 14,90 / R$ 39,90 / R$ 79,90 por mês, se houver assinatura mensal | O Nosso Sim é um app instalável pelo navegador. Sugestão: vender somente os períodos fixos pelo site. |
+| Renovação dos planos | Não publicado | Definir com o Lucas | Uma opção concreta: renovar Clássico e Premium repetindo os preços dos períodos acima. Para renovar o Básico, não há base publicada; ver decisões. |
 | Upgrade | Diferença proporcional | Mesma regra, com os preços do Nosso Sim | |
-| Seguros, anúncios, comissões de parceiros | Não publicado | Não lançar agora | Sem valor publicado, não há como calcular metade. |
+| Seguros, anúncios, comissões de parceiros | Não publicado | Não lançar agora | Sem valor publicado; definir antes de oferecer. |
 
 ### 2.4 O que continua grátis
 
-- Cadastro, criação do site como rascunho, visualização prévia e o plano Essencial por 6 meses.
+- Cadastro, criação do site como rascunho, visualização prévia e o plano Básico por 6 meses.
 - Teste de 15 dias dos recursos Premium, se o Lucas quiser espelhar o iCasei.
 - Para convidados: abrir o site, confirmar presença e deixar recados.
 - Saques, Save the Date, convites básicos, papelaria digital e listas de lojas externas.
@@ -159,8 +161,10 @@ Hoje a página inicial divulga o site como "100% gratuito" e a lista com "taxa z
 
 ### 2.5 Sugestões de texto para clientes
 
+Usar apenas os valores do Nosso Sim, sem comparar com o iCasei e sem mencionar percentuais de redução.
+
 - "Crie seu site de casamento grátis e escolha um plano completo quando quiser."
-- "Planos a partir de R$ 39,90, em pagamento único."
+- "Planos a partir de R$ 79,90, em pagamento único."
 - "Lista de presentes com taxa a partir de 1,85%. Vocês escolhem quem paga a taxa."
 - "Saques grátis, quando vocês quiserem."
 
@@ -186,7 +190,7 @@ Outros custos:
 
 ### 3.2 Margem nos presentes
 
-Simulação com a maior tarifa proposta, **1,95%**, e tarifa paga pelo casal. Valores antes de impostos, saques, estornos e contestações. Nas tarifas menores a margem cai ainda mais.
+Simulação com a maior tarifa, **1,95%**, e tarifa paga pelo casal. Valores antes de impostos, saques, estornos e contestações. Nas tarifas menores a margem cai ainda mais.
 
 | Presente | Receita do Nosso Sim | Mercado Pago ou Pagar.me Pix | Efí Pix | Asaas Pix (padrão) | Asaas cartão à vista (padrão) | Mercado Pago cartão em 30 dias | Mercado Pago boleto |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -196,15 +200,54 @@ Simulação com a maior tarifa proposta, **1,95%**, e tarifa paga pelo casal. Va
 | R$ 300,00 | R$ 5,85 | +R$ 2,88 | +R$ 2,28 | +R$ 3,86 | −R$ 3,61 | −R$ 3,00 | +R$ 1,86 |
 | R$ 1.000,00 | R$ 19,50 | +R$ 9,60 | +R$ 7,60 | +R$ 17,51 | −R$ 10,89 | −R$ 10,00 | +R$ 15,51 |
 
+Mercado Pago, cartão de crédito à vista (tarifas padrão), com a mesma tarifa de 1,95%:
+
+| Presente | Receita do Nosso Sim | Mercado Pago Pix (0,99%) | Cartão na hora (4,98%) | Cartão em 14 dias (4,48%) | Cartão em 30 dias (2,95%) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| R$ 10,00 | R$ 0,20 | +R$ 0,10 | −R$ 0,30 | −R$ 0,25 | −R$ 0,10 |
+| R$ 50,00 | R$ 0,98 | +R$ 0,48 | −R$ 1,51 | −R$ 1,26 | −R$ 0,50 |
+| R$ 100,00 | R$ 1,95 | +R$ 0,96 | −R$ 3,03 | −R$ 2,53 | −R$ 1,00 |
+| R$ 300,00 | R$ 5,85 | +R$ 2,88 | −R$ 9,09 | −R$ 7,59 | −R$ 3,00 |
+| R$ 1.000,00 | R$ 19,50 | +R$ 9,60 | −R$ 30,30 | −R$ 25,30 | −R$ 10,00 |
+
+No Mercado Pago, a tarifa dos presentes só deixa margem no Pix. No parcelamento, o custo usual das parcelas é repassado ao convidado; se apenas esse custo adicional for repassado, a tarifa base do cartão continua com o Nosso Sim e o prejuízo permanece. Antes de implementar, confirmar na conta do provedor o valor exato cobrado e como configurar o repasse.
+
 Com a menor tarifa (1,85%), sobram 0,86% do valor em um Pix pelo Mercado Pago. O Asaas só passa a dar lucro positivo em presentes por Pix acima de cerca de R$ 102 (a 1,95%). O repasse da tarifa ao convidado não resolve a perda no cartão, porque ele apenas muda quem arca com a mesma tarifa.
 
 ### 3.3 Margem nos planos
 
-A venda de planos tem margem positiva. Exemplo do plano mais barato, **Clássico de 3 meses por R$ 39,90**:
+A venda de planos tem margem positiva em todas as formas de pagamento consultadas. Valores que sobram depois da tarifa do **Mercado Pago**:
 
-- Mercado Pago Pix: sobram R$ 39,50.
-- Asaas Pix: sobram R$ 37,91 na tarifa padrão.
-- Asaas cartão à vista: sobram R$ 38,22 na tarifa padrão.
+| Plano | Preço | Pix (0,99%) | Cartão à vista na hora (4,98%) | Cartão em 14 dias (4,48%) | Cartão em 30 dias (2,95%) | Boleto (R$ 3,99) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Clássico 3 meses | R$ 79,90 | R$ 79,11 | R$ 75,92 | R$ 76,32 | R$ 77,54 | R$ 75,91 |
+| Clássico 4 meses | R$ 89,90 | R$ 89,01 | R$ 85,42 | R$ 85,87 | R$ 87,25 | R$ 85,91 |
+| Clássico 6 meses | R$ 109,90 | R$ 108,81 | R$ 104,43 | R$ 104,98 | R$ 106,66 | R$ 105,91 |
+| Clássico 9 meses | R$ 129,90 | R$ 128,61 | R$ 123,43 | R$ 124,08 | R$ 126,07 | R$ 125,91 |
+| Clássico 12 meses | R$ 149,90 | R$ 148,42 | R$ 142,43 | R$ 143,18 | R$ 145,48 | R$ 145,91 |
+| Premium 3 meses | R$ 149,90 | R$ 148,42 | R$ 142,43 | R$ 143,18 | R$ 145,48 | R$ 145,91 |
+| Premium 4 meses | R$ 159,90 | R$ 158,32 | R$ 151,94 | R$ 152,74 | R$ 155,18 | R$ 155,91 |
+| Premium 6 meses | R$ 179,90 | R$ 178,12 | R$ 170,94 | R$ 171,84 | R$ 174,59 | R$ 175,91 |
+| Premium 9 meses | R$ 199,90 | R$ 197,92 | R$ 189,94 | R$ 190,94 | R$ 194,00 | R$ 195,91 |
+| Premium 12 meses | R$ 209,90 | R$ 207,82 | R$ 199,45 | R$ 200,50 | R$ 203,71 | R$ 205,91 |
+| Sob medida | R$ 1.999,90 | R$ 1.980,10 | R$ 1.900,30 | R$ 1.910,30 | R$ 1.940,90 | R$ 1.995,91 |
+
+No plano mais barato, **Clássico de 3 meses por R$ 79,90**, o Asaas deixa R$ 77,91 no Pix padrão e R$ 77,02 no cartão à vista padrão.
+
+Exemplo ilustrativo de 10 vendas: 6 planos Clássico de 6 meses e 4 planos Premium de 6 meses geram **R$ 1.379,00** de receita bruta. Se todos pagarem por Pix no Mercado Pago, sobram **R$ 1.365,34**. Um casamento com R$ 4.000,00 em presentes, todos por Pix no Mercado Pago a 1,95%, gera R$ 78,00 de receita e deixa R$ 38,40; os mesmos presentes em cartão à vista na hora (4,98%) geram prejuízo de R$ 121,20.
+
+Se um plano for pago parcelado e o custo adicional do parcelamento não for repassado a quem compra, esse custo reduzirá a margem. No Mercado Pago, o custo adicional de parcelamento informado vai de 2,53% (2x) a 9,96% (6x).
+
+**Adicionais:** depois da tarifa do Mercado Pago, sobram os valores abaixo, antes do custo do próprio produto.
+
+| Adicional | Preço | Pix (0,99%) | Cartão à vista na hora (4,98%) | Boleto (R$ 3,99) | Custos ainda a descontar |
+| --- | ---: | ---: | ---: | ---: | --- |
+| Domínio personalizado | R$ 79,90 | R$ 79,11 | R$ 75,92 | R$ 75,91 | Registro .com.br de R$ 40,00: restam R$ 39,11 (Pix) ou R$ 35,92 (cartão) |
+| Subdomínio | R$ 29,90 | R$ 29,60 | R$ 28,41 | R$ 25,91 | Parte proporcional do domínio da plataforma |
+| Cartão de mensagem impresso | R$ 20,90 | R$ 20,69 | R$ 19,86 | R$ 16,91 | Impressão e frete, a cotar |
+| Recordação em pendrive | R$ 49,90 | R$ 49,41 | R$ 47,41 | R$ 45,91 | Produto e envio, a cotar |
+
+O subdomínio incluído no Premium é um custo desse plano, assim como qualquer domínio incluído no Sob medida.
 
 Tudo antes de impostos e de custos de domínio, design ou atendimento.
 
@@ -212,7 +255,7 @@ Tudo antes de impostos e de custos de domínio, design ou atendimento.
 
 **Mercado Pago** para as duas cobranças, começando pelos planos e depois oferecendo presentes **somente por Pix**. É o provedor com Pix mais barato entre os consultados, não cobra mensalidade, e o casal pode vincular uma conta que já tenha, sem depender de o Nosso Sim criar subcontas. Antes de implementar, confirmar na conta as condições do split, de quem é descontada a tarifa em cada cenário e se há exigência de CNPJ para marketplace.
 
-**Asaas** continua sendo uma boa alternativa apenas para vender planos, porque o Lucas já tem conta e o site de orçamento já usa essa integração. Não é recomendado para presentes com a tarifa proposta, por causa da taxa fixa do Pix.
+**Asaas** continua sendo uma boa alternativa apenas para vender planos, porque o Lucas já tem conta e o site de orçamento já usa essa integração. Não é recomendado para presentes com a tarifa definida, por causa da taxa fixa do Pix.
 
 Não oferecer cartão nem boleto para presentes no início. Se o Lucas quiser oferecer cartão, será preciso negociar tarifas, cobrar um acréscimo separado e claramente informado do convidado, ou aceitar prejuízo. Não adiantar valores de cartão como o iCasei faz; repassar conforme a liberação do provedor.
 
@@ -243,12 +286,15 @@ Os custos de domínio próprio: o registro .com.br custa **R$ 40,00 por ano** no
 
 ## 4. Decisões do Lucas
 
-1. **Aprovar a tabela** e os nomes dos planos: espelhar o iCasei ou simplificar para menos planos e períodos.
-2. **Começar só vendendo planos** ou também cobrar sobre presentes. Recomendação: começar com planos pagos opcionais depois do beta e manter o PIX direto sem taxa.
+**Decidido em 29/12/2026:** preços dos planos, dos adicionais e das tarifas da lista de presentes, nomes dos planos, saque grátis e parcelamento pela taxa usual do provedor, pago pelo convidado (seção 2).
+
+**Pendentes:**
+
+1. **Cartão nos presentes:** cobrar a taxa de presentes também no cartão, cobrar somente no Pix ou começar apenas com a venda de planos. Recomendação: começar com planos pagos opcionais depois do beta e, depois, oferecer presentes somente por Pix.
+2. **Boleto nos presentes:** deixar de fora, assumir o prejuízo ou cobrar acréscimo do convidado.
 3. **PIX direto:** manter como opção gratuita permanente ou substituir pelo pagamento intermediado.
-4. **Cartão e boleto nos presentes:** deixar de fora, assumir o prejuízo ou cobrar acréscimo do convidado.
-5. **Domínio e itens físicos:** vender com prejuízo, deixar o casal comprar o próprio domínio ou oferecer apenas subdomínio e itens digitais.
-6. **Plano Essencial após 6 meses:** o iCasei cobra pela renovação, mas não publica o preço. Definir um valor, manter o Essencial grátis sem prazo ou converter o site em modo somente leitura.
-7. **Serviços humanos:** oferecer ou não o plano Sob medida e qualquer atendimento ou montagem assistida.
-8. **Casais atuais e beta:** preservar para eles os recursos gratuitos que já usam.
-9. **Formalização e data de início:** abrir empresa, definir emissão de notas e provedor, e mudar hospedagem e clima antes da primeira cobrança.
+4. **Domínio e itens físicos:** vender domínio com registro feito pelo Nosso Sim, deixar o casal comprar o próprio domínio ou oferecer apenas subdomínio e itens digitais; cotar cartão impresso e pendrive antes de vendê-los.
+5. **Plano Básico após 6 meses:** o iCasei cobra pela renovação, mas não publica o preço. Definir um valor, manter o Básico grátis sem prazo ou converter o site em modo somente leitura.
+6. **Serviços humanos:** oferecer ou não o plano Sob medida e qualquer atendimento ou montagem assistida.
+7. **Casais atuais e beta:** preservar para eles os recursos gratuitos que já usam.
+8. **Formalização e data de início:** abrir empresa, definir emissão de notas e provedor, e mudar hospedagem e clima antes da primeira cobrança.
