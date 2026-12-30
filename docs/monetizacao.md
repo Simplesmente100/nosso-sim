@@ -1,12 +1,12 @@
 # Monetização do Nosso Sim — pesquisa e preços definidos
 
-**Documento interno de decisão.** Pesquisa feita em 29/12/2026. Preços definidos pelo Lucas em 29/12/2026, às 22h (horário de Fortaleza). Nada foi implementado nem publicado no site. O iCasei serve apenas como referência nesta análise interna. **Nenhum texto para clientes pode dizer que o Nosso Sim é 50% mais barato nem mencionar a diferença percentual em relação ao iCasei**, inclusive na taxa dos presentes; os textos para clientes devem informar somente os valores do Nosso Sim.
+**Documento interno de decisão.** Pesquisa feita em 29/12/2026. Preços definidos pelo Lucas em 29/12/2026, às 22h (horário de Fortaleza); taxa da lista de presentes atualizada para 2,5% fixos no mesmo dia, às 22h02. Nada foi implementado nem publicado no site. O iCasei serve apenas como referência nesta análise interna. **Nenhum texto para clientes pode dizer que o Nosso Sim é 50% mais barato nem mencionar a diferença percentual em relação ao iCasei**, inclusive na taxa dos presentes; os textos para clientes devem informar somente os valores do Nosso Sim.
 
 ## Resumo
 
 - O iCasei ganha dinheiro principalmente com uma **tarifa sobre cada presente em dinheiro** (3,69% a 3,89%) e com a venda de **planos por período fixo** (Classic a partir de R$ 79,90, Black a partir de R$ 149,90 e Tailor Made por R$ 1.999,90). Além disso, vende domínio, subdomínio, cartões impressos e recordações.
-- **Decisão final:** planos e adicionais têm os **mesmos preços do iCasei**, com os nomes do Nosso Sim. **Somente a taxa da lista de presentes é reduzida**, entre 1,85% e 1,95%. O parcelamento no cartão usa a taxa usual do provedor de pagamento, repassada ao convidado. O saque é grátis.
-- **A venda de planos é viável e tem boa margem.** A tarifa sobre presentes só é viável em Pix de tarifa percentual, como Mercado Pago ou Pagar.me (0,99%). Com a tarifa de 1,85% a 1,95%, todo pagamento por cartão dá prejuízo nas tarifas padrão encontradas, e a maioria dos boletos também. **Ainda está pendente** decidir se a taxa de presentes será cobrada também no cartão, somente no Pix, ou se o início será apenas com a venda de planos.
+- **Decisão final:** planos e adicionais têm os **mesmos preços do iCasei**, com os nomes do Nosso Sim. **Somente a taxa da lista de presentes é diferente**, com valor fixo de **2,5%** em todos os planos e para qualquer valor. O parcelamento no cartão usa a taxa usual do provedor de pagamento, repassada ao convidado. O saque é grátis.
+- **A venda de planos é viável e tem boa margem.** Com a taxa fixa de 2,5% dos presentes, o Mercado Pago deixa margem no Pix (0,99%), mas o cartão continua dando prejuízo nos três prazos de recebimento (4,98%, 4,48% e 2,95%). Os boletos menores também dão prejuízo. **Ainda está pendente** decidir se a taxa de presentes será cobrada também no cartão, somente no Pix, ou se o início será apenas com a venda de planos.
 - O domínio próprio vendido por R$ 79,90 passa a cobrir o registro .com.br (R$ 40,00 por ano no Registro.br). Itens físicos ainda dependem de cotação.
 
 - Antes da primeira cobrança, é necessário tirar o site comercial do **GitHub Pages** e substituir o **Open-Meteo** gratuito (seção 3.6).
@@ -96,7 +96,7 @@ Fontes: [Lista de casamento](https://www.casar.com/lista-de-casamento) e [Preço
 
 No modelo comercial, os planos têm os mesmos períodos e os mesmos preços do iCasei.
 
-**Regra de preços:** somente as tarifas da lista de presentes foram reduzidas em relação à referência interna, o iCasei. Os percentuais foram arredondados para duas casas decimais, com 5 arredondando para cima (3,69% → 1,845% → 1,85%). Os preços dos planos e dos adicionais são os mesmos do iCasei, assim como faixas de arrecadação e prazos.
+**Regra de preços:** somente a taxa da lista de presentes difere da referência interna, o iCasei. No Nosso Sim, ela é fixa em **2,5%**. Os preços dos planos e dos adicionais, assim como os prazos, são os mesmos do iCasei.
 
 ### 2.1 Planos — pagamento único por período
 
@@ -118,19 +118,17 @@ O Nosso Sim não tem central telefônica, equipe de suporte nem assessoria human
 
 ### 2.2 Tarifas da lista de presentes
 
-| Valor acumulado | Básico | Clássico | Premium | Sob medida |
-| --- | ---: | ---: | ---: | ---: |
-| Até R$ 4.000,00 | 1,95% | 1,93% | 1,90% | 1,90% |
-| R$ 4.000,01 a R$ 8.000,00 | 1,93% | 1,90% | 1,88% | 1,88% |
-| Acima de R$ 8.000,01 | 1,90% | 1,88% | 1,85% | 1,85% |
+A taxa é fixa em **2,5% por presente**, igual em todos os planos (Básico, Clássico, Premium e Sob medida), independentemente do valor do presente ou do total arrecadado. Não há faixas.
 
-As quatro tarifas coincidem nos extremos para Premium e Sob medida no iCasei; a faixa intermediária do Sob medida é uma definição proposta. A faixa muda apenas para os presentes seguintes.
+| Plano | Básico | Clássico | Premium | Sob medida |
+| --- | ---: | ---: | ---: | ---: |
+| Taxa por presente, qualquer valor | 2,5% | 2,5% | 2,5% | 2,5% |
 
 | Condição | Regra do Nosso Sim |
 | --- | --- |
-| Quem paga | O casal escolhe: descontar do presente ou repassar ao convidado com a mesma fórmula do iCasei. Exemplo: presente de R$ 100,00 a 1,95% → casal recebe R$ 98,05; ou convidado paga R$ 101,99 e o casal recebe R$ 100,00. |
+| Quem paga | O casal escolhe: descontar do presente ou repassar ao convidado com a mesma fórmula do iCasei. Exemplo: presente de R$ 100,00 a 2,5% → casal recebe R$ 97,50; ou convidado paga R$ 102,56 e o casal recebe R$ 100,00. |
 | Parcelamento | Até 6x, se houver cartão, com a **taxa usual de parcelamento do provedor de pagamento**, repassada ao convidado. Não há redução dessa taxa. O valor total deve ser mostrado ao convidado antes do pagamento. Ver restrição de margem na seção 3. |
-| Gravata digital | Mesma tarifa regressiva, paga pelo casal. Pode aceitar Pix, já que o Nosso Sim atual usa Pix. |
+| Gravata digital | Mesma tarifa fixa de 2,5%, paga pelo casal. Pode aceitar Pix, já que o Nosso Sim atual usa Pix. |
 | Saque | Grátis para o casal. |
 | Valores mínimos | Manter os mínimos de compra existentes ou usar R$ 10,00. Não são preços cobrados pela plataforma. |
 
@@ -165,7 +163,7 @@ Usar apenas os valores do Nosso Sim, sem comparar com o iCasei e sem mencionar p
 
 - "Crie seu site de casamento grátis e escolha um plano completo quando quiser."
 - "Planos a partir de R$ 79,90, em pagamento único."
-- "Lista de presentes com taxa a partir de 1,85%. Vocês escolhem quem paga a taxa."
+- "Lista de presentes com taxa fixa de 2,5% em todos os planos. Vocês escolhem quem paga a taxa."
 - "Saques grátis, quando vocês quiserem."
 
 ## 3. Viabilidade da cobrança
@@ -190,29 +188,40 @@ Outros custos:
 
 ### 3.2 Margem nos presentes
 
-Simulação com a maior tarifa, **1,95%**, e tarifa paga pelo casal. Valores antes de impostos, saques, estornos e contestações. Nas tarifas menores a margem cai ainda mais.
+Simulação com a taxa fixa de **2,5%**, igual em todos os planos, com a tarifa paga pelo casal. Valores antes de impostos, saques, estornos e contestações.
 
-| Presente | Receita do Nosso Sim | Mercado Pago ou Pagar.me Pix | Efí Pix | Asaas Pix (padrão) | Asaas cartão à vista (padrão) | Mercado Pago cartão em 30 dias | Mercado Pago boleto |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| R$ 10,00 | R$ 0,20 | +R$ 0,10 | +R$ 0,08 | −R$ 1,80 | −R$ 0,59 | −R$ 0,10 | −R$ 3,80 |
-| R$ 50,00 | R$ 0,98 | +R$ 0,48 | +R$ 0,38 | −R$ 1,02 | −R$ 1,01 | −R$ 0,50 | −R$ 3,02 |
-| R$ 100,00 | R$ 1,95 | +R$ 0,96 | +R$ 0,76 | −R$ 0,04 | −R$ 1,53 | −R$ 1,00 | −R$ 2,04 |
-| R$ 300,00 | R$ 5,85 | +R$ 2,88 | +R$ 2,28 | +R$ 3,86 | −R$ 3,61 | −R$ 3,00 | +R$ 1,86 |
-| R$ 1.000,00 | R$ 19,50 | +R$ 9,60 | +R$ 7,60 | +R$ 17,51 | −R$ 10,89 | −R$ 10,00 | +R$ 15,51 |
+Exemplo de um presente de **R$ 100,00** no Mercado Pago:
 
-Mercado Pago, cartão de crédito à vista (tarifas padrão), com a mesma tarifa de 1,95%:
+| Forma de pagamento | Receita do Nosso Sim (2,5%) | Casal recebe | Custo do Mercado Pago | Margem do Nosso Sim |
+| --- | ---: | ---: | ---: | ---: |
+| Pix (0,99%) | R$ 2,50 | R$ 97,50 | R$ 0,99 | +R$ 1,51 |
+| Cartão de crédito à vista, na hora (4,98%) | R$ 2,50 | R$ 97,50 | R$ 4,98 | −R$ 2,48 |
+| Cartão de crédito à vista, em 14 dias (4,48%) | R$ 2,50 | R$ 97,50 | R$ 4,48 | −R$ 1,98 |
+| Cartão de crédito à vista, em 30 dias (2,95%) | R$ 2,50 | R$ 97,50 | R$ 2,95 | −R$ 0,45 |
+
+Mercado Pago, outros valores (tarifas padrão):
 
 | Presente | Receita do Nosso Sim | Mercado Pago Pix (0,99%) | Cartão na hora (4,98%) | Cartão em 14 dias (4,48%) | Cartão em 30 dias (2,95%) |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| R$ 10,00 | R$ 0,20 | +R$ 0,10 | −R$ 0,30 | −R$ 0,25 | −R$ 0,10 |
-| R$ 50,00 | R$ 0,98 | +R$ 0,48 | −R$ 1,51 | −R$ 1,26 | −R$ 0,50 |
-| R$ 100,00 | R$ 1,95 | +R$ 0,96 | −R$ 3,03 | −R$ 2,53 | −R$ 1,00 |
-| R$ 300,00 | R$ 5,85 | +R$ 2,88 | −R$ 9,09 | −R$ 7,59 | −R$ 3,00 |
-| R$ 1.000,00 | R$ 19,50 | +R$ 9,60 | −R$ 30,30 | −R$ 25,30 | −R$ 10,00 |
+| R$ 10,00 | R$ 0,25 | +R$ 0,15 | −R$ 0,25 | −R$ 0,20 | −R$ 0,05 |
+| R$ 50,00 | R$ 1,25 | +R$ 0,75 | −R$ 1,24 | −R$ 0,99 | −R$ 0,23 |
+| R$ 100,00 | R$ 2,50 | +R$ 1,51 | −R$ 2,48 | −R$ 1,98 | −R$ 0,45 |
+| R$ 300,00 | R$ 7,50 | +R$ 4,53 | −R$ 7,44 | −R$ 5,94 | −R$ 1,35 |
+| R$ 1.000,00 | R$ 25,00 | +R$ 15,10 | −R$ 24,80 | −R$ 19,80 | −R$ 4,50 |
 
-No Mercado Pago, a tarifa dos presentes só deixa margem no Pix. No parcelamento, o custo usual das parcelas é repassado ao convidado; se apenas esse custo adicional for repassado, a tarifa base do cartão continua com o Nosso Sim e o prejuízo permanece. Antes de implementar, confirmar na conta do provedor o valor exato cobrado e como configurar o repasse.
+No Mercado Pago, a tarifa dos presentes só deixa margem no Pix: 1,51% do valor em todos os planos. No cartão, continua havendo prejuízo em todos os prazos (2,48%, 1,98% ou 0,45% do valor). No parcelamento, o custo usual das parcelas é repassado ao convidado; se apenas esse custo adicional for repassado, a tarifa base do cartão continua com o Nosso Sim e o prejuízo permanece. Antes de implementar, confirmar na conta do provedor o valor exato cobrado e como configurar o repasse.
 
-Com a menor tarifa (1,85%), sobram 0,86% do valor em um Pix pelo Mercado Pago. O Asaas só passa a dar lucro positivo em presentes por Pix acima de cerca de R$ 102 (a 1,95%). O repasse da tarifa ao convidado não resolve a perda no cartão, porque ele apenas muda quem arca com a mesma tarifa.
+Comparação com outros provedores:
+
+| Presente | Receita do Nosso Sim | Mercado Pago ou Pagar.me Pix | Efí Pix | Asaas Pix (padrão) | Asaas cartão à vista (padrão) | Mercado Pago cartão em 30 dias | Mercado Pago boleto |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| R$ 10,00 | R$ 0,25 | +R$ 0,15 | +R$ 0,13 | −R$ 1,74 | −R$ 0,54 | −R$ 0,05 | −R$ 3,74 |
+| R$ 50,00 | R$ 1,25 | +R$ 0,75 | +R$ 0,65 | −R$ 0,74 | −R$ 0,74 | −R$ 0,23 | −R$ 2,74 |
+| R$ 100,00 | R$ 2,50 | +R$ 1,51 | +R$ 1,31 | +R$ 0,51 | −R$ 0,98 | −R$ 0,45 | −R$ 1,49 |
+| R$ 300,00 | R$ 7,50 | +R$ 4,53 | +R$ 3,93 | +R$ 5,51 | −R$ 1,96 | −R$ 1,35 | +R$ 3,51 |
+| R$ 1.000,00 | R$ 25,00 | +R$ 15,10 | +R$ 13,10 | +R$ 23,01 | −R$ 5,39 | −R$ 4,50 | +R$ 21,01 |
+
+O Asaas só passa a dar lucro positivo em presentes por Pix acima de R$ 79,60. O boleto do Mercado Pago só dá lucro positivo acima de R$ 159,60. Se o convidado paga a tarifa, o presente de R$ 100,00 passa a custar R$ 102,56 para ele, e a receita do Nosso Sim fica em R$ 2,56; no Mercado Pago, a margem seria: Pix +R$ 1,54, cartão na hora −R$ 2,55, cartão em 14 dias −R$ 2,03, cartão em 30 dias −R$ 0,47. Portanto, repassar a mesma tarifa não resolve a perda no cartão.
 
 ### 3.3 Margem nos planos
 
@@ -234,7 +243,7 @@ A venda de planos tem margem positiva em todas as formas de pagamento consultada
 
 No plano mais barato, **Clássico de 3 meses por R$ 79,90**, o Asaas deixa R$ 77,91 no Pix padrão e R$ 77,02 no cartão à vista padrão.
 
-Exemplo ilustrativo de 10 vendas: 6 planos Clássico de 6 meses e 4 planos Premium de 6 meses geram **R$ 1.379,00** de receita bruta. Se todos pagarem por Pix no Mercado Pago, sobram **R$ 1.365,34**. Um casamento com R$ 4.000,00 em presentes, todos por Pix no Mercado Pago a 1,95%, gera R$ 78,00 de receita e deixa R$ 38,40; os mesmos presentes em cartão à vista na hora (4,98%) geram prejuízo de R$ 121,20.
+Exemplo ilustrativo de 10 vendas: 6 planos Clássico de 6 meses e 4 planos Premium de 6 meses geram **R$ 1.379,00** de receita bruta. Se todos pagarem por Pix no Mercado Pago, sobram **R$ 1.365,34**. Um casamento com R$ 4.000,00 em presentes, todos por Pix no Mercado Pago a 2,5%, gera R$ 100,00 de receita e deixa R$ 60,40; os mesmos presentes em cartão à vista na hora (4,98%) geram prejuízo de R$ 99,20.
 
 Se um plano for pago parcelado e o custo adicional do parcelamento não for repassado a quem compra, esse custo reduzirá a margem. No Mercado Pago, o custo adicional de parcelamento informado vai de 2,53% (2x) a 9,96% (6x).
 
